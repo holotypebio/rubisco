@@ -3,8 +3,9 @@
 Freeze the record set for one snapshot.
 
 Query mode runs ESearch with the history server, then pages ESummary (XML version 2.0;
-JSON is capped at 500 UIDs per call) over the full result set. Accession mode (the
-pilot) summarizes an explicit accession list instead of running the query.
+JSON is capped at 500 UIDs per call) over the full result set, 5,000 UIDs per page.
+Accession mode (the pilot) summarizes an explicit accession list instead of running the
+query.
 
 Writes:
   search.json          exact query, NCBI's translated query, count, time, versions, config
@@ -52,7 +53,9 @@ SUMMARY_FIELDS = {
     "Tech": "tech",
 }
 
-ESUMMARY_PAGE = 10000      # XML v2.0 accepts up to 10,000 UIDs per call
+# XML v2.0 nominally accepts 10,000 UIDs per call but returns only 9,999 when asked for
+# 10,000 (verified 2026-10-08); a short page is treated as a failure, so stay well under
+ESUMMARY_PAGE = 5000
 ESUMMARY_ID_CHUNK = 200    # accession-mode chunk size
 PAGE_TRIES = 3
 
