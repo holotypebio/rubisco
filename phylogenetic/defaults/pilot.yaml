@@ -1,0 +1,9 @@
+# Pilot: a clade-stratified subsample, run in its own working directory:
+#   snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
+subsample:
+  group_by: clade
+  max_sequences: 200
+  seed: 0
+  include: defaults/pilot-include.txt
+tree:
+  timeout: 3600

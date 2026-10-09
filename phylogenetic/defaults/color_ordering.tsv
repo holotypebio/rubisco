@@ -1,18 +1,12 @@
-# Bacterial phyla (GTDB taxonomy)
-# Major phyla ordered by abundance/importance
-phylum	Pseudomonadota
-phylum	Bacillota
-phylum	Actinomycetota
-phylum	Bacteroidota
-phylum	Cyanobacteriota
-phylum	Spirochaetota
-phylum	Tenericutes
-phylum	Chloroflexota
-phylum	Deinococcota
-phylum	Fusobacteriota
-phylum	Verrucomicrobiota
-phylum	Planctomycetota
-phylum	Chlamydiota
-phylum	Aquificota
-phylum	Thermotogota
-phylum	Unknown
+clade	angiosperms
+clade	gymnosperms
+clade	ferns
+clade	lycophytes
+clade	mosses
+clade	liverworts
+clade	hornworts
+clade	other_land_plants
+clade	streptophyte_algae
+clade	chlorophytes
+clade	other_green_plants
+clade	unassigned

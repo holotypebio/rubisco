@@ -32,3 +32,6 @@ venv/
 # Pilot working directory
 ingest/pilot/
 .pytest_cache/
+
+# Phylogenetic pilot working directory
+phylogenetic/pilot/

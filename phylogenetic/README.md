@@ -1,88 +1,105 @@
-# Phylogenetic - Tree Building
+# Phylogenetic: rbcL nt-full build
 
-Builds phylogenetic trees for each bac120 marker gene using the Nextstrain/augur stack.
+Builds one codon-aware Auspice dataset of green-plant rbcL from the ingest output
+(`../ingest/results/markers/rbcL/`). It is the rubisco equivalent of the bac120 **nt-full**
+datasets: a codon alignment built through proteins, a tree, and an ancestral nucleotide
+reconstruction whose branch mutations stay in frame.
+
+## Run
+
+Everything runs inside the `odb` conda environment, which has famsa, VeryFastTree, augur,
+treetime and snakemake:
+
+```bash
+cd phylogenetic
+export PATH=/opt/homebrew/Caskroom/miniconda/base/envs/odb/bin:$PATH
+
+# Pilot: a clade-stratified subsample, in its own working directory
+snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
+
+# Full build (all ~62k tips)
+snakemake --cores 10 --rerun-triggers mtime
+
+# Unit tests (any Python with pytest, Biopython and augur)
+python3 -m pytest tests
+```
 
 ## Workflow
 
-For each marker gene:
-1. **filter**: Subsample sequences (max 5000) and filter by length
-2. **align**: Multiple sequence alignment with MAFFT
-3. **tree**: Build tree with IQ-TREE
-4. **refine**: Optimize branch lengths, midpoint root
-5. **ancestral**: Reconstruct ancestral sequences
-6. **traits**: Infer ancestral phylum assignments
-7. **colors**: Generate color scheme
-8. **export**: Create Auspice JSON
+| rule | what it does |
+|---|---|
+| `select` | `augur filter`: the ingest marker set minus `defaults/exclude.txt` (the pilot adds a stratified subsample) |
+| `translate` | `scripts/translate_markers.py`: table 11; every non-standard residue becomes X |
+| `align` | FAMSA protein alignment |
+| `backtranslate` | `scripts/fullcds/pal2nal.py`, strict: IDs, lengths and translations must all agree; gaps are whole codons |
+| `floor` | `scripts/fullcds/trim_floor.py`: keeps columns occupied by ≥ max(15, ⌈0.1%·n⌉) sequences, whole codons at a time, and reports losses per clade |
+| `column_map` | `scripts/column_map.py`: maps each final codon column to spinach `NP_054944.1` residue numbers |
+| `tree` | VeryFastTree `-nt -gtr -gamma -double-precision` on the codon alignment |
+| `root` | `scripts/root_tree.py`: collapses internal branches < 1e-6, then roots on the edge that best separates Chlorophyta from Streptophyta |
+| `refine` | `augur refine --keep-root`: names internal nodes (`NODE_%07d`) and records branch lengths |
+| `ancestral` | `treetime ancestral` (joint ML, GTR inferred). Terminal gaps are treated as missing data by default (`ancestral.keep_overhangs: false`) |
+| `node_data` | `scripts/sequences_to_node_data.py`: makes internal-node codons whole gaps or whole bases, and computes mutations by diffing parent/child sequences |
+| `traits`, `colors` | clade reconstruction for colouring internal branches |
+| `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
+| `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates |
+| `validate` | `scripts/validate_auspice.py`: end-to-end checks (below) |
 
-## Usage
+## Departures from the bac120 nt-full recipe
 
-```bash
-# Build trees for all markers
-snakemake all --cores 8
+- **The tree comes from codons, not proteins.** rbcL is far less divergent than the bac120
+  genes: 47% of tips share an exact protein with another tip. As a result, `div` is in
+  nucleotide substitutions per site.
+- **The tree is rooted deliberately.** bac120 kept whatever root the tree builder produced.
+  Here, misplaced tips go to `qc/misplaced_tips.tsv`, and the rule fails if they exceed
+  `root.max_misplaced_frac`.
+- **Double precision.** Single-precision VeryFastTree floors branch lengths at about 5.6e-4,
+  so near-zero branches can't be told apart from one-substitution branches.
+- **A 0.1% floor instead of 2%.** At 62k tips, 2% would delete every insertion private to a
+  clade smaller than 1,247 sequences.
+- **Strict back-translation.** A mismatch between protein and CDS is fatal; odb padded with N
+  and skipped missing IDs.
+- **Overhangs are missing data, not a gap state.** bac120 ran `--keep-overhangs` because tips
+  rebuilt from root + mutations inherited ancestral bases in their unobserved ends. Here tip
+  mutations are computed against each tip's aligned row, so tips rebuild exactly either way,
+  and internal nodes can be reconstructed from every descendant with data. In the
+  2,000-tip pilot the two settings gave identical interior substitutions. With overhangs
+  treated as missing, internal branches recovered 2.8× more substitutions in the terminal
+  30 codons, and terminal codons were scoreable at ~100% of internal nodes in every clade,
+  against 23–61% with `--keep-overhangs`.
+- **Codon-harmonised node data.** TreeTime treats a gap as a fifth state independently in
+  each column. In the pilot, the root came out with codons such as `GG-` next to the gene
+  ends. Any internal-node codon that is part gap becomes `---` (data is lost, never invented),
+  and mutations are recomputed from sequences rather than parsed from nexus comments.
 
-# Build tree for a specific marker
-snakemake auspice/PF00380.20/PF00380.20.json --cores 8
+## Validation (`results/rbcL/qc/validate.json`; failure means no `validate.ok`)
 
-# Build trees for specific markers
-snakemake --config markers='["PF00380.20", "TIGR00006"]' --cores 8
+**Format**
+- `root_sequence.nuc` is a multiple of 3; the CDS spans 1..L on the + strand.
+- Node names are unique; `div` is on every node; tokens match `[ACGT-]\d+[ACGT-]`.
 
-# Clean all outputs
-snakemake clean
+**Round-trip**
+- Every node is rebuilt from the root plus mutations, and each token's ref base must equal
+  the parent's base.
+- Internal nodes must equal the harmonised reconstruction.
+- Tips must equal their aligned rows wherever the row is unambiguous.
 
-# Clean specific marker
-snakemake clean_marker --config marker=PF00380.20
-```
+**Downstream usability**
+- Scoreability is computed exactly as the substitutions pipeline does it: all-ACGT codons
+  only, one terminal stop stripped, and an internal stop makes the node unscoreable.
+- The root must have no partly-gapped codon.
 
-## Configuration
+**Also reported:** terminal-codon scoreability per clade, and the raw and gzipped JSON size
+(using the Nextstrain CLI's compressor settings).
 
-Edit `defaults/config.yaml`:
+## Outputs
 
-```yaml
-strain_id_field: "genome_id"
+| path | contents |
+|---|---|
+| `auspice/rubisco-nt-full-rbcL.json` | the dataset. `rubisco-nt-full-rbcL` is the permanent analysis name downstream: it namespaces node ids, so never rename it |
+| `results/rbcL/aligned.fasta` | the floored codon alignment (tips) |
+| `results/rbcL/column_map.tsv` | codon column → spinach residue number and occupancy |
+| `results/rbcL/tree.nwk`, `branch_lengths.json` | named, rooted tree |
+| `results/rbcL/ancestral_harmonised.fasta` | the reconstructed internal-node sequences |
+| `results/rbcL/qc/` | `floor_by_clade.tsv`, `rooting.json`, `misplaced_tips.tsv`, `node_data.json`, `annotate.json`, `validate.json` |
 
-default_marker_config:
-  min_length: 100           # Minimum sequence length
-  subsample_max: 5000       # Max sequences per marker
-  traits:
-    - phylum                # Traits to infer
-```
-
-## Output
-
-Each marker produces an Auspice JSON file:
-
-```
-auspice/{marker}/{marker}.json
-```
-
-These can be viewed with [auspice.us](https://auspice.us) by drag-and-drop.
-
-### Output Contents
-
-The Auspice JSON includes:
-- Phylogenetic tree with branch lengths
-- Ancestral sequence reconstruction (nucleotide mutations)
-- Phylum trait inference with confidence values
-- Color scheme for phyla
-- Root sequence
-
-## Data Locations
-
-| Path | Description |
-|------|-------------|
-| `results/{marker}/sequences.fasta` | Copied from ingest |
-| `results/{marker}/metadata.tsv` | Copied from ingest |
-| `results/{marker}/filtered.fasta` | Subsampled sequences |
-| `results/{marker}/aligned.fasta` | MAFFT alignment |
-| `results/{marker}/tree.nwk` | Refined tree (Newick) |
-| `results/{marker}/nt_muts.json` | Ancestral mutations |
-| `results/{marker}/traits.json` | Phylum inference |
-| `auspice/{marker}/{marker}.json` | Final output |
-
-## Dependencies
-
-- augur (Nextstrain)
-- MAFFT (via augur align)
-- IQ-TREE (via augur tree)
-- Python 3.8+
-- Snakemake 8.0+
+`docs/` and `qc/` hold the bac120 investigation history and audit scripts, kept for reference.

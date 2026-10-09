@@ -1,39 +1,72 @@
-# bac120 marker phylogenetic configuration
+# rbcL nt-full phylogenetic configuration
+#
+# Codon-aware build: translate -> FAMSA protein alignment -> strict back-translation ->
+# column floor -> VeryFastTree GTR+G on the codon alignment -> root between Chlorophyta and
+# Streptophyta -> TreeTime ancestral reconstruction (--keep-overhangs) -> augur export ->
+# derived amino-acid mutations -> validation.
+#
+# Relative paths resolve against this workflow directory (phylogenetic/).
 
-# Markers to process (default: auto-discover from ingest)
-# Uncomment to process specific markers only:
-# markers:
-#   - PF00380.20
-#   - TIGR00006
+# Permanent dataset name: downstream tools namespace node ids with it, so never rename it.
+analysis: rubisco-nt-full-rbcL
+marker: rbcL
 
-# Strain ID field in metadata
-strain_id_field: "genome_id"
+inputs:
+  sequences: ../ingest/results/markers/rbcL/sequences.fasta
+  metadata: ../ingest/results/markers/rbcL/metadata.tsv
+id_column: candidate_id
+translation_table: 11
 
-# Ancestral sequence reconstruction
+# Spinach rbcL anchors residue numbering in column_map.tsv
+reference:
+  protein: ../ingest/defaults/reference/NP_054944.1.faa
+  tip: AJ400848.1_cds132
+
+# Candidate ids to leave out of the tree (one per line)
+exclude: defaults/exclude.txt
+
+# null = every sequence. The pilot sets {group_by, max_sequences, seed, include}.
+subsample: null
+
+align:
+  threads: 10
+
+# Keep columns occupied by >= max(min_count, ceil(frac * n)) sequences (2 below 30)
+floor:
+  min_count: 15
+  frac: 0.001
+
+# VeryFastTree -nt -gtr -gamma -double-precision. bac120 saw nondeterminism at -threads 2
+# with an older build; here two -threads 4 runs on the 2,000-tip pilot gave RF 0.
+tree:
+  threads: 4
+  timeout: 28800
+
+root:
+  column: phylum
+  outgroup: [Chlorophyta]
+  ingroup: [Streptophyta]
+  collapse_max_bl: 1.0e-6
+  max_misplaced_frac: 0.05
+
+# keep_overhangs: false treats tips' unobserved ends as missing data, so internal nodes are
+# reconstructed from every descendant that has data there. bac120 needed --keep-overhangs
+# because tips rebuilt from root + mutations inherited ancestral bases in their unobserved
+# ends; here tip mutations are diffed against each tip's aligned row (sequences_to_node_data),
+# so tips rebuild exactly either way. 2,000-tip pilot: identical interior substitutions,
+# 2.8x more substitutions in the terminal 30 codons on internal branches, terminal-codon
+# scoreability ~100% in every clade (23-61% with overhangs kept).
 ancestral:
-  inference: "joint"
+  keep_overhangs: false
+  timeout: 21600
 
-# Default marker configuration
-# Can be overridden per-marker in defaults/{marker}/config.yaml
-default_marker_config:
-  min_length: 100             # Disable length filter (sequences are amino acids, augur counts nucleotides)
-  subsample_max: 5000       # Max sequences per marker
-  traits:
-    - phylum               # Traits to infer
+traits:
+  columns: [clade]
 
-# Tree builder: "raxml-ng" or "vft" (VeryFastTree)
-# VFT is recommended for large phyla (50k+ seqs): better likelihood, 10x less memory
-# RAxML-NG is the legacy default
-tree_builder: "raxml-ng"
+export:
+  title: "rbcL nt-full phylogeny (green plants)"
 
-# Sequence alphabet: "nt" (default) or "aa".
-# In "aa" mode: ingest NT marker FASTAs are back-translated (table=11), aligned
-# with hmmalign against the marker's HMM profile, tree built under LG+G,
-# ancestral reconstructed by `treetime ancestral --aa`.
-# See PLAN_AA.md for design rationale.
-seq_type: "nt"
-
-# Auspice config and defaults files
-auspice_config: "auspice_config.json"
-color_ordering: "color_ordering.tsv"
-color_schemes: "color_schemes.tsv"
+# Internal nodes the substitutions pipeline cannot score (a reconstructed internal stop).
+# bac120 nt-full: 0.46%; 2,000-tip pilot: 0.50%.
+validate:
+  max_unscoreable_frac: 0.01

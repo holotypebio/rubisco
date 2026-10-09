@@ -1,19 +1,15 @@
 {
-  "title": "bac120 Marker Gene Phylogeny",
-  "maintainers": [
-    {"name": "checkM Project", "url": "https://github.com/pegasus-research/checkM"}
-  ],
+  "title": "rbcL nt-full phylogeny (green plants)",
   "data_provenance": [
     {
-      "name": "RefSeq",
-      "url": "https://www.ncbi.nlm.nih.gov/refseq/"
+      "name": "NCBI GenBank / RefSeq",
+      "url": "https://www.ncbi.nlm.nih.gov/nuccore/"
     },
     {
-      "name": "GTDB",
-      "url": "https://gtdb.ecogenomic.org/"
+      "name": "NCBI Taxonomy",
+      "url": "https://www.ncbi.nlm.nih.gov/taxonomy"
     }
   ],
-  "build_url": "https://github.com/pegasus-research/checkM",
   "colorings": [
     {
       "key": "gt",
@@ -21,24 +17,65 @@
       "type": "categorical"
     },
     {
-      "key": "phylum",
-      "title": "Phylum",
+      "key": "clade",
+      "title": "Clade",
+      "type": "categorical"
+    },
+    {
+      "key": "order",
+      "title": "Order",
+      "type": "categorical"
+    },
+    {
+      "key": "family",
+      "title": "Family",
+      "type": "categorical"
+    },
+    {
+      "key": "tier",
+      "title": "CDS tier",
+      "type": "categorical"
+    },
+    {
+      "key": "source_type",
+      "title": "Source record",
+      "type": "categorical"
+    },
+    {
+      "key": "sourcedb",
+      "title": "Source database",
       "type": "categorical"
     }
   ],
   "display_defaults": {
-    "color_by": "phylum",
-    "tip_label": "genome_id",
-    "layout": "rect"
+    "color_by": "clade",
+    "distance_measure": "div",
+    "tip_label": "organism"
   },
-  "metadata_columns": [
-    "genome_id",
-    "marker_id",
-    "phylum",
-    "length"
-  ],
   "filters": [
-    "phylum"
+    "clade",
+    "order",
+    "family",
+    "tier",
+    "source_type"
+  ],
+  "metadata_columns": [
+    "accession",
+    "organism",
+    "species",
+    "genus",
+    "family",
+    "order",
+    "class",
+    "phylum",
+    "length",
+    "tier",
+    "source_type",
+    "sourcedb",
+    "geo_loc_name",
+    "collection_date",
+    "n_in_group",
+    "n_identical"
   ],
   "panels": [
     "tree",

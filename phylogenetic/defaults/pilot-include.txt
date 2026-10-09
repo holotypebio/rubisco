@@ -1,0 +1,8 @@
+# Always in the pilot: spinach (reference numbering) and the Prasinodermophyta tips
+AJ400848.1_cds132
+AP017927.1_cds224
+LT174527.1_cds225
+AB491660.1_cds2
+KJ746598.1_cds214
+KJ746597.1_cds204
+AB491664.1_cds2

@@ -1,0 +1,3 @@
+# Local overrides for defaults/config.yaml (read from the working directory, if present).
+# Replace the empty mapping with overrides, e.g. tree: {threads: 4}
+{}
