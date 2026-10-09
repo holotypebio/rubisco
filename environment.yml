@@ -1,0 +1,22 @@
+# Software environment for both workflows (ingest/ and phylogenetic/) and the tests.
+#   conda env create -f environment.yml
+#   conda activate rubisco
+# Pinned to the versions that built the 2026-10-09 snapshot outputs.
+name: rubisco
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.11
+  - snakemake-minimal=9.27.0
+  - biopython=1.88
+  - requests
+  - numpy
+  - pandas
+  - isodate
+  - augur=34.1.4
+  - treetime=0.12.1
+  - famsa=2.4.1
+  - veryfasttree=4.0.5
+  - pytest
