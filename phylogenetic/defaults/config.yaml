@@ -1,0 +1,39 @@
+# bac120 marker phylogenetic configuration
+
+# Markers to process (default: auto-discover from ingest)
+# Uncomment to process specific markers only:
+# markers:
+#   - PF00380.20
+#   - TIGR00006
+
+# Strain ID field in metadata
+strain_id_field: "genome_id"
+
+# Ancestral sequence reconstruction
+ancestral:
+  inference: "joint"
+
+# Default marker configuration
+# Can be overridden per-marker in defaults/{marker}/config.yaml
+default_marker_config:
+  min_length: 100             # Disable length filter (sequences are amino acids, augur counts nucleotides)
+  subsample_max: 5000       # Max sequences per marker
+  traits:
+    - phylum               # Traits to infer
+
+# Tree builder: "raxml-ng" or "vft" (VeryFastTree)
+# VFT is recommended for large phyla (50k+ seqs): better likelihood, 10x less memory
+# RAxML-NG is the legacy default
+tree_builder: "raxml-ng"
+
+# Sequence alphabet: "nt" (default) or "aa".
+# In "aa" mode: ingest NT marker FASTAs are back-translated (table=11), aligned
+# with hmmalign against the marker's HMM profile, tree built under LG+G,
+# ancestral reconstructed by `treetime ancestral --aa`.
+# See PLAN_AA.md for design rationale.
+seq_type: "nt"
+
+# Auspice config and defaults files
+auspice_config: "auspice_config.json"
+color_ordering: "color_ordering.tsv"
+color_schemes: "color_schemes.tsv"

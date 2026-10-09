@@ -1,0 +1,4 @@
+# Sequences to exclude from analysis
+# One genome_id per line
+# Example:
+# GCF_000005845.2

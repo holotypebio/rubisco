@@ -1,0 +1,651 @@
+"""
+Snakefile for bac120 marker gene phylogenetic analysis.
+
+Builds phylogenetic trees for each of the 120 GTDB bacterial marker genes (bac120).
+Uses the same augur workflow as ~/rdrp but parameterized by {marker} wildcard.
+
+Architecture:
+    This workflow processes each marker gene independently:
+    - Input: Per-marker sequences from ../ingest/results/markers/{marker}/
+    - Output: Per-marker Auspice JSON in auspice/{marker}/{marker}.json
+
+    Rules use augur commands (same as rdrp):
+    - filter: augur filter
+    - align: augur align
+    - tree: RAxML-NG or VeryFastTree (configurable via tree_builder in config.yaml)
+    - refine: augur refine
+    - ancestral: augur ancestral
+    - traits: augur traits (phylum)
+    - colors: assign-colors.py
+    - export: augur export
+
+Usage:
+    # Build tree for a specific marker
+    snakemake auspice/PF00380.20/PF00380.20.json --cores 8
+
+    # Build trees for all discovered markers
+    snakemake all --cores 8
+
+    # Build trees for a subset of markers
+    snakemake --config markers='["PF00380.20", "TIGR00006"]' --cores 8
+"""
+
+from snakemake.utils import min_version
+
+min_version("8.0.0")
+
+import os.path
+import sys
+
+
+def resolve_config_path(path, marker=None):
+    """Resolve a config path, checking marker-specific and defaults directory."""
+    if os.path.exists(path):
+        return path
+    if marker:
+        marker_path = os.path.join(workflow.basedir, f"defaults/{marker}", path)
+        if os.path.exists(marker_path):
+            return marker_path
+    defaults_path = os.path.join(workflow.basedir, "defaults", path)
+    if os.path.exists(defaults_path):
+        return defaults_path
+    return path
+
+
+def conditional(option, argument):
+    """Handle optional CLI args whose presence depends on config."""
+    if not argument:
+        return ""
+    if argument is True:
+        return [option]
+    if isinstance(argument, list):
+        return [option, *argument]
+    if isinstance(argument, (int, float, str)):
+        return [option, argument]
+    raise ValueError(f"Unexpected type for conditional: {type(argument).__name__}")
+
+
+# Load default config
+configfile: os.path.join(workflow.basedir, "defaults/config.yaml")
+
+# Override with local config if it exists
+if os.path.exists("config.yaml"):
+    configfile: "config.yaml"
+
+
+def get_markers_dir():
+    """Get markers directory from config or default relative path."""
+    if "markers_dir" in config:
+        return config["markers_dir"]
+    return os.path.join(os.path.dirname(workflow.basedir), "ingest/results/markers")
+
+
+def get_ingest_marker_path(marker, filename):
+    """Get path to ingest marker file, handling both relative and absolute paths."""
+    return os.path.join(get_markers_dir(), marker, filename)
+
+
+# Auto-discover available markers from ingest output
+def get_available_markers():
+    """Find all markers that have been collected by ingest."""
+    ingest_markers_dir = get_markers_dir()
+    if not os.path.exists(ingest_markers_dir):
+        print(f"Warning: Ingest markers directory not found: {ingest_markers_dir}", file=sys.stderr)
+        print("Run the ingest workflow first: cd ../ingest && snakemake all", file=sys.stderr)
+        return []
+    markers = []
+    for d in os.listdir(ingest_markers_dir):
+        marker_dir = os.path.join(ingest_markers_dir, d)
+        if os.path.isdir(marker_dir):
+            seq_file = os.path.join(marker_dir, "sequences.fasta")
+            if os.path.exists(seq_file):
+                markers.append(d)
+    return sorted(markers)
+
+
+# Get active markers from config or auto-discover
+if "markers" in config:
+    ACTIVE_MARKERS = config["markers"]
+else:
+    ACTIVE_MARKERS = get_available_markers()
+
+# Default marker config (can be overridden per-marker in defaults/{marker}/config.yaml)
+# Read from config.yaml if present, otherwise use hardcoded defaults
+DEFAULT_MARKER_CONFIG = config.get('default_marker_config', {
+    'min_length': 100,       # Minimum sequence length (markers vary widely)
+    'subsample_max': 5000,   # Max sequences per marker
+    'traits': ['phylum'],    # Traits to infer
+})
+
+# augur filter --min-length only counts ACGT, so it rejects every AA sequence.
+# Force min_length=0 in AA mode regardless of user config.
+if config.get("seq_type", "nt") == "aa":
+    DEFAULT_MARKER_CONFIG['min_length'] = 0
+    # Default ancestral column-occupancy trim in AA mode. The NT pipeline saw
+    # bacillota ancestral memory drop from 157 GB -> 15 GB after this same
+    # step (57k cols -> 6k cols on a 122k-tip alignment). At pseudo scale
+    # (249k tips), AA ancestral without trim peaks near 100 GB; with trim it
+    # lands around 30 GB. Workspace configs can still override this explicitly.
+    config.setdefault("ancestral_trim_threshold", 0.001)
+
+
+def get_marker_config(marker, key):
+    """Get marker-specific config value with fallback to defaults."""
+    marker_config = config.get('marker_config', {}).get(marker, {})
+    return marker_config.get(key, DEFAULT_MARKER_CONFIG.get(key))
+
+
+STRAIN_ID_FIELD = config.get("strain_id_field", "genome_id")
+TREE_BUILDER = config.get("tree_builder", "raxml-ng")  # "raxml-ng" or "vft"
+SEQ_TYPE = config.get("seq_type", "nt")  # "nt" or "aa"
+# The RAxML rescue is decoupled from the rule's thread count on purpose: VFT is
+# run single-threaded because multithreaded VFT is nondeterministic, but RAxML
+# uses a fixed --seed and is reproducible at any thread count, so starving it of
+# threads only costs wall-clock. At 50k+ taxa a 1-thread, 2h rescue does not
+# finish and the marker is lost.
+RAXML_RESCUE_THREADS = int(config.get("raxml_rescue_threads", 8))
+RAXML_RESCUE_TIMEOUT = int(config.get("raxml_rescue_timeout", 7200))
+MUTS_FILE = "aa_muts.json" if SEQ_TYPE == "aa" else "nt_muts.json"
+HMM_DIRS = {
+    "TIGR": "/mnt/raid/gtdbtk/release226/markers/tigrfam/individual_hmms",
+    "PF": "/mnt/raid/gtdbtk/release226/markers/pfam/individual_hmms",
+}
+
+
+def get_hmm_path(marker):
+    if marker.startswith("TIGR"):
+        return f"{HMM_DIRS['TIGR']}/{marker}.HMM"
+    if marker.startswith("PF"):
+        return f"{HMM_DIRS['PF']}/{marker}.hmm"
+    raise ValueError(f"unknown marker prefix: {marker}")
+
+
+# Wildcard constraints
+wildcard_constraints:
+    marker = r"[A-Za-z0-9._-]+"  # Marker IDs like PF00380.20 or TIGR00006
+
+
+rule all:
+    input:
+        expand("auspice/{marker}/{marker}.json", marker=ACTIVE_MARKERS)
+
+
+# =============================================================================
+# Input Handling
+# =============================================================================
+
+rule copy_inputs:
+    """Copy ingest outputs; back-translate NT→AA in seq_type=aa mode."""
+    input:
+        sequences = lambda wc: get_ingest_marker_path(wc.marker, "sequences.fasta"),
+        metadata = lambda wc: get_ingest_marker_path(wc.marker, "metadata.tsv")
+    output:
+        sequences = "results/{marker}/sequences.fasta",
+        metadata = "results/{marker}/metadata.tsv"
+    params:
+        seq_type = SEQ_TYPE,
+    shell:
+        r"""
+        mkdir -p results/{wildcards.marker}
+        cp {input.metadata} {output.metadata}
+        if [ "{params.seq_type}" = "aa" ]; then
+            python3 {workflow.basedir}/scripts/translate_markers.py \
+                --input {input.sequences:q} \
+                --output {output.sequences:q}
+        else
+            cp {input.sequences} {output.sequences}
+        fi
+        """
+
+
+# =============================================================================
+# Filtering and Alignment
+# =============================================================================
+
+rule filter:
+    """Filter sequences by length and subsample."""
+    input:
+        sequences = "results/{marker}/sequences.fasta",
+        metadata = "results/{marker}/metadata.tsv"
+    output:
+        sequences = "results/{marker}/filtered.fasta"
+    params:
+        min_length = lambda wc: get_marker_config(wc.marker, 'min_length'),
+        max_seqs = lambda wc: get_marker_config(wc.marker, 'subsample_max'),
+        strain_id = STRAIN_ID_FIELD,
+    log:
+        "logs/{marker}/filter.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        augur filter \
+            --sequences {input.sequences:q} \
+            --metadata {input.metadata:q} \
+            --metadata-id-columns {params.strain_id:q} \
+            --min-length {params.min_length} \
+            --subsample-max-sequences {params.max_seqs} \
+            --output {output.sequences:q}
+        """
+
+
+rule align:
+    """Align sequences. NT: MAFFT (--parttree for large). AA: hmmalign vs marker HMM."""
+    input:
+        sequences = "results/{marker}/filtered.fasta"
+    output:
+        alignment = "results/{marker}/aligned_raw.fasta"
+    params:
+        seq_type = SEQ_TYPE,
+        hmm = lambda wc: get_hmm_path(wc.marker) if SEQ_TYPE == "aa" else "",
+    threads: 8
+    resources:
+        mem_gb = 10
+    log:
+        "logs/{marker}/align.txt"
+    benchmark:
+        "benchmarks/{marker}/align.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        NSEQS=$(grep -c '^>' {input.sequences:q})
+        echo "Aligning $NSEQS sequences (seq_type={params.seq_type})"
+
+        if [ "$NSEQS" -lt 2 ]; then
+            echo "WARNING: Only $NSEQS sequence(s) — copying as-is"
+            cp {input.sequences:q} {output.alignment:q}
+        elif [ "{params.seq_type}" = "aa" ]; then
+            echo "Using hmmalign vs {params.hmm}"
+            hmmalign --outformat afa --trim --amino \
+                {params.hmm} {input.sequences:q} \
+              | python3 {workflow.basedir}/scripts/hmm_align_postprocess.py \
+                    --output {output.alignment:q}
+        elif [ "$NSEQS" -gt 50000 ]; then
+            echo "Using MAFFT --parttree (large dataset mode)"
+            mafft --reorder --anysymbol --nomemsave --parttree \
+                --retree 1 --thread {threads} \
+                {input.sequences:q} > {output.alignment:q}.tmp
+            mv {output.alignment:q}.tmp {output.alignment:q}
+        else
+            echo "Using augur align (standard MAFFT)"
+            augur align \
+                --nthreads {threads} \
+                --sequences {input.sequences:q} \
+                --output {output.alignment:q}
+        fi
+        """
+
+
+rule trim:
+    """Trim empty alignment columns (where no sequence has a base)."""
+    input:
+        alignment = "results/{marker}/aligned_raw.fasta"
+    output:
+        alignment = "results/{marker}/aligned.fasta"
+    params:
+        threshold = config.get("trim_threshold", 0.0),
+        seq_type = SEQ_TYPE,
+    resources:
+        mem_gb = lambda wc: max(5, int(os.path.getsize(f"results/{wc.marker}/aligned_raw.fasta") / 1024**3 * 5) + 5)
+    log:
+        "logs/{marker}/trim.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {workflow.basedir}/scripts/trim_alignment.py \
+            --input {input.alignment:q} \
+            --output {output.alignment:q} \
+            --alphabet {params.seq_type} \
+            --threshold {params.threshold}
+        """
+
+
+# =============================================================================
+# Tree Building
+# =============================================================================
+
+rule tree:
+    """Build tree with RAxML-NG or VeryFastTree (configurable via tree_builder)."""
+    input:
+        alignment = "results/{marker}/aligned.fasta"
+    output:
+        tree = "results/{marker}/tree_raw.nwk"
+    params:
+        builder = TREE_BUILDER,
+        seq_type = SEQ_TYPE,
+        rescue_threads = RAXML_RESCUE_THREADS,
+        rescue_timeout = RAXML_RESCUE_TIMEOUT,
+    threads: 32 if TREE_BUILDER == "raxml-ng" else 16
+    resources:
+        mem_gb = lambda wc: (
+            max(50, int(os.path.getsize(f"results/{wc.marker}/aligned.fasta") / 1024**3 * 4) + 10)
+            if TREE_BUILDER == "raxml-ng"
+            else max(15, int(os.path.getsize(f"results/{wc.marker}/aligned.fasta") / 1024**3 * 4) + 10)
+        )
+    log:
+        "logs/{marker}/tree.txt"
+    benchmark:
+        "benchmarks/{marker}/tree.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        if [ "{params.builder}" = "vft" ]; then
+            if [ "{params.seq_type}" = "aa" ]; then
+                # Drop -gamma: it hangs / hits "PairLogLk numerical problem"
+                # on some AA markers (e.g. cyano TIGR00435, 00634, 01128).
+                # CAT-only branch lengths are accurate enough downstream.
+                VFT_MODEL="-lg"
+            else
+                VFT_MODEL="-gtr -nt -gamma"
+            fi
+            # 30-min timeout — at 249k-tip pseudo scale, some non-pathological
+            # VFTs need 10-20 min to clear the joining + initial NNI phase.
+            # Truly numerically-pathological markers will still time out and
+            # fall through to the RAxML rescue path below.
+            if timeout 1800 VeryFastTree $VFT_MODEL -threads {threads} \
+                    -out {output.tree:q} \
+                    {input.alignment:q}; then
+                echo "VFT succeeded"
+            else
+                echo "VFT timed out or failed — falling back to RAxML-NG --search1"
+                rm -f {output.tree:q}
+                if [ "{params.seq_type}" = "aa" ]; then
+                    RAXML_MODEL="LG+G"
+                else
+                    RAXML_MODEL="GTR+G"
+                fi
+                # 2-hour wall on the rescue. NT pseudo runs had 8 markers OOM
+                # / segfault during raxml-ng parsimony at 249k taxa; this
+                # marks them failed rather than letting them spin or sit on
+                # a hung process indefinitely.
+                timeout {params.rescue_timeout} raxml-ng --search1 \
+                    --msa {input.alignment:q} \
+                    --model "$RAXML_MODEL" \
+                    --opt-topology nni \
+                    --threads {params.rescue_threads} \
+                    --seed 42 \
+                    --prefix results/{wildcards.marker}/raxml \
+                    --extra pythia-off \
+                    --force perf_threads
+                # Use the collapsed-near-zero-branches tree: avoids the
+                # Bio.Phylo O(N^2) ladderize/dfs blowup in augur refine and
+                # treetime ancestral on highly unbalanced topologies.
+                cp results/{wildcards.marker}/raxml.raxml.bestTreeCollapsed \
+                    {output.tree:q}
+            fi
+        else
+            if [ "{params.seq_type}" = "aa" ]; then
+                RAXML_MODEL="LG+G"
+            else
+                RAXML_MODEL="GTR+G"
+            fi
+            raxml-ng --search \
+                --msa {input.alignment:q} \
+                --model "$RAXML_MODEL" \
+                --tree pars{{2}} \
+                --opt-topology nni \
+                --threads {threads} \
+                --seed 42 \
+                --prefix results/{wildcards.marker}/raxml \
+                --extra pythia-off \
+                --force perf_threads
+
+            cp results/{wildcards.marker}/raxml.raxml.bestTree {output.tree:q}
+        fi
+        """
+
+
+rule trim_for_ancestral:
+    """Trim alignment for ancestral reconstruction (drops low-occupancy columns)."""
+    input:
+        alignment = "results/{marker}/aligned.fasta"
+    output:
+        alignment = "results/{marker}/aligned_ancestral.fasta"
+    params:
+        threshold = config.get("ancestral_trim_threshold", 0.0),
+        seq_type = SEQ_TYPE,
+    resources:
+        mem_gb = lambda wc: max(5, int(os.path.getsize(f"results/{wc.marker}/aligned.fasta") / 1024**3 * 5) + 5)
+    log:
+        "logs/{marker}/trim_ancestral.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        if [ "{params.threshold}" = "0.0" ] || [ "{params.threshold}" = "0" ]; then
+            echo "No ancestral trimming (threshold=0), symlinking"
+            ln -sf aligned.fasta {output.alignment:q}
+        else
+            python3 {workflow.basedir}/scripts/trim_alignment.py \
+                --input {input.alignment:q} \
+                --output {output.alignment:q} \
+                --alphabet {params.seq_type} \
+                --threshold {params.threshold}
+        fi
+        """
+
+
+rule refine:
+    """Refine tree (optimize branch lengths, midpoint root)."""
+    input:
+        tree = "results/{marker}/tree_raw.nwk",
+        alignment = "results/{marker}/aligned_ancestral.fasta",
+        metadata = "results/{marker}/metadata.tsv"
+    output:
+        tree = "results/{marker}/tree.nwk",
+        node_data = "results/{marker}/branch_lengths.json"
+    params:
+        strain_id = STRAIN_ID_FIELD,
+        bl_inference = "input" if SEQ_TYPE == "aa" else "auto",
+    resources:
+        # ~12 GB per GB of alignment, with 10 GB floor and 20% safety margin
+        mem_gb = lambda wc: max(10, int(os.path.getsize(f"results/{wc.marker}/aligned_ancestral.fasta") / 1024**3 * 15) + 5)
+    log:
+        "logs/{marker}/refine.txt"
+    benchmark:
+        "benchmarks/{marker}/refine.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        export AUGUR_RECURSION_LIMIT=100000
+
+        augur refine \
+            --tree {input.tree:q} \
+            --alignment {input.alignment:q} \
+            --metadata {input.metadata:q} \
+            --metadata-id-columns {params.strain_id:q} \
+            --branch-length-inference {params.bl_inference} \
+            --output-tree {output.tree:q} \
+            --output-node-data {output.node_data:q}
+        """
+
+
+# =============================================================================
+# Ancestral Reconstruction
+# =============================================================================
+
+rule ancestral:
+    """Reconstruct ancestral sequences.
+    NT mode: augur ancestral (TreeTime joint ML, nucleotide).
+    AA mode: treetime ancestral --aa + treetime_to_node_data.py converter
+    (augur ancestral has no AA-only path)."""
+    input:
+        tree = "results/{marker}/tree.nwk",
+        alignment = "results/{marker}/aligned_ancestral.fasta"
+    output:
+        node_data = "results/{marker}/" + MUTS_FILE
+    params:
+        inference = config.get("ancestral", {}).get("inference", "joint"),
+        seq_type = SEQ_TYPE,
+    resources:
+        # ~29 GB per GB of alignment, with 10 GB floor and safety margin
+        mem_gb = lambda wc: max(10, int(os.path.getsize(f"results/{wc.marker}/aligned_ancestral.fasta") / 1024**3 * 33) + 5)
+    log:
+        "logs/{marker}/ancestral.txt"
+    benchmark:
+        "benchmarks/{marker}/ancestral.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        export AUGUR_RECURSION_LIMIT=100000
+
+        if [ "{params.seq_type}" = "aa" ]; then
+            TT_DIR=results/{wildcards.marker}/treetime_aa
+            mkdir -p $TT_DIR
+            treetime ancestral \
+                --aln {input.alignment:q} \
+                --tree {input.tree:q} \
+                --aa \
+                --method-anc ml \
+                --outdir $TT_DIR
+            python3 {workflow.basedir}/scripts/treetime_to_node_data.py \
+                --treetime-dir $TT_DIR \
+                --marker {wildcards.marker} \
+                --output {output.node_data:q}
+        else
+            augur ancestral \
+                --tree {input.tree:q} \
+                --alignment {input.alignment:q} \
+                --output-node-data {output.node_data:q} \
+                --inference {params.inference}
+        fi
+        """
+
+
+# =============================================================================
+# Traits
+# =============================================================================
+
+rule traits:
+    """Infer ancestral traits (phylum-level)."""
+    input:
+        tree = "results/{marker}/tree.nwk",
+        metadata = "results/{marker}/metadata.tsv"
+    output:
+        node_data = "results/{marker}/traits.json"
+    params:
+        columns = lambda wc: get_marker_config(wc.marker, 'traits'),
+        sampling_bias_correction = 3,
+        strain_id = STRAIN_ID_FIELD,
+    resources:
+        mem_gb = 5
+    log:
+        "logs/{marker}/traits.txt"
+    benchmark:
+        "benchmarks/{marker}/traits.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        export AUGUR_RECURSION_LIMIT=100000
+
+        augur traits \
+            --tree {input.tree:q} \
+            --metadata {input.metadata:q} \
+            --metadata-id-columns {params.strain_id:q} \
+            --columns {params.columns} \
+            --output-node-data {output.node_data:q} \
+            --confidence \
+            --sampling-bias-correction {params.sampling_bias_correction}
+        """
+
+
+# =============================================================================
+# Colors
+# =============================================================================
+
+rule colors:
+    """Generate colors for traits."""
+    input:
+        ordering = resolve_config_path("color_ordering.tsv"),
+        color_schemes = resolve_config_path("color_schemes.tsv"),
+        metadata = "results/{marker}/metadata.tsv"
+    output:
+        colors = "results/{marker}/colors.tsv"
+    log:
+        "logs/{marker}/colors.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {workflow.basedir}/scripts/assign-colors.py \
+            --ordering {input.ordering:q} \
+            --color-schemes {input.color_schemes:q} \
+            --output {output.colors:q} \
+            --metadata {input.metadata:q}
+        """
+
+
+# =============================================================================
+# Export
+# =============================================================================
+
+rule export:
+    """Export to Auspice JSON."""
+    input:
+        tree = "results/{marker}/tree.nwk",
+        metadata = "results/{marker}/metadata.tsv",
+        branch_lengths = "results/{marker}/branch_lengths.json",
+        muts = "results/{marker}/" + MUTS_FILE,
+        traits = "results/{marker}/traits.json",
+        colors = "results/{marker}/colors.tsv",
+        auspice_config = resolve_config_path("auspice_config.json"),
+        description = resolve_config_path("description.md")
+    output:
+        auspice_json = "auspice/{marker}/{marker}.json"
+    params:
+        strain_id = STRAIN_ID_FIELD,
+        title = lambda wc: f"bac120 {wc.marker} phylogeny",
+    resources:
+        mem_gb = 30
+    log:
+        "logs/{marker}/export.txt"
+    benchmark:
+        "benchmarks/{marker}/export.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        export AUGUR_RECURSION_LIMIT=100000
+
+        mkdir -p auspice/{wildcards.marker}
+
+        augur export v2 \
+            --tree {input.tree:q} \
+            --metadata {input.metadata:q} \
+            --metadata-id-columns {params.strain_id:q} \
+            --node-data {input.branch_lengths:q} {input.muts:q} {input.traits:q} \
+            --colors {input.colors:q} \
+            --auspice-config {input.auspice_config:q} \
+            --description {input.description:q} \
+            --title {params.title:q} \
+            --include-root-sequence-inline \
+            --skip-validation \
+            --output {output.auspice_json:q}
+        """
+
+
+# =============================================================================
+# Cleanup Rules
+# =============================================================================
+
+rule clean:
+    """Remove all generated files."""
+    shell:
+        "rm -rfv results logs benchmarks auspice .snakemake"
+
+
+rule clean_marker:
+    """Remove generated files for a specific marker."""
+    shell:
+        """
+        rm -rfv results/{wildcards.marker}
+        rm -rfv logs/{wildcards.marker}
+        rm -rfv benchmarks/{wildcards.marker}
+        rm -rfv auspice/{wildcards.marker}
+        """

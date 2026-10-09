@@ -1,0 +1,47 @@
+{
+  "title": "bac120 Marker Gene Phylogeny",
+  "maintainers": [
+    {"name": "checkM Project", "url": "https://github.com/pegasus-research/checkM"}
+  ],
+  "data_provenance": [
+    {
+      "name": "RefSeq",
+      "url": "https://www.ncbi.nlm.nih.gov/refseq/"
+    },
+    {
+      "name": "GTDB",
+      "url": "https://gtdb.ecogenomic.org/"
+    }
+  ],
+  "build_url": "https://github.com/pegasus-research/checkM",
+  "colorings": [
+    {
+      "key": "gt",
+      "title": "Genotype",
+      "type": "categorical"
+    },
+    {
+      "key": "phylum",
+      "title": "Phylum",
+      "type": "categorical"
+    }
+  ],
+  "display_defaults": {
+    "color_by": "phylum",
+    "tip_label": "genome_id",
+    "layout": "rect"
+  },
+  "metadata_columns": [
+    "genome_id",
+    "marker_id",
+    "phylum",
+    "length"
+  ],
+  "filters": [
+    "phylum"
+  ],
+  "panels": [
+    "tree",
+    "entropy"
+  ]
+}

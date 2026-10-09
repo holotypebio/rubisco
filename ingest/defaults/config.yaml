@@ -1,0 +1,53 @@
+# bac120 ingest configuration
+
+# Target bacterial phyla for genome download
+# These represent major bacterial lineages for broad phylogenetic coverage
+phyla:
+  - pseudomonadota      # (Proteobacteria) - largest, most diverse
+  - bacillota           # (Firmicutes) - includes Bacillus, Clostridium, Lactobacillus
+  - actinomycetota      # (Actinobacteria) - includes Streptomyces, Mycobacterium
+  - bacteroidota        # (Bacteroidetes) - gut commensals, environmental
+  - cyanobacteriota     # (Cyanobacteria) - photosynthetic bacteria
+
+# Additional phyla to consider enabling:
+# - spirochaetota       # (Spirochaetes) - Borrelia, Treponema, Leptospira
+# - tenericutes         # Mycoplasma and relatives (reduced genomes)
+# - chloroflexota       # (Chloroflexi) - photosynthetic, diverse metabolism
+# - deinococcota        # (Deinococcus-Thermus) - radiation/heat resistant
+# - fusobacteriota      # (Fusobacteria) - oral, gut bacteria
+# - verrucomicrobiota   # (Verrucomicrobia) - soil, gut bacteria
+# - planctomycetota     # (Planctomycetes) - complex cell structure
+# - chlamydiota         # (Chlamydiae) - obligate intracellular
+# - aquificota          # (Aquificae) - thermophilic, chemolithoautotrophs
+# - thermotogota        # (Thermotogae) - hyperthermophilic
+
+# Maximum genomes to download per phylum
+# Set to 0 for unlimited (not recommended - can be very large)
+samples_per_phylum: 500
+
+# Genome type to download
+# - "complete": Complete genome assemblies only
+# - "representative": RefSeq representative genomes
+# - "all": All available assemblies
+genome_type: complete
+
+# Dehydrated download mode (recommended for large phyla)
+# Uses NCBI's two-step download: metadata first, then rehydrate files
+# Benefits:
+# - Small initial download (won't fail for large phyla)
+# - Automatic retry logic for individual file fetches
+# - Can resume interrupted downloads
+# - Controlled parallelism to avoid rate limiting
+dehydrated: true
+
+# Number of parallel workers for rehydration (1-30)
+# Lower values are more stable, higher values are faster
+max_workers: 10
+
+# Genome file extension (for GTDB-Tk)
+genome_extension: fna.zst
+
+# Path to GTDB-Tk reference database
+# Download with: gtdbtk download_data --out /path/to/gtdbtk_data
+# Size: ~85GB
+gtdbtk_data_path: /data/gtdbtk/release226

@@ -1,0 +1,261 @@
+"""
+Snakefile for ingesting bacterial genomes and extracting bac120 marker genes.
+
+This workflow:
+1. Downloads complete genomes from NCBI for target bacterial phyla (stored as .fna.zst)
+2. Merges and decompresses genomes for GTDB-Tk processing
+3. Runs GTDB-Tk identify to extract all 120 bac120 marker genes
+4. Collects and reorganizes per-marker sequences with metadata
+
+Usage:
+    # Download genomes for all configured phyla
+    snakemake download_all --cores 16
+
+    # Run GTDB-Tk marker extraction (requires 128GB+ RAM)
+    snakemake results/gtdbtk/.done --cores 128
+
+    # Collect markers into per-marker directories
+    snakemake collect_all --cores 1
+
+    # Full pipeline
+    snakemake all --cores 128
+
+    # Clean up merged genomes after GTDB-Tk (saves ~2TB)
+    snakemake clean_merged
+
+Disk space requirements:
+- Compressed genomes (.fna.zst): ~600GB for 446K genomes
+- Merged/decompressed genomes: ~2.2TB (temporary, for GTDB-Tk)
+- GTDB-Tk output: ~50-100GB
+
+Outputs:
+- data/{phylum}/genomes/ - Downloaded genome FASTA files (.fna.zst)
+- data/merged_genomes/ - Decompressed genomes for GTDB-Tk (temporary)
+- results/gtdbtk/ - GTDB-Tk identify output
+- results/markers/{marker_id}/ - Per-marker sequences and metadata
+"""
+
+import os.path
+
+# Load default configuration
+configfile: os.path.join(workflow.basedir, "defaults/config.yaml")
+
+# Override with local config if it exists
+if os.path.exists("config.yaml"):
+    configfile: "config.yaml"
+
+# Get target phyla from config
+PHYLA = config.get("phyla", [
+    "pseudomonadota",
+    "bacillota",
+    "actinomycetota",
+    "bacteroidota",
+    "cyanobacteriota",
+])
+
+# GTDB-Tk reference data path
+GTDBTK_DATA_PATH = config.get("gtdbtk_data_path", "/data/gtdbtk")
+
+
+rule all:
+    input:
+        "results/markers/.done"
+
+
+rule download_all:
+    """Download genomes for all target phyla."""
+    input:
+        expand("data/{phylum}/.done", phylum=PHYLA)
+
+
+rule download_genomes:
+    """Download complete bacterial genomes from NCBI for a phylum."""
+    output:
+        done = "data/{phylum}/.done",
+        stats = "data/{phylum}/download_stats.txt"
+    params:
+        samples = config.get("samples_per_phylum", 500),
+        genome_type = config.get("genome_type", "complete"),
+        output_dir = "data/{phylum}/genomes",
+        dehydrated = config.get("dehydrated", True),
+        max_workers = config.get("max_workers", 10)
+    log:
+        "logs/{phylum}/download.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        # Use /data/tmp for large downloads (default /tmp is often tmpfs)
+        export TMPDIR=/data/tmp
+
+        # Build command with optional dehydrated flag
+        DEHYDRATED_FLAG=""
+        if [ "{params.dehydrated}" = "True" ]; then
+            DEHYDRATED_FLAG="--dehydrated --max-workers {params.max_workers}"
+        fi
+
+        python3 {workflow.basedir}/scripts/download_genomes.py \
+            --phylum {wildcards.phylum} \
+            --output-dir {params.output_dir} \
+            --max-genomes {params.samples} \
+            --genome-type {params.genome_type} \
+            --stats {output.stats} \
+            $DEHYDRATED_FLAG
+
+        touch {output.done}
+        """
+
+
+rule merge_genomes:
+    """Merge all downloaded genomes into a single directory for GTDB-Tk.
+
+    Handles both compressed (.fna.zst) and uncompressed (.fna) genomes.
+    Compressed files are decompressed in parallel using zstd.
+    """
+    input:
+        expand("data/{phylum}/.done", phylum=PHYLA)
+    output:
+        done = "data/merged_genomes/.done"
+    params:
+        phyla = " ".join(PHYLA)
+    threads: 16
+    log:
+        "logs/merge_genomes.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        mkdir -p data/merged_genomes
+
+        # Process each phylum
+        for phylum in {params.phyla}; do
+            if [ -d "data/$phylum/genomes" ]; then
+                echo "Processing $phylum..."
+
+                # Handle compressed .fna.zst files (decompress in parallel with xargs)
+                find "data/$phylum/genomes" -maxdepth 1 -type f -name "*.fna.zst" -print0 | \
+                    xargs -0 -P {threads} -I {{}} sh -c \
+                    'zstd -d -c "$1" > "data/merged_genomes/'"$phylum"'_$(basename "$1" .zst)"' _ {{}}
+
+                # Handle uncompressed .fna files (symlink)
+                find "data/$phylum/genomes" -maxdepth 1 -type f -name "*.fna" ! -name "*.fna.zst" | while read f; do
+                    basename=$(basename "$f")
+                    ln -sf "$(realpath "$f")" "data/merged_genomes/${{phylum}}_${{basename}}"
+                done
+
+                count=$(find "data/$phylum/genomes" -maxdepth 1 -type f \( -name "*.fna" -o -name "*.fna.zst" \) | wc -l)
+                echo "  Done with $phylum ($count genomes)"
+            fi
+        done
+
+        total=$(ls data/merged_genomes/*.fna 2>/dev/null | wc -l)
+        echo "Total genomes merged: $total"
+        touch {output.done}
+        """
+
+
+rule gtdbtk_identify:
+    """Run GTDB-Tk identify to extract bac120 marker genes."""
+    input:
+        "data/merged_genomes/.done"
+    output:
+        done = "results/gtdbtk/.done"
+    params:
+        genome_dir = "data/merged_genomes",
+        output_dir = "results/gtdbtk",
+        gtdbtk_data = GTDBTK_DATA_PATH
+    threads: workflow.cores  # Use all available cores
+    log:
+        "logs/gtdbtk_identify.txt"
+    benchmark:
+        "benchmarks/gtdbtk_identify.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        # Set GTDB-Tk database path
+        export GTDBTK_DATA_PATH={params.gtdbtk_data:q}
+
+        echo "Running GTDB-Tk with {threads} CPUs..."
+        echo "Genome directory: {params.genome_dir}"
+        echo "Genome count: $(ls {params.genome_dir}/*.fna 2>/dev/null | wc -l)"
+
+        gtdbtk identify \
+            --genome_dir {params.genome_dir} \
+            --out_dir {params.output_dir} \
+            --extension fna \
+            --write_single_copy_genes \
+            --cpus {threads}
+
+        touch {output.done}
+        """
+
+
+rule collect_markers:
+    """Collect GTDB-Tk output into per-marker directories."""
+    input:
+        "results/gtdbtk/.done"
+    output:
+        done = "results/markers/.done",
+        stats = "results/markers/collection_stats.txt"
+    params:
+        gtdbtk_dir = "results/gtdbtk",
+        output_dir = "results/markers",
+        phyla = " ".join(PHYLA)
+    log:
+        "logs/collect_markers.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {workflow.basedir}/scripts/collect_markers.py \
+            --gtdbtk-dir {params.gtdbtk_dir} \
+            --output-dir {params.output_dir} \
+            --phyla {params.phyla} \
+            --stats {output.stats}
+
+        touch {output.done}
+        """
+
+
+rule collect_all:
+    """Collect markers (alias for collect_markers output)."""
+    input:
+        "results/markers/.done"
+
+
+# =============================================================================
+# Cleanup Rules
+# =============================================================================
+
+rule clean:
+    """Remove all generated files."""
+    shell:
+        "rm -rfv data results logs benchmarks .snakemake"
+
+
+rule clean_phylum:
+    """Remove generated files for a specific phylum."""
+    shell:
+        """
+        rm -rfv data/{wildcards.phylum}
+        rm -rfv logs/{wildcards.phylum}
+        """
+
+
+rule clean_gtdbtk:
+    """Remove GTDB-Tk output."""
+    shell:
+        "rm -rfv results/gtdbtk"
+
+
+rule clean_markers:
+    """Remove collected marker files."""
+    shell:
+        "rm -rfv results/markers"
+
+
+rule clean_merged:
+    """Remove merged genomes directory (saves ~2TB after GTDB-Tk completes)."""
+    shell:
+        "rm -rfv data/merged_genomes"

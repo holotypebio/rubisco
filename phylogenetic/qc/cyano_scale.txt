@@ -1,0 +1,28 @@
+=== Cyano tree scale ===
+Markers analyzed:           119
+Total leaf-marker instances: 289,400
+Unique genomes appearing:    2,492
+Total tree length (sum bl):  10124.9
+
+=== Long-branch leaf-marker instances ===
+  bl > 50x marker median:    12,186 (4.21%)
+  bl > 0.1 (severe):         12,507 (4.32%)
+  bl > 0.3 (extreme):        641 (0.22%)
+  bl == 0 (collapsed):       96,196 (33.24%)
+
+Outlier branch length contribution to total tree length:
+  1876.1 / 10124.9 = 18.5%
+
+Per-marker outlier % (of leaves):
+  median: 3.48%
+  p95:    6.42%
+  max:    28.08%
+
+=== How many genomes are recurrent outliers? ===
+  Total cyano genomes in dataset: 2492
+  Flagged in >=1 marker:  988 (39.6%)
+  Flagged in >= 10 markers:  175 (7.0%)
+  Flagged in >= 30 markers:  115 (4.6%)
+  Flagged in >= 50 markers:   90 (3.6%)
+  Flagged in >=100 markers:   36 (1.4%)
+  Flagged in >=117 markers:    2 (0.1%)

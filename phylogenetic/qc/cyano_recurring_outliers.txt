@@ -1,0 +1,48 @@
+genome                                   #markers   mean_bl    max_bl
+----------------------------------------------------------------------
+cyanobacteriota_GCF_000473895.1               117    0.2697    0.7884
+cyanobacteriota_GCF_014696065.1               117    0.2607    0.4694
+cyanobacteriota_GCF_015207035.1               116    0.2405    0.8159
+cyanobacteriota_GCF_000332035.1               116    0.2478    0.4015
+cyanobacteriota_GCF_044923475.1               116    0.2212    0.4076
+cyanobacteriota_GCF_000332275.1               116    0.2544    0.4513
+cyanobacteriota_GCF_001870905.1               115    0.2430    0.3787
+cyanobacteriota_GCF_000317085.1               115    0.2347    0.3947
+cyanobacteriota_GCF_000817775.3               115    0.2385    0.5179
+cyanobacteriota_GCF_034092465.1               115    0.2132    0.4097
+cyanobacteriota_GCF_000775285.1               114    0.2115    0.3713
+cyanobacteriota_GCF_040371545.1               111    0.2069    0.3915
+cyanobacteriota_GCF_002075285.3               110    0.2045    0.3596
+cyanobacteriota_GCF_016446395.1               110    0.2089    0.3719
+cyanobacteriota_GCF_000332175.1               110    0.2013    0.3720
+cyanobacteriota_GCF_034092415.1               110    0.2428    1.0511
+cyanobacteriota_GCF_028330965.1               110    0.1890    0.4419
+cyanobacteriota_GCF_001939115.1               108    0.2093    0.3364
+cyanobacteriota_GCF_025370775.1               108    0.2172    0.3745
+cyanobacteriota_GCF_002368395.1               108    0.2048    0.3582
+cyanobacteriota_GCF_016888135.1               107    0.2145    0.3391
+cyanobacteriota_GCF_000332055.1               106    0.1920    0.3365
+cyanobacteriota_GCF_040436315.1               105    0.1957    0.3947
+cyanobacteriota_GCF_034092395.1               105    0.1942    0.3772
+cyanobacteriota_GCF_034092375.1               105    0.2217    0.7882
+cyanobacteriota_GCF_000317495.1               104    0.1807    0.3491
+cyanobacteriota_GCF_018389385.1               104    0.1800    0.4003
+cyanobacteriota_GCF_050565595.1               103    0.1895    0.3755
+cyanobacteriota_GCF_026802175.1               102    0.1818    0.3151
+cyanobacteriota_GCF_014698145.1               101    0.1988    0.3278
+
+Total genomes flagged as long-branch in any marker: 412
+Genomes flagged in >=10 markers: 165
+Genomes flagged in >=50 markers: 90
+
+=== Worst offender: cyanobacteriota_GCF_000473895.1 (in 117 markers) ===
+  TIGR00084       bl=0.7884
+  TIGR00115       bl=0.4622
+  TIGR00663       bl=0.4089
+  TIGR03725       bl=0.3796
+  TIGR00006       bl=0.3791
+  TIGR00166       bl=0.3729
+  TIGR01087       bl=0.3667
+  TIGR00043       bl=0.3629
+  TIGR02397       bl=0.3561
+  TIGR00158       bl=0.3545

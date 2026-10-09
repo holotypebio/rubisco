@@ -1,0 +1,25 @@
+{
+  "title": "Tree Comparison",
+  "maintainers": [
+    {"name": "checkM Project", "url": "https://github.com/pegasus-research/checkM"}
+  ],
+  "colorings": [
+    {
+      "key": "iqtree_clade",
+      "title": "IQ-TREE Clade",
+      "type": "categorical"
+    },
+    {
+      "key": "sister_match",
+      "title": "Sister Taxon Match",
+      "type": "categorical"
+    }
+  ],
+  "display_defaults": {
+    "color_by": "iqtree_clade",
+    "layout": "rect"
+  },
+  "panels": [
+    "tree"
+  ]
+}

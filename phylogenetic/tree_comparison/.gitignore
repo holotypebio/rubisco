@@ -1,0 +1,7 @@
+results/
+auspice/
+benchmarks/
+logs/
+alignments/
+.snakemake/
+PF00380.20/

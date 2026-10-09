@@ -1,0 +1,30 @@
+# Data directories (symlinks to large storage)
+ingest/data
+ingest/results
+phylogenetic/results/
+phylogenetic/auspice/
+phylogenetic/benchmarks/
+
+# Snakemake
+.snakemake/
+*.snakemake_timestamp
+
+# Logs
+*.log
+logs/
+
+# Benchmarks
+benchmarks/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
