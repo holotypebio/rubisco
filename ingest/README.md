@@ -31,6 +31,7 @@ rationale: `../notes/2026-10-08-rubisco-rbcl-dataset-plan.md`.
 ## Usage
 
 ```bash
+conda activate rubisco      # ../environment.yml
 cd ingest
 
 # Optional but recommended
@@ -38,24 +39,24 @@ export NCBI_API_KEY=...     # raises the NCBI limit from 3 to 10 requests/s
 export NCBI_EMAIL=...       # NCBI asks heavy E-utilities users to identify themselves
 
 # Pilot: a fixed list of ~27 accessions covering the edge cases, in its own directory
-snakemake --cores 8 --directory pilot --configfile defaults/pilot.yaml
+snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 (cd pilot && python3 ../scripts/check_expected.py --expected ../defaults/pilot-accessions.tsv)
 
 # Full snapshot
-snakemake --cores 8 --rerun-triggers mtime
+snakemake --cores 10 --rerun-triggers mtime
 
 # Resume after an interruption: already-archived batches are verified and reused
-snakemake --cores 8 --rerun-triggers mtime --rerun-incomplete
+snakemake --cores 10 --rerun-triggers mtime --rerun-incomplete
 
-# Unit tests
-python3 -m pytest tests
+# Unit tests for both workflows, from the repo root
+cd .. && pytest
 ```
 
 `--configfile` takes several values, so put any explicit target *before* it.
 
 NCBI asks that large jobs run on weekends or between 9 pm and 5 am US Eastern on weekdays.
-A full fetch is roughly 19 GB of GenBank text (about 5–7 GB gzipped), dominated by about
-69,000 plastome-scale records.
+The 2026-10-09 snapshot fetched 19 GB of GenBank text (5.8 GB gzipped, 1,105 batches),
+dominated by about 69,000 plastome-scale records. The whole run took about 2 hours.
 
 ## Snapshot policy
 
@@ -219,6 +220,6 @@ Edit `config.yaml` in the working directory, which overrides `defaults/config.ya
 
 ## Dependencies
 
-- Python 3.10+ with Biopython (≥ 1.80) and requests
-- Snakemake 8+
-- pytest (tests only)
+The `rubisco` conda environment (`../environment.yml`) has everything both workflows and the
+tests need. Ingest itself needs only Python 3.10+ with Biopython and requests, plus Snakemake
+8+.

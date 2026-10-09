@@ -1,3 +1,11 @@
+> **Status (2026-10-09):** this is the original requirements document, kept as written.
+> Implemented in `ingest/` and `phylogenetic/`; see `README.md` and `DIARY.md`. Where the
+> implementation diverged:
+> - one tree of all green plants, from a codon alignment, rather than separate clade trees;
+> - clade exports and the DB4Q2 cross-check deferred;
+> - candidate IDs `{accession.version}_cds{i}` (Newick-safe), not `acc:CDS:i`;
+> - terminal gaps treated as missing data only at partial CDS ends.
+
 # Rubisco rbcL nucleotide dataset: findings and implementation plan
 
 2026-10-08

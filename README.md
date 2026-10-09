@@ -1,142 +1,97 @@
-# bac120 - Bacterial Marker Gene Phylogenetics
+# rubisco: a codon-aware rbcL phylogeny of green plants
 
-Machine learning project for predicting sequence evolution using phylogenetic trajectories. This repository extracts GTDB bac120 bacterial marker genes from diverse phyla, builds per-gene phylogenetic trees, and generates training data for ML models.
+Builds one large, codon-aware phylogeny of **rbcL**, the plastid-encoded large subunit of Rubisco,
+across Viridiplantae (land plants and green algae). Ancestral nucleotide sequences are reconstructed
+on the tree, so every branch carries in-frame substitutions for empirical models of protein
+evolution.
 
-## Overview
+rbcL combines strong background conservation with lineage-specific adaptation. Most notably, C4
+photosynthesis evolved independently many times, and published candidate sites such as residues
+309 and 328 change repeatedly in those lineages. That makes rbcL a test case for adaptive rather
+than purely purifying evolution. The original requirements are in
+[`notes/2026-10-08-rubisco-rbcl-dataset-plan.md`](notes/2026-10-08-rubisco-rbcl-dataset-plan.md).
 
-The bac120 marker set comprises [**120 single-copy marker genes**](https://data.gtdb.ecogenomic.org/releases/latest/auxillary_files/bac120_msa_marker_info.tsv) from PFAM v33.1 and TIGRFAMs v15.0, used by GTDB for bacterial taxonomy. These genes are:
-- Single-copy in ~85-91% of bacteria
-- Ubiquitous across ~85-95% of bacteria
-- Examples: Ribosomal proteins (S8, S9, L10), GrpE, PNPase
-
-## Data Status
-
-| Component | Count | Notes |
-|-----------|-------|-------|
-| Genomes downloaded | 446,430 | Compressed .fna.zst files (~600GB) |
-| Markers extracted | 125 | From GTDB-Tk identify |
-| Target phyla | 5 | See below |
-
-### Target Phyla
-
-| Phylum | Genomes | Trees | Tips | Status |
-|--------|---------|-------|------|--------|
-| Cyanobacteriota | 2,492 | 123 | - | Done |
-| Bacteroidota | 22,236 | 124 | 2.58M | Done |
-| Actinomycetota | 49,808 | 116 | 5.48M | Done |
-| Bacillota | 122,669 | 122 | - | Trees done, trajectories pending |
-| Pseudomonadota | 249,229 | - | - | Not started |
-
-S3: `s3://pegasus-training-data/trajectories/` (prefix: `bac120-{phylum}-{marker}/`)
-Auspice: `nextstrain.org/groups/trajectories-private/bac120/{phylum}/{marker}`
-
-## Data Flow
+## Data flow
 
 ```
-NCBI RefSeq genomes (by phylum)
-    ↓ download_genomes.py
-Compressed bacterial genomes (.fna.zst)
-    ↓ GTDB-Tk identify
-bac120 marker gene extraction
-    ↓ collect_markers.py
-Per-marker sequences + metadata
-    ↓ phylogenetic/Snakefile
-Per-marker phylogenetic trees (Auspice JSON)
-    ↓ ~/trajectory
-Evolutionary trajectories for ML training
+NCBI Nucleotide: rbcL[Gene Name] AND txid33090[Organism:exp]
+    ↓  ingest/        frozen snapshot → rbcL CDS extraction → QC tiers → duplicate mapping
+ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
+    ↓  phylogenetic/  protein-guided codon alignment → VeryFastTree → root → TreeTime → export
+phylogenetic/auspice/rubisco-nt-full-rbcL.json
 ```
 
-## Quick Start
+Each workflow has its own README with the full method, decisions and outputs:
+[`ingest/README.md`](ingest/README.md) and [`phylogenetic/README.md`](phylogenetic/README.md).
 
-### Prerequisites
+## Current build (snapshot `2026-10-09`)
+
+| stage | count |
+|---|---:|
+| NCBI records matching the query | 332,600 |
+| records archived (40 records over 2 Mb skipped: nuclear chromosomes and scaffolds) | 332,560 |
+| rbcL CDS candidates | 326,483 |
+| complete (`core`) / `near_complete` / `partial` / `excluded` | 72,443 / 39,449 / 198,310 / 16,281 |
+| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 62,318 |
+| codon alignment | 500 codons (1,500 nt) |
+| internal nodes the substitutions pipeline cannot score | 0.12% |
+
+## Quick start
 
 ```bash
-# Install GTDB-Tk and download reference data (~85GB)
-conda install -c bioconda gtdbtk
-gtdbtk download_data --out /data/gtdbtk/release226
+conda env create -f environment.yml
+conda activate rubisco
 
-# Set environment variable (add to ~/.bashrc)
-export GTDBTK_DATA_PATH=/data/gtdbtk/release226
-```
-
-### Run Pipeline
-
-```bash
-# 1. Download bacterial genomes
+# 1. Snapshot NCBI and build the tree input (needs network; ~2 h, mostly downloading)
 cd ingest
-snakemake download_all --cores 16
+export NCBI_EMAIL=...       # recommended; NCBI_API_KEY optional
+snakemake --cores 10 --rerun-triggers mtime
 
-# 2. Run GTDB-Tk marker extraction (requires 128GB+ RAM)
-snakemake results/gtdbtk/.done --cores 128
-
-# 3. Collect markers into per-marker directories
-snakemake collect_all --cores 1
-
-# 4. Build phylogenetic trees
+# 2. Build the phylogeny (~20 min on 10 cores)
 cd ../phylogenetic
-snakemake all --cores 8
+snakemake --cores 10 --rerun-triggers mtime
+
+# Tests for both workflows, from the repo root
+cd .. && pytest
 ```
 
-### Build a Single Marker
+Both workflows have a pilot that runs in its own working directory:
 
 ```bash
-cd phylogenetic
-snakemake auspice/PF00380.20/PF00380.20.json --cores 8
+snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 ```
 
-## Directory Structure
+## Repository layout
 
 ```
-bac120/
-├── ingest/                     # Genome download + marker extraction
-│   ├── Snakefile
-│   ├── scripts/
-│   │   ├── download_genomes.py
-│   │   └── collect_markers.py
-│   ├── data/ -> /data/bac120/ingest
-│   └── results/ -> /data/bac120/ingest_results
-│
-├── phylogenetic/               # Tree building
-│   ├── Snakefile
-│   ├── scripts/
-│   ├── results/                # Intermediate files
-│   └── auspice/                # Output trees (JSON)
-│
-├── README.md                   # This file
-└── CLAUDE.md                   # Development notes
+ingest/           NCBI search, resumable download, rbcL CDS extraction, taxonomy, tiers, export
+phylogenetic/     codon alignment, tree, rooting, ancestral reconstruction, export, validation
+notes/            original dataset plan
+environment.yml   the rubisco conda environment for both workflows and the tests
+pytest.ini        runs ingest/tests and phylogenetic/tests together
 ```
 
-## Configuration
+`ingest/data/` holds the frozen snapshot archive (about 6 GB of read-only GenBank batches). Never
+delete it to "refresh" the data: a new snapshot belongs in a new working directory.
 
-Edit `ingest/config.yaml` to customize:
-- Target phyla
-- Samples per phylum (default: 500)
-- Genome type (complete, representative, all)
-- GTDB-Tk data path
+## Using the output
 
-Edit `phylogenetic/defaults/config.yaml` to customize:
-- Subsample size per marker (default: 5000)
-- Minimum sequence length
-- Traits to infer
+- **Coordinates.** Positions are in the 1,500-nt codon alignment. `phylogenetic/results/rbcL/column_map.tsv`
+  maps each codon to spinach rbcL (`NP_054944.1`) residue numbers: residue 309 is nt 946–948 and
+  residue 328 is nt 1003–1005.
+- **Divergence units.** `div` is in **nucleotide** substitutions per site; the median root-to-tip
+  is about 3.1. The bac120 datasets used amino-acid units, so divergence thresholds tuned on them
+  (e.g. `max_divergence: 1.0` in the substitutions pipeline) need recalibrating.
+- **Analysis name.** `rubisco-nt-full-rbcL` namespaces node ids downstream. Never rename it.
 
-## Dependencies
+## Related repositories
 
-### System Requirements
-- 128GB+ RAM (for GTDB-Tk)
-- ~3TB disk space total:
-  - 600GB for compressed genomes
-  - 2.2TB for decompressed genomes (temporary)
-  - 85GB for GTDB-Tk reference data
-
-### Software
-- **GTDB-Tk**: `conda install -c bioconda gtdbtk`
-- **GTDB-Tk reference data**: `gtdbtk download_data --out /data/gtdbtk`
-- **NCBI Datasets CLI**: For genome downloads
-- **Nextstrain/augur stack**: For phylogenetic analysis
-- **Snakemake 8.0+**: Workflow management
-
-## Related Repositories
-
-- [**rdrp**](https://github.com/pegasus-research/rdrp): Viral RdRp phylogenetics (Paramyxoviridae, Flaviviridae, Picornaviridae)
-- [**odb**](https://github.com/pegasus-research/odb): Eukaryotic OrthoDB marker gene phylogenetics
-- [**trajectories**](https://github.com/blab/trajectories): Converts phylogenetic trees to ML training data
+- **[bac120](https://github.com/pegasus-research/bac120)**: this repo began as a copy of bac120
+  (baseline commit `9ab8e23`). Its `CLAUDE.md`, `DIARY.md` and `phylogenetic/docs/` hold the
+  investigation history behind the nt-full recipe used here.
+- **[odb](https://github.com/pegasus-research/odb)**: the full-CDS chain whose back-translation,
+  column floor and annotation scripts were adapted here.
+- **[substitutions](https://github.com/pegasus-research/substitutions)**: turns nt-full datasets
+  into substitution and trajectory training data.
+- **[next-step-prediction](https://github.com/pegasus-research/next-step-prediction)**: the
+  next-substitution modeling work these datasets feed.

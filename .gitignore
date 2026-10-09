@@ -1,37 +1,28 @@
-# Data directories (symlinks to large storage)
-ingest/data
-ingest/results
+# Workflow data and outputs (regenerable, except ingest/data: the frozen snapshot archive)
+ingest/data/
+ingest/results/
 phylogenetic/results/
 phylogenetic/auspice/
-phylogenetic/benchmarks/
+
+# Pilot working directories
+ingest/pilot/
+phylogenetic/pilot/
 
 # Snakemake
 .snakemake/
 *.snakemake_timestamp
-
-# Logs
-*.log
 logs/
-
-# Benchmarks
 benchmarks/
+*.log
 
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 venv/
 
-# IDE
+# Editors and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
-
-# Pilot working directory
-ingest/pilot/
-.pytest_cache/
-
-# Phylogenetic pilot working directory
-phylogenetic/pilot/

@@ -7,21 +7,21 @@ reconstruction whose branch mutations stay in frame.
 
 ## Run
 
-Everything runs inside the `odb` conda environment, which has famsa, VeryFastTree, augur,
-treetime and snakemake:
+Everything runs in the `rubisco` conda environment (`../environment.yml`), which provides famsa,
+VeryFastTree, augur, treetime and snakemake:
 
 ```bash
+conda activate rubisco
 cd phylogenetic
-export PATH=/opt/homebrew/Caskroom/miniconda/base/envs/odb/bin:$PATH
 
 # Pilot: a clade-stratified subsample, in its own working directory
 snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 
-# Full build (all ~62k tips)
+# Full build (~20 min for ~62k tips on 10 cores)
 snakemake --cores 10 --rerun-triggers mtime
 
-# Unit tests (any Python with pytest, Biopython and augur)
-python3 -m pytest tests
+# Unit tests for both workflows, from the repo root
+cd .. && pytest
 ```
 
 ## Workflow
@@ -105,6 +105,29 @@ python3 -m pytest tests
 | `results/rbcL/column_map.tsv` | codon column → spinach residue number and occupancy |
 | `results/rbcL/tree.nwk`, `branch_lengths.json` | named, rooted tree |
 | `results/rbcL/ancestral_harmonised.fasta` | the reconstructed internal-node sequences |
-| `results/rbcL/qc/` | `floor_by_clade.tsv`, `rooting.json`, `misplaced_tips.tsv`, `node_data.json`, `annotate.json`, `validate.json` |
+| `results/rbcL/qc/` | `floor_by_clade.tsv`, `rooting.json`, `misplaced_tips.tsv`, `mask_overhangs.json`, `node_data.json`, `annotate.json`, `validate.json` |
 
-`docs/` and `qc/` hold the bac120 investigation history and audit scripts, kept for reference.
+## Excluding tips between builds
+
+`defaults/exclude.txt` is reviewed, not automatic. After a build, run:
+
+```bash
+python3 scripts/flag_tips.py --auspice auspice/rubisco-nt-full-rbcL.json \
+    --misplaced results/rbcL/qc/misplaced_tips.tsv --metadata results/rbcL/input/metadata.tsv \
+    --output results/rbcL/qc/flagged_tips.tsv --write-exclude defaults/exclude.txt
+```
+
+It flags for exclusion:
+- tips placed on the wrong side of the Chlorophyta/Streptophyta root, which suggests
+  misidentification, contamination or extreme long-branch attraction;
+- land-plant tips with a terminal branch over 0.5 substitutions per site. rbcL evolves slowly
+  in land plants, so a branch that long suggests sequencing error, a pseudogene or a
+  misidentified sample.
+
+Long-branch algae are reported but kept: they come from fast-evolving, sparsely sampled
+lineages. Review the diff to `exclude.txt` and rebuild. For the 2026-10-09 snapshot the review
+excluded 17 tips: 4 misplaced and 13 land plants.
+
+The bac120 investigation history behind this recipe (`DEFECTS_ABC.md`,
+`NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`) is in the bac120 repo, under
+`phylogenetic/docs/`.
