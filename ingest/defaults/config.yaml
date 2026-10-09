@@ -51,11 +51,14 @@ qc:
   length_flag_max: 1500
 
 # The phylogenetic-facing export: results/markers/{marker}/{sequences.fasta,metadata.tsv}.
-# One representative per (identical analysis sequence, species) among these tiers.
+# One representative per (identical analysis sequence, species) among these tiers, listed
+# in order of preference. A near-complete sequence contained in a longer tip of the same
+# species is folded into it; complete genes are never folded.
 export:
   marker: rbcL
   tree_tiers:
     - core
+    - near_complete
 
 # Coarse analysis clades, assigned by taxid membership in the lineage; first match wins.
 # Each taxid is asserted against the taxdump's scientific name.

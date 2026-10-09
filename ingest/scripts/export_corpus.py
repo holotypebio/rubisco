@@ -250,6 +250,12 @@ def main():
         },
         "tree_input": {
             "sequences": len(representatives),
+            "by_tier": dict(Counter(row["tier"] for row in representatives)),
+            "species": len({row["species_key"] for row in representatives}),
+            "collapse_reason": dict(Counter(row["collapse_reason"] for row in metadata
+                                            if row["collapse_reason"])),
+            "with_ambiguous_bases": sum(int(row["n_ambiguous"] or 0) > 0
+                                        for row in representatives),
             "length": summarize_lengths(tree_lengths),
             "by_clade": dict(Counter(row["clade"] for row in representatives).most_common()),
         },

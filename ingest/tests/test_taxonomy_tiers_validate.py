@@ -172,6 +172,41 @@ def write_tsv(path, rows):
             handle.write("\t".join(str(row[c]) for c in columns) + "\n")
 
 
+TAXONOMY = [
+    {"taxid": "3562", "taxid_resolved": "3562", "species_taxid": "3562", "species": "S",
+     "genus": "Spinacia", "family": "", "order": "", "class": "", "phylum": "Streptophyta",
+     "kingdom": "Viridiplantae", "clade": "angiosperms"},
+    {"taxid": "3338", "taxid_resolved": "3338", "species_taxid": "3338", "species": "P",
+     "genus": "Pinus", "family": "", "order": "", "class": "", "phylum": "Streptophyta",
+     "kingdom": "Viridiplantae", "clade": "gymnosperms"},
+]
+
+
+def run_assign_tiers(monkeypatch, tmp_path, candidates, sequences, tree_tiers=None):
+    """Run assign_tiers.main on in-memory candidates; manifest create dates follow list order."""
+    write_tsv(tmp_path / "candidates.tsv", candidates)
+    write_tsv(tmp_path / "manifest.tsv", [
+        {"request_id": c["accession"], "uid": str(i), "sourcedb": "refseq" if "NC_" in c["accession"]
+         else "insd", "genome": "chloroplast", "createdate": f"2000/{i + 1:02d}/01", "updatedate": "",
+         "taxid": c["taxid"]} for i, c in enumerate(candidates)])
+    write_tsv(tmp_path / "taxonomy.tsv", TAXONOMY)
+    (tmp_path / "search.json").write_text(json.dumps({"snapshot_id": "test"}))
+    (tmp_path / "analysis.fna").write_text(
+        "".join(f">{c['candidate_id']}\n{sequences[c['seq_hash']]}\n" for c in candidates))
+    argv = ["assign_tiers.py", "--search-json", str(tmp_path / "search.json"),
+            "--candidates", str(tmp_path / "candidates.tsv"),
+            "--manifest", str(tmp_path / "manifest.tsv"), "--taxonomy", str(tmp_path / "taxonomy.tsv"),
+            "--analysis-fasta", str(tmp_path / "analysis.fna"),
+            "--metadata", str(tmp_path / "metadata.tsv"),
+            "--duplicate-map", str(tmp_path / "dup.tsv")]
+    if tree_tiers:
+        argv += ["--tree-tiers", *tree_tiers]
+    monkeypatch.setattr(sys, "argv", argv)
+    assign_tiers.main()
+    with open(tmp_path / "metadata.tsv") as handle:
+        return {r["candidate_id"]: r for r in csv.DictReader(handle, delimiter="\t")}
+
+
 def test_duplicates_and_representatives(monkeypatch, tmp_path):
     candidates = [
         # INSDC spinach and its RefSeq copy: same sequence, same species
@@ -190,38 +225,72 @@ def test_duplicates_and_representatives(monkeypatch, tmp_path):
          "taxid": "3562", "seq_hash": "h2", "five_prime_complete": "false",
          "ref_coverage": "0.4"},
     ]
-    write_tsv(tmp_path / "candidates.tsv", candidates)
-    write_tsv(tmp_path / "manifest.tsv", [
-        {"request_id": c["accession"], "uid": str(i), "sourcedb": "refseq" if "NC_" in c["accession"]
-         else "insd", "genome": "chloroplast", "createdate": f"2000/0{i + 1}/01", "updatedate": "",
-         "taxid": c["taxid"]} for i, c in enumerate(candidates)])
-    write_tsv(tmp_path / "taxonomy.tsv", [
-        {"taxid": "3562", "taxid_resolved": "3562", "species_taxid": "3562", "species": "S",
-         "genus": "Spinacia", "family": "", "order": "", "class": "", "phylum": "Streptophyta",
-         "kingdom": "Viridiplantae", "clade": "angiosperms"},
-        {"taxid": "3338", "taxid_resolved": "3338", "species_taxid": "3338", "species": "P",
-         "genus": "Pinus", "family": "", "order": "", "class": "", "phylum": "Streptophyta",
-         "kingdom": "Viridiplantae", "clade": "gymnosperms"}])
-    (tmp_path / "search.json").write_text(json.dumps({"snapshot_id": "test"}))
-    monkeypatch.setattr(sys, "argv", [
-        "assign_tiers.py", "--search-json", str(tmp_path / "search.json"),
-        "--candidates", str(tmp_path / "candidates.tsv"),
-        "--manifest", str(tmp_path / "manifest.tsv"), "--taxonomy", str(tmp_path / "taxonomy.tsv"),
-        "--metadata", str(tmp_path / "metadata.tsv"),
-        "--duplicate-map", str(tmp_path / "dup.tsv")])
-    assign_tiers.main()
-    with open(tmp_path / "metadata.tsv") as handle:
-        rows = {r["candidate_id"]: r for r in csv.DictReader(handle, delimiter="\t")}
+    rows = run_assign_tiers(monkeypatch, tmp_path, candidates,
+                            {"h1": "ATGGCAGCACCC", "h2": "GCAGCA"})
     assert rows["NC_002202.1_cds5"]["technical_duplicate_of"] == "AJ400848.1_cds5"
     assert rows["NC_002202.1_cds5"]["representative_id"] == ""
+    assert rows["NC_002202.1_cds5"]["collapse_reason"] == "technical_duplicate"
     assert rows["AJ400848.1_cds5"]["is_representative"] == "true"       # INSDC, earliest
     assert rows["MN000002.1_cds1"]["representative_id"] == "AJ400848.1_cds5"
     assert rows["MN000002.1_cds1"]["is_representative"] == "false"
+    assert rows["MN000002.1_cds1"]["collapse_reason"] == "identical_sequence"
     assert rows["MN000003.1_cds1"]["is_representative"] == "true"       # other species kept
     assert rows["MN000004.1_cds1"]["tier"] == "partial"
     assert rows["MN000004.1_cds1"]["representative_id"] == ""
     assert rows["AJ400848.1_cds5"]["n_identical"] == "4"
     assert rows["AJ400848.1_cds5"]["snapshot_id"] == "test"
+
+
+def test_near_complete_tips_prefer_core_and_fold_into_longer(monkeypatch, tmp_path):
+    """With near-complete in the tree: core wins ties, and a near-complete sequence
+    contained in a longer same-species tip is folded into it (but not across species,
+    and a complete gene is never folded into a longer complete one)."""
+    near = {"five_prime_complete": "false", "ref_coverage": "0.97"}
+    full = "ATGTCACCACAAACAGAAACTAAAGCAAGT"          # 30 nt
+    other = "ATGGGGCCCAAATTTGGGCCCAAATTTGGG"         # 30 nt, unrelated
+    third = "ATGCCCGGGTTTAAACCCGGGTTTAAACCC"         # 30 nt, the second species' gene
+    extended = "ATGAAAAAA" + third                   # core with an N-terminal extension
+    sequences = {"hS": full, "hT": full[3:-3], "hX": other, "hY": other[6:], "hE": extended,
+                 "hC": third}
+    candidates = [
+        # identical to the core tip but created earlier: core must still represent it
+        {**CANDIDATE_BASE, **near, "candidate_id": "N1.1_cds1", "accession": "N1.1",
+         "taxid": "3562", "seq_hash": "hS"},
+        {**CANDIDATE_BASE, "candidate_id": "C1.1_cds1", "accession": "C1.1", "taxid": "3562",
+         "seq_hash": "hS"},
+        # truncated copy of the core tip, same species: folded into it
+        {**CANDIDATE_BASE, **near, "candidate_id": "N2.1_cds1", "accession": "N2.1",
+         "taxid": "3562", "seq_hash": "hT"},
+        # unrelated near-complete: kept; its own truncated copy is folded into it
+        {**CANDIDATE_BASE, **near, "candidate_id": "N3.1_cds1", "accession": "N3.1",
+         "taxid": "3562", "seq_hash": "hX"},
+        {**CANDIDATE_BASE, **near, "candidate_id": "N4.1_cds1", "accession": "N4.1",
+         "taxid": "3562", "seq_hash": "hY"},
+        # the truncated sequence in another species: kept
+        {**CANDIDATE_BASE, **near, "candidate_id": "N5.1_cds1", "accession": "N5.1",
+         "taxid": "3338", "seq_hash": "hT"},
+        # a core gene contained in a longer (N-extended) core gene: both kept
+        {**CANDIDATE_BASE, "candidate_id": "C2.1_cds1", "accession": "C2.1", "taxid": "3338",
+         "seq_hash": "hE"},
+        {**CANDIDATE_BASE, "candidate_id": "C3.1_cds1", "accession": "C3.1", "taxid": "3338",
+         "seq_hash": "hC"},
+    ]
+    rows = run_assign_tiers(monkeypatch, tmp_path, candidates, sequences,
+                            tree_tiers=["core", "near_complete"])
+    assert rows["N1.1_cds1"]["tier"] == "near_complete"
+    assert rows["C1.1_cds1"]["is_representative"] == "true"
+    assert rows["N1.1_cds1"]["representative_id"] == "C1.1_cds1"
+    assert rows["N2.1_cds1"]["is_representative"] == "false"
+    assert rows["N2.1_cds1"]["representative_id"] == "C1.1_cds1"
+    assert rows["N2.1_cds1"]["collapse_reason"] == "contained_in_longer"
+    assert rows["N3.1_cds1"]["is_representative"] == "true"
+    assert rows["N4.1_cds1"]["representative_id"] == "N3.1_cds1"
+    assert rows["N4.1_cds1"]["collapse_reason"] == "contained_in_longer"
+    assert rows["N5.1_cds1"]["is_representative"] == "true"
+    assert rows["C2.1_cds1"]["is_representative"] == "true"
+    assert rows["C3.1_cds1"]["is_representative"] == "true"
+    tips = sorted(r for r, row in rows.items() if row["is_representative"] == "true")
+    assert tips == ["C1.1_cds1", "C2.1_cds1", "C3.1_cds1", "N3.1_cds1", "N5.1_cds1"]
 
 
 # --- validator ------------------------------------------------------------------------

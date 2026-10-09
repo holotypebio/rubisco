@@ -244,6 +244,7 @@ rule tiers:
         candidates = "results/extract/candidates.tsv",
         manifest = "data/metadata/record-manifest.tsv",
         taxonomy = "results/taxonomy/taxonomy.tsv",
+        analysis = "results/extract/rbcl-analysis.fna",
     output:
         metadata = "results/processed/rbcl-metadata.tsv",
         duplicate_map = "results/processed/rbcl-duplicate-map.tsv",
@@ -267,6 +268,7 @@ rule tiers:
             --candidates {input.candidates:q} \
             --manifest {input.manifest:q} \
             --taxonomy {input.taxonomy:q} \
+            --analysis-fasta {input.analysis:q} \
             --min-identity {params.min_identity} \
             --min-aligned-aa {params.min_aligned_aa} \
             --core-min-coverage {params.core_min_coverage} \
@@ -329,7 +331,10 @@ rule validate_markers:
     output:
         ok = f"{MARKER_DIR}/validate.ok",
     params:
-        allow_ambiguous = "" if QC["acgt_only"] else "--allow-ambiguous",
+        # only core is held to A/C/G/T; near-complete may carry IUPAC ambiguity codes,
+        # which the codon-aware chain translates as X and TreeTime treats as ambiguous
+        allow_ambiguous = "" if QC["acgt_only"] and set(EXPORT["tree_tiers"]) <= {"core"}
+                          else "--allow-ambiguous",
     log:
         "logs/validate_markers.txt"
     shell:

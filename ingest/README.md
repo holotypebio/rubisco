@@ -164,12 +164,21 @@ boundaries across Viridiplantae.
   `technical_duplicate_of`.
 - **Grouping.** `seq_hash` is the sha256 (first 20 hex digits) of the analysis CDS;
   `n_identical` counts candidates sharing it.
-- **Tree input** (`results/markers/rbcL/`) has one representative per (identical analysis
-  sequence, species-rank taxid), among the tiers in `export.tree_tiers` (default: core),
-  excluding technical duplicates.
-  - Identical sequences from different species are all kept.
-  - Tie-break: INSDC before RefSeq, then earliest create date, then accession.
-  - `rbcl-duplicate-map.tsv` maps every candidate to its representative.
+- **Tree input** (`results/markers/rbcL/`) comes from the tiers in `export.tree_tiers`,
+  by default **core and near-complete**, excluding technical duplicates.
+  - One representative per (identical analysis sequence, species-rank taxid). Identical
+    sequences from different species are all kept.
+  - Tie-break, in order: core before near-complete, INSDC before RefSeq, earliest create
+    date, accession.
+  - A near-complete sequence contained in a longer tip of the same species (a complete
+    gene, or a longer near-complete sequence) is folded into that tip. Complete genes are
+    never folded, so a canonical-start CDS is not replaced by an annotation with an
+    N-terminal extension.
+  - `collapse_reason` records why each candidate is or isn't a tip: `representative`,
+    `identical_sequence`, `contained_in_longer` or `technical_duplicate`.
+    `rbcl-duplicate-map.tsv` maps every candidate to its representative.
+  - Near-complete tips can carry IUPAC ambiguity codes; core tips are A/C/G/T only. The
+    validator still rejects gaps, stop codons and non-multiples of 3.
 
 ## Outputs
 
@@ -189,7 +198,7 @@ boundaries across Viridiplantae.
 | `results/processed/rbcl-duplicate-map.tsv` | candidate → representative |
 | `results/reports/exclusions.tsv` | unresolved records, records without an rbcL CDS, excluded candidates, each with reasons |
 | `results/reports/corpus-summary.json` | reconciliation of requested → received → parsed → candidates → tiers → tree input (asserted before writing), recovery from genome-scale records, counts by clade |
-| `results/markers/rbcL/` | `sequences.fasta` + `metadata.tsv` (first column `candidate_id`), plus `validate.ok` |
+| `results/markers/rbcL/` | `sequences.fasta` + `metadata.tsv` (first column `candidate_id`; `tier` says core or near-complete), plus `validate.ok` |
 
 For `phylogenetic/`, the marker export keeps the existing contract (`{markers_dir}/{marker}/`,
 a `phylum` column). Three settings change: set `strain_id_field: candidate_id`, use table 11
@@ -204,7 +213,7 @@ Edit `config.yaml` in the working directory, which overrides `defaults/config.ya
 - `ncbi`: workers, rate, timeouts, retries
 - `batching`: records and bases per batch, oversize limit, unresolved-fraction gate
 - `qc`: tier thresholds
-- `export`: marker name, tree tiers
+- `export`: marker name, tree tiers (in order of preference)
 - `clades`: an ordered list of (taxid, expected name, label). Each taxid is asserted against
   the taxdump.
 

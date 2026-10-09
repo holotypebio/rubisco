@@ -21,14 +21,19 @@ Duplicates:
     record in the corpus, with the same analysis sequence, is a technical duplicate.
   - Tree representatives: among tree-eligible candidates (tier in --tree-tiers, not a
     technical duplicate), one per (analysis-sequence hash, species taxid). Identical
-    sequences from different species are all kept. Tie-break: INSDC before RefSeq,
-    then earliest create date, then accession, then feature index.
+    sequences from different species are all kept. Tie-break: earlier --tree-tiers
+    entry (core first), then INSDC before RefSeq, then earliest create date, then
+    accession, then feature index.
+  - A tip from a later tree tier (near-complete) whose sequence is contained in a longer
+    tip of the same species is folded into that tip (collapse_reason
+    contained_in_longer). Complete genes are never folded.
 
 Usage:
     python assign_tiers.py --search-json data/metadata/search.json \
         --candidates results/extract/candidates.tsv \
         --manifest data/metadata/record-manifest.tsv \
         --taxonomy results/taxonomy/taxonomy.tsv \
+        --analysis-fasta results/extract/rbcl-analysis.fna \
         --metadata results/processed/rbcl-metadata.tsv \
         --duplicate-map results/processed/rbcl-duplicate-map.tsv
 """
@@ -84,11 +89,11 @@ METADATA_COLUMNS = [
     "c_term_extension",
     # outcome
     "tier", "reasons", "flags", "seq_hash", "technical_duplicate_of", "species_key",
-    "representative_id", "is_representative", "n_in_group", "n_identical",
+    "representative_id", "is_representative", "collapse_reason", "n_in_group", "n_identical",
 ]
 DUPLICATE_MAP_COLUMNS = [
     "candidate_id", "accession", "tier", "seq_hash", "species_key", "technical_duplicate_of",
-    "representative_id", "is_representative", "n_in_group", "n_identical",
+    "representative_id", "is_representative", "collapse_reason", "n_in_group", "n_identical",
     "n_species_with_seq", "n_genera_with_seq",
 ]
 
@@ -230,6 +235,52 @@ def unversioned(accession: str) -> str:
     return accession.split(".")[0]
 
 
+def read_sequences(path: str, names: set) -> dict:
+    """Read the named single-line records of an analysis FASTA."""
+    sequences, name = {}, None
+    with open(path) as handle:
+        for line in handle:
+            line = line.rstrip("\n")
+            if line.startswith(">"):
+                name = line[1:].split()[0]
+            elif name in names:
+                sequences[name] = sequences.get(name, "") + line
+    return sequences
+
+
+def collapse_contained_tips(groups: dict, sequences: dict, tier_rank: dict, preference):
+    """Fold a lower-tier tip into a longer tip of the same species that contains it.
+
+    A near-complete sequence that is an exact substring of another tip of the same
+    species (a complete gene, or a longer near-complete one) adds no information, but
+    exact-sequence grouping cannot see that. Only tips below the first tree tier are
+    folded: a complete gene is never folded into a longer one, which would replace a
+    canonical-start CDS with an annotation carrying an N-terminal extension.
+    """
+    by_species = defaultdict(list)
+    for members in groups.values():
+        by_species[members[0]["species_key"]].append(members)
+    for species_groups in by_species.values():
+        if len(species_groups) < 2:
+            continue
+        species_groups.sort(key=lambda m: (-len(sequences[m[0]["candidate_id"]]),
+                                           preference(m[0])))
+        kept = []
+        for members in species_groups:
+            representative = members[0]
+            sequence = sequences[representative["candidate_id"]]
+            if tier_rank[representative["tier"]] > 0:
+                container = next((k for k in kept if sequence in sequences[k["candidate_id"]]),
+                                 None)
+                if container is not None:
+                    for member in members:
+                        member["representative_id"] = container["candidate_id"]
+                        member["is_representative"] = "false"
+                        member["collapse_reason"] = "contained_in_longer"
+                    continue
+            kept.append(representative)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Assign tiers and tree representatives")
     parser.add_argument("--candidates", required=True)
@@ -243,7 +294,10 @@ def main():
     parser.add_argument("--acgt-only", choices=["true", "false"], default="true")
     parser.add_argument("--length-flag-min", type=int, default=1350)
     parser.add_argument("--length-flag-max", type=int, default=1500)
-    parser.add_argument("--tree-tiers", nargs="+", default=["core"])
+    parser.add_argument("--tree-tiers", nargs="+", default=["core"],
+                        help="Tiers eligible for the tree, in order of preference")
+    parser.add_argument("--analysis-fasta", required=True,
+                        help="Analysis CDS FASTA, for folding contained near-complete tips")
     parser.add_argument("--metadata", required=True)
     parser.add_argument("--duplicate-map", required=True)
     args = parser.parse_args()
@@ -308,19 +362,20 @@ def main():
     for row in rows:
         if row["seq_hash"]:
             by_hash[row["seq_hash"]].append(row)
-    tree_tiers = set(args.tree_tiers)
+    tier_rank = {tier: rank for rank, tier in enumerate(args.tree_tiers)}
     groups = defaultdict(list)
     for row in rows:
         row["representative_id"] = ""
         row["is_representative"] = "false"
+        row["collapse_reason"] = "technical_duplicate" if row["technical_duplicate_of"] else ""
         row["n_in_group"] = ""
         row["n_identical"] = len(by_hash[row["seq_hash"]]) if row["seq_hash"] else ""
-        if row["tier"] in tree_tiers and not row["technical_duplicate_of"] and row["seq_hash"]:
+        if row["tier"] in tier_rank and not row["technical_duplicate_of"] and row["seq_hash"]:
             groups[(row["seq_hash"], row["species_key"])].append(row)
 
     def preference(row):
-        return (row["sourcedb"] != "insd", row["createdate"] or "9999", row["accession"],
-                as_int(row["feature_index"]))
+        return (tier_rank[row["tier"]], row["sourcedb"] != "insd", row["createdate"] or "9999",
+                row["accession"], as_int(row["feature_index"]))
 
     for members in groups.values():
         members.sort(key=preference)
@@ -328,7 +383,13 @@ def main():
         representative["is_representative"] = "true"
         for member in members:
             member["representative_id"] = representative["candidate_id"]
+            member["collapse_reason"] = "identical_sequence"
             member["n_in_group"] = len(members)
+        representative["collapse_reason"] = "representative"
+
+    collapse_contained_tips(groups, read_sequences(args.analysis_fasta,
+                                                   {m[0]["candidate_id"] for m in groups.values()}),
+                            tier_rank, preference)
 
     eligible_by_hash = defaultdict(list)
     for (seq, _species), members in groups.items():
@@ -351,8 +412,9 @@ def main():
         tiers[row["tier"]] += 1
     n_rep = sum(row["is_representative"] == "true" for row in rows)
     n_tech = sum(bool(row["technical_duplicate_of"]) for row in rows)
-    print(f"Tiers: {dict(tiers)}; {n_tech} technical duplicates; {n_rep} tree representatives",
-          file=sys.stderr)
+    n_contained = sum(row["collapse_reason"] == "contained_in_longer" for row in rows)
+    print(f"Tiers: {dict(tiers)}; {n_tech} technical duplicates; {n_contained} folded into a "
+          f"longer same-species tip; {n_rep} tree representatives", file=sys.stderr)
 
 
 if __name__ == "__main__":
