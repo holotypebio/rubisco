@@ -1,80 +1,215 @@
-# Ingest - Genome Download and Marker Extraction
+# Ingest: green-plant rbcL coding sequences from NCBI
 
-Downloads bacterial genomes from NCBI and extracts bac120 marker genes using GTDB-Tk.
+Builds a reproducible corpus of rbcL (Rubisco large subunit) nucleotide CDS with metadata
+from NCBI Nucleotide, and exports a single-marker input for `phylogenetic/`.
+
+The acquisition query, frozen per snapshot:
+
+```text
+rbcL[Gene Name] AND txid33090[Organism:exp]
+```
+
+`txid33090` is Viridiplantae (land plants and green algae); `:exp` includes all descendant
+taxa. On 2026-10-08 it matched 332,600 records: barcode fragments, standalone genes, larger
+regions and complete plastomes. Records are not genes: the CDS is extracted from each record,
+and completeness is judged on the extracted CDS, never on the parent record. Background and
+rationale: `../notes/2026-10-08-rubisco-rbcl-dataset-plan.md`.
 
 ## Workflow
 
-1. **download_genomes**: Download complete genomes from NCBI by phylum
-2. **merge_genomes**: Decompress and merge genomes for GTDB-Tk
-3. **gtdbtk_identify**: Extract bac120 marker genes
-4. **collect_markers**: Organize per-marker sequences with metadata
+| rule | script | what it does |
+|---|---|---|
+| `search` | `ncbi_search.py` | ESearch + paged ESummary → frozen manifest of accession.versions (protected) |
+| `fetch` | `ncbi_fetch.py` | GenBank flat files (`gbwithparts`) in validated, resumable batches |
+| `extract` | `extract_rbcl.py`, `rbcl_cds.py` | rbcL CDS candidates → raw and in-frame analysis sequences, QC metrics |
+| `taxdump` | `build_taxonomy.py download` | NCBI `new_taxdump.tar.gz`, md5-verified (protected) |
+| `taxonomy` | `build_taxonomy.py annotate` | ranked lineage + analysis clade per taxid |
+| `tiers` | `assign_tiers.py` | core / near_complete / partial / excluded with reason codes; duplicates |
+| `export` | `export_corpus.py` | tiered FASTAs, exclusions, reconciliation summary, `results/markers/rbcL/` |
+| `validate_markers` | `validate_markers.py` | asserts the phylogenetic / nt-full input contract |
 
 ## Usage
 
 ```bash
-# Download genomes for all configured phyla
-snakemake download_all --cores 16
+cd ingest
 
-# Run GTDB-Tk marker extraction (requires 128GB+ RAM)
-snakemake results/gtdbtk/.done --cores 128
+# Optional but recommended
+export NCBI_API_KEY=...     # raises the NCBI limit from 3 to 10 requests/s
+export NCBI_EMAIL=...       # NCBI asks heavy E-utilities users to identify themselves
 
-# Collect markers into per-marker directories
-snakemake collect_all --cores 1
+# Pilot: a fixed list of ~27 accessions covering the edge cases, in its own directory
+snakemake --cores 8 --directory pilot --configfile defaults/pilot.yaml
+(cd pilot && python3 ../scripts/check_expected.py --expected ../defaults/pilot-accessions.tsv)
 
-# Full pipeline
-snakemake all --cores 128
+# Full snapshot
+snakemake --cores 8 --rerun-triggers mtime
 
-# Clean up merged genomes after GTDB-Tk (saves ~2TB)
-snakemake clean_merged
+# Resume after an interruption: already-archived batches are verified and reused
+snakemake --cores 8 --rerun-triggers mtime --rerun-incomplete
+
+# Unit tests
+python3 -m pytest tests
 ```
+
+`--configfile` takes several values, so put any explicit target *before* it.
+
+NCBI asks that large jobs run on weekends or between 9 pm and 5 am US Eastern on weekdays.
+A full fetch is roughly 19 GB of GenBank text (about 5–7 GB gzipped), dominated by about
+69,000 plastome-scale records.
+
+## Snapshot policy
+
+One working directory holds one snapshot. `data/` is the frozen archive; `results/` is
+derived from it and can be regenerated at any time (`snakemake clean_results`).
+
+- **The query runs once.** `search.json`, `record-manifest.tsv` and `record-accessions.txt`
+  are `protected()`, and `ncbi_search.py` refuses to overwrite `search.json`. If a rerun
+  wants to re-query, it fails loudly instead of mixing two result sets into one snapshot.
+  A new snapshot means a new working directory.
+- **The archive is the authority.** An accession.version pins the sequence but not the
+  annotation, which NCBI updates without changing the version, so extraction reads only the
+  archived bytes.
+- **Batch files are not Snakemake outputs.** Snakemake deletes declared outputs before
+  re-running a job. `ncbi_fetch.py` therefore owns `data/records/` itself:
+  - each batch is written atomically (gzip with no timestamp, so the sha256 is reproducible);
+  - each has a JSON sidecar (requested, received and missing IDs, sha256, attempts);
+  - both files are made read-only.
+  - On restart, batches whose sidecar and sha256 still match are skipped. A mismatch is an
+    error, never a silent re-download.
+- **A changed batch plan is refused.** The plan (`batches.tsv`) is written once.
+- **There is no rule that deletes `data/`.**
+
+### What an HTTP 200 does not mean
+
+EFetch returns HTTP 200 while silently dropping IDs it cannot serve, returning a duplicated
+ID twice, or replacing the whole body with a letter-spaced
+`Error: F a i l e d  t o  u n d e r s t a n d  i d`. A batch is accepted only after:
+
+- the response splits cleanly into records;
+- each record's sequence length matches its LOCUS line;
+- the returned VERSION set equals the requested set.
+
+Missing IDs are re-requested one at a time, then recorded as `missing`. The job fails if
+more than `max_unresolved_fraction` of records (default 0.1 %) are unresolved.
+
+Records longer than `max_record_slen` (2 Mb) are not fetched; they are recorded as
+`skipped_oversize`. In this corpus they are whole nuclear chromosomes and contaminated
+scaffolds whose rbcL annotation is a plastid-DNA insertion, about 7.9 Gb across ~40 records.
+
+## Extraction rules
+
+- **Selection** (`selection_method`):
+  1. A CDS with `/gene="rbcL"` (case-insensitive).
+  2. Else a CDS whose span equals a gene feature named rbcL.
+  3. Else a CDS whose `/product` names the Rubisco large subunit. These are listed for
+     review and never enter a tier.
+
+  A CDS named anything else (rbcS, ...) is never a candidate. Records with no rbcL CDS are
+  listed in `no-candidate-records.tsv` with the `/gene` values seen. Many carry rbcL only as
+  a gene feature: hornwort records whose rbcL "undergoes RNA editing", and old records using
+  `mRNA` or `regulatory` features.
+- **Candidate ID**: `{accession.version}_cds{i}`, where `i` is the 0-based index of the
+  feature in the archived record (the source feature is 0). It is Newick-safe; the plan's
+  suggested `acc:CDS:i` is not, because `:` breaks tree files.
+- **Coordinates**: always `feature.extract()`, which handles strand, `join()`, and features
+  spanning the circular origin. 5′/3′ completeness is read in biological orientation: on the
+  minus strand, `>` marks a partial 5′ end.
+- **Translation** uses `/transl_table`, falling back to 11 (plastid) with the flag
+  `transl_table_default`, and our own code rather than `feature.translate`, which raises on
+  partials.
+  - A table-11 alternative start is translated as M and flagged.
+  - The result is compared with `/translation`. Differences only at X/B/Z/J count as
+    `match_ambiguous`. NCBI translating an unambiguous final partial codon counts as
+    `partial_codon_extra`.
+  - `/transl_except`, `/exception` or an RNA-editing note sends a candidate to review.
+    Nucleotides are never edited.
+- **Reference QC**: local protein alignment (BLOSUM62, `blastp` scoring) against spinach
+  `NP_054944.1`. It reports identity, reference coverage, reference coordinates, and N/C-terminal
+  extensions: residues beyond a reference terminus, e.g. an annotator-chosen upstream start
+  codon. See `defaults/reference/README.md`.
+
+### FASTA conventions
+
+| file | sequence |
+|---|---|
+| `results/extract/rbcl-extracted.fna` | **raw** `feature.extract()` output, exactly as annotated: may include the `codon_start` offset and the stop codon |
+| every other `.fna` | **analysis** CDS: starts at `codon_start`, terminal stop removed, trailing partial codon trimmed; length is a multiple of 3 |
+| `.faa` | translation of the analysis CDS (table 11), initiator residue as M on a complete 5′ end |
+
+Headers are the candidate ID only. Raw and analysis files share IDs.
+
+## Tiers
+
+Thresholds live in `defaults/config.yaml` (`qc:`). They are starting points, not universal
+boundaries across Viridiplantae.
+
+| tier | gates |
+|---|---|
+| `core` | Selected via `/gene` or a gene-feature span; exactly one candidate in the record; plastid context; genomic DNA; not UNVERIFIED; not pseudo; no translation exception; both ends complete; `codon_start` 1; terminal stop present; ×3; no internal stops; translation agrees (or is absent); A/C/G/T only; identity ≥ 0.70; coverage ≥ 0.95 |
+| `near_complete` | Fails only core-only gates (a partial end, ambiguous bases, codon_start ≠ 1, coverage < 0.95), with coverage ≥ 0.90 |
+| `partial` | The same, with lower coverage (e.g. rbcL-a barcodes) |
+| `excluded` | Any hard failure; every reason is listed |
+
+- **`reasons`** lists every gate a candidate failed (`;`-joined), so a threshold can be
+  revisited from the metadata alone, without re-reading the archive.
+- **`flags`** are informational and never change a tier: `alternative_start`,
+  `transl_table_default`, `n_terminal_extension`, `c_terminal_extension`,
+  `length_outside_screen` (outside 1,350–1,500 nt), `no_annotated_translation`,
+  `translation_match_ambiguous`, `translation_partial_codon_extra`.
+
+## Duplicates and the tree input
+
+- **Technical duplicates.** A RefSeq record whose COMMENT says it was "derived from" or is
+  "identical to" an INSDC record in the corpus, with the same analysis sequence, gets
+  `technical_duplicate_of`.
+- **Grouping.** `seq_hash` is the sha256 (first 20 hex digits) of the analysis CDS;
+  `n_identical` counts candidates sharing it.
+- **Tree input** (`results/markers/rbcL/`) has one representative per (identical analysis
+  sequence, species-rank taxid), among the tiers in `export.tree_tiers` (default: core),
+  excluding technical duplicates.
+  - Identical sequences from different species are all kept.
+  - Tie-break: INSDC before RefSeq, then earliest create date, then accession.
+  - `rbcl-duplicate-map.tsv` maps every candidate to its representative.
+
+## Outputs
+
+| path | contents |
+|---|---|
+| `data/metadata/search.json` | query, translated query, count, snapshot id, UTC time, tool versions, config, `api_key_used` (never the key) |
+| `data/metadata/record-manifest.tsv` | one row per record: accession.version, UID, length, source db, genome, taxid, title, dates |
+| `data/metadata/batches.tsv` | the batch plan |
+| `data/metadata/download-manifest.tsv` | per record: batch, status (`ok`, `missing`, `skipped_oversize`, `summary_error`), batch sha256 |
+| `data/metadata/unresolved.tsv` | every record not archived, with the reason |
+| `data/records/batch-NNNNN.gb.gz` + `.json` | the archive (read-only) |
+| `data/taxonomy/` | `new_taxdump.tar.gz` and `taxdump.json` |
+| `results/extract/` | `candidates.tsv`, `records.tsv`, `no-candidate-records.tsv`, raw and analysis FASTAs |
+| `results/taxonomy/taxonomy.tsv` | species to kingdom, species taxid, clade, merged-taxid resolution |
+| `results/processed/rbcl-metadata.tsv` | one row per candidate: provenance, record, taxonomy, sample, cross-references, CDS annotation, QC, tier, reasons, flags, duplicate mapping |
+| `results/processed/rbcl-{core,near-complete,partial}.fna`, `rbcl-core.faa` | analysis sequences by tier |
+| `results/processed/rbcl-duplicate-map.tsv` | candidate → representative |
+| `results/reports/exclusions.tsv` | unresolved records, records without an rbcL CDS, excluded candidates, each with reasons |
+| `results/reports/corpus-summary.json` | reconciliation of requested → received → parsed → candidates → tiers → tree input (asserted before writing), recovery from genome-scale records, counts by clade |
+| `results/markers/rbcL/` | `sequences.fasta` + `metadata.tsv` (first column `candidate_id`), plus `validate.ok` |
+
+For `phylogenetic/`, the marker export keeps the existing contract (`{markers_dir}/{marker}/`,
+a `phylum` column). Three settings change: set `strain_id_field: candidate_id`, use table 11
+in any translation step, and consider `clade` rather than `phylum` (Streptophyta/Chlorophyta)
+as the coloring trait.
 
 ## Configuration
 
-Edit `config.yaml` (or `defaults/config.yaml`):
+Edit `config.yaml` in the working directory, which overrides `defaults/config.yaml`:
 
-```yaml
-phyla:
-  - pseudomonadota
-  - bacillota
-  - actinomycetota
-  - bacteroidota
-  - cyanobacteriota
-
-samples_per_phylum: 500       # Max genomes per phylum (0 = unlimited)
-genome_type: complete         # complete, representative, or all
-dehydrated: true              # Use NCBI two-step download
-max_workers: 10               # Parallel workers for rehydration
-gtdbtk_data_path: /data/gtdbtk/release226
-```
-
-## Data Locations
-
-| Path | Description |
-|------|-------------|
-| `data/{phylum}/genomes/` | Downloaded genomes (.fna.zst) |
-| `data/{phylum}/download_stats.txt` | Download statistics |
-| `data/merged_genomes/` | Decompressed genomes (temporary) |
-| `results/gtdbtk/` | GTDB-Tk identify output |
-| `results/markers/{marker}/` | Per-marker sequences + metadata |
-
-Note: `data/` and `results/` are symlinks to `/data/checkM/ingest` and `/data/checkM/ingest_results` respectively.
-
-## Output Format
-
-Each marker directory contains:
-- `sequences.fasta`: Aligned marker sequences
-- `metadata.tsv`: Genome metadata (genome_id, phylum, species, etc.)
-
-## Disk Space Requirements
-
-- Compressed genomes (.fna.zst): ~600GB for 446K genomes
-- Merged/decompressed genomes: ~2.2TB (temporary, for GTDB-Tk)
-- GTDB-Tk output: ~50-100GB
-- Per-marker sequences: ~10GB
+- `query`, `db`, `snapshot_id`, `accessions_file` (pilot)
+- `ncbi`: workers, rate, timeouts, retries
+- `batching`: records and bases per batch, oversize limit, unresolved-fraction gate
+- `qc`: tier thresholds
+- `export`: marker name, tree tiers
+- `clades`: an ordered list of (taxid, expected name, label). Each taxid is asserted against
+  the taxdump.
 
 ## Dependencies
 
-- GTDB-Tk with reference data (~85GB)
-- NCBI Datasets CLI (`datasets` command)
-- zstd for compression
-- Python 3.8+
+- Python 3.10+ with Biopython (≥ 1.80) and requests
+- Snakemake 8+
+- pytest (tests only)

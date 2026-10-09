@@ -1,0 +1,28 @@
+accession	category	expected_status	expected_outcome	expected_reason	note
+AJ400848	insdc_plastome	ok	core		Spinach plastome (INSDC); unversioned on purpose, resolves to .1 at search time
+NC_002202.1	refseq_plastome	ok	core	technical_duplicate	Spinach RefSeq, derived from AJ400848; protein must equal NP_054944.1
+NC_001666.1	old_version	ok	core		Maize plastome; current version is .2, the snapshot pins .1
+PZ380321.1	standalone_complete	ok	core		Complete cds, 1428 nt
+MN399961.1	plastome_plus	ok	core		Plastome, rbcL on + strand
+LC507117.1	plastome_minus	ok	core		Plastome, rbcL on - strand
+LC523992.1	plastome_intron_join	ok	core		415 kb green-algal plastome; rbcL CDS is join() across an intron
+MN709220.1	large_plastome_join	ok	core		1.35 Mb plastome (isolated batch); rbcL is a join
+MN308055.1	plastome_plus_2	ok	core		Plastome, single rbcL CDS (a feature-table sample had wrongly suggested two)
+KY023183.1	two_rbcl_cds	ok	excluded	multiple_candidates_in_record	Two rbcL CDS in one record
+MN584923.1	plastome_pseudo_gene	ok	no_candidate		rbcL gene feature with /pseudo, no CDS
+NC_040927.1	plastome_rna_editing	ok	excluded	translation_exception_annotated	/exception="RNA editing", - strand
+KF992472.1	fern_rna_editing	ok	excluded	translation_exception_annotated	Partial fern rbcL with /exception="RNA editing"
+FJ445596.1	pseudo_cds	ok	excluded	pseudo	CDS and gene both /pseudo
+JX872429.1	hornwort_gene_only	ok	no_candidate		Gene feature only; note says RNA editing
+LC554201.1	gene_only	ok	no_candidate		Gene feature only
+MN328762.1	small_minus	ok	partial	partial_3p	Short record, rbcL on - strand
+OQ404756.1	codon_start_3	ok	partial	codon_start_not_1	Partial, codon_start=3
+PZ966907.1	barcode	ok	partial		359 nt rbcL-a style partial
+U05637.1	no_transl_table	ok	partial		CDS without /transl_table (default 11 fallback)
+X83639.1	standalone_1411	ok	no_candidate		rbcL only as gene + mRNA features, no CDS (1995 EMBL style)
+L13347.1	standalone_1375	ok	no_candidate		rbcL only as gene + regulatory features, no CDS
+DQ813496.2	mrna	ok	excluded	rna_molecule	Ulva rbcL mRNA
+KY636007.1	partial_plastome	ok	near_complete	ambiguous_bases	Partial plastome with gaps
+PP534167.1	mitochondrion	ok	excluded	non_plastid_organelle	Mitochondrial genome with an rbcL annotation (plastid insertion)
+PS018869.1	oversize	skipped_oversize			5.8 Mb UNVERIFIED_CONTAM scaffold, over max_record_slen
+ZZ999999.1	bogus	missing			Not a valid accession

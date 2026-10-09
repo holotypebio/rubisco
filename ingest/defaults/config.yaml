@@ -1,53 +1,73 @@
-# bac120 ingest configuration
+# rbcL ingest configuration
+#
+# Builds a green-plant rbcL CDS corpus from NCBI nuccore. One snapshot per working
+# directory: data/ is the frozen archive, results/ is derived from it.
 
-# Target bacterial phyla for genome download
-# These represent major bacterial lineages for broad phylogenetic coverage
-phyla:
-  - pseudomonadota      # (Proteobacteria) - largest, most diverse
-  - bacillota           # (Firmicutes) - includes Bacillus, Clostridium, Lactobacillus
-  - actinomycetota      # (Actinobacteria) - includes Streptomyces, Mycobacterium
-  - bacteroidota        # (Bacteroidetes) - gut commensals, environmental
-  - cyanobacteriota     # (Cyanobacteria) - photosynthetic bacteria
+# Snapshot label written into search.json and every metadata row (default: UTC date of
+# the search)
+snapshot_id: ""
 
-# Additional phyla to consider enabling:
-# - spirochaetota       # (Spirochaetes) - Borrelia, Treponema, Leptospira
-# - tenericutes         # Mycoplasma and relatives (reduced genomes)
-# - chloroflexota       # (Chloroflexi) - photosynthetic, diverse metabolism
-# - deinococcota        # (Deinococcus-Thermus) - radiation/heat resistant
-# - fusobacteriota      # (Fusobacteria) - oral, gut bacteria
-# - verrucomicrobiota   # (Verrucomicrobia) - soil, gut bacteria
-# - planctomycetota     # (Planctomycetes) - complex cell structure
-# - chlamydiota         # (Chlamydiae) - obligate intracellular
-# - aquificota          # (Aquificae) - thermophilic, chemolithoautotrophs
-# - thermotogota        # (Thermotogae) - hyperthermophilic
+# Entrez database and the frozen acquisition query. Viridiplantae = txid33090; :exp
+# includes all descendant taxa. Changing the query means a new snapshot (a new working
+# directory), never a re-query into an existing one.
+db: nuccore
+query: "rbcL[Gene Name] AND txid33090[Organism:exp]"
 
-# Maximum genomes to download per phylum
-# Set to 0 for unlimited (not recommended - can be very large)
-samples_per_phylum: 500
+# If set, fetch exactly these accessions instead of running the query (the pilot).
+# A plain list or a TSV with an 'accession' column. Relative paths resolve against
+# this workflow directory.
+accessions_file: ""
 
-# Genome type to download
-# - "complete": Complete genome assemblies only
-# - "representative": RefSeq representative genomes
-# - "all": All available assemblies
-genome_type: complete
+# NCBI E-utilities. Credentials come from the environment, never from config:
+#   NCBI_API_KEY  raises the request limit from 3/s to 10/s
+#   NCBI_EMAIL    identifies heavy users to NCBI
+ncbi:
+  workers: 0          # concurrent requests; 0 = 3 without an API key, 8 with one
+  rate: 0             # requests/s; 0 = 2.7 without an API key, 9 with one (NCBI: 3 / 10)
+  timeout: 300        # read timeout per request (s)
+  max_tries: 6        # transport retries (429, 5xx, timeouts) per request
+  batch_tries: 4      # whole-batch retries when a response fails validation
 
-# Dehydrated download mode (recommended for large phyla)
-# Uses NCBI's two-step download: metadata first, then rehydrate files
-# Benefits:
-# - Small initial download (won't fail for large phyla)
-# - Automatic retry logic for individual file fetches
-# - Can resume interrupted downloads
-# - Controlled parallelism to avoid rate limiting
-dehydrated: true
+# Batches are sized by total sequence length, so plastomes are fetched in small batches
+# and barcodes in large ones.
+batching:
+  max_records: 500
+  max_bases: 15000000
+  isolate_bases: 500000         # records at least this long get a batch of their own
+  max_record_slen: 2000000      # longer records are skipped (nuclear chromosomes)
+  max_unresolved_fraction: 0.001
 
-# Number of parallel workers for rehydration (1-30)
-# Lower values are more stable, higher values are faster
-max_workers: 10
+reference:
+  protein: defaults/reference/NP_054944.1.faa   # spinach rbcL
 
-# Genome file extension (for GTDB-Tk)
-genome_extension: fna.zst
+# Tier thresholds. Starting points, not universal boundaries; see README.
+qc:
+  min_identity: 0.70              # protein identity to the reference over the aligned region
+  min_aligned_aa: 50              # shorter alignments cannot establish rbcL identity
+  core_min_coverage: 0.95         # fraction of reference residues covered
+  near_complete_min_coverage: 0.90
+  acgt_only: true                 # core requires unambiguous bases
+  length_flag_min: 1350           # analysis length outside this range is flagged only
+  length_flag_max: 1500
 
-# Path to GTDB-Tk reference database
-# Download with: gtdbtk download_data --out /path/to/gtdbtk_data
-# Size: ~85GB
-gtdbtk_data_path: /data/gtdbtk/release226
+# The phylogenetic-facing export: results/markers/{marker}/{sequences.fasta,metadata.tsv}.
+# One representative per (identical analysis sequence, species) among these tiers.
+export:
+  marker: rbcL
+  tree_tiers:
+    - core
+
+# Coarse analysis clades, assigned by taxid membership in the lineage; first match wins.
+# Each taxid is asserted against the taxdump's scientific name.
+clades:
+  - {taxid: 3398, name: Magnoliopsida, label: angiosperms}
+  - {taxid: 1437180, name: Acrogymnospermae, label: gymnosperms}
+  - {taxid: 241806, name: Polypodiopsida, label: ferns}
+  - {taxid: 1521260, name: Lycopodiopsida, label: lycophytes}
+  - {taxid: 3208, name: Bryophyta, label: mosses}
+  - {taxid: 3195, name: Marchantiophyta, label: liverworts}
+  - {taxid: 13809, name: Anthocerotophyta, label: hornworts}
+  - {taxid: 3193, name: Embryophyta, label: other_land_plants}
+  - {taxid: 35493, name: Streptophyta, label: streptophyte_algae}
+  - {taxid: 3041, name: Chlorophyta, label: chlorophytes}
+  - {taxid: 33090, name: Viridiplantae, label: other_green_plants}

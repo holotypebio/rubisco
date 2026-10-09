@@ -1,0 +1,13 @@
+# Pilot: fetch a fixed accession list instead of running the query.
+#   snakemake --cores 8 --directory pilot --configfile defaults/pilot.yaml
+# Run it in its own working directory so it never shares paths with a production snapshot.
+snapshot_id: pilot
+accessions_file: defaults/pilot-accessions.tsv
+batching:
+  # small batches, so the pilot exercises multi-batch resume and the oversize skip
+  max_records: 5
+  max_bases: 400000
+  isolate_bases: 500000
+  max_record_slen: 2000000
+  # the pilot includes a deliberately bogus accession
+  max_unresolved_fraction: 0.2

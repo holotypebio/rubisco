@@ -1,18 +1,10 @@
-# Local config - download ALL genomes to /data/
-
-# Only cyanobacteriota for initial test
-phyla:
-  - cyanobacteriota
-  # - pseudomonadota
-  # - bacillota
-  # - actinomycetota
-  # - bacteroidota
-
-# Download ALL genomes (0 = unlimited)
-samples_per_phylum: 0
-
-# All assembly levels, not just complete
-genome_type: all
-
-# GTDB-Tk reference (already present)
-gtdbtk_data_path: /data/gtdbtk/release226
+# Local overrides for defaults/config.yaml (read from the working directory, if present).
+# Anything not set here falls back to the defaults. Examples:
+#
+# snapshot_id: "2026-10-08"
+#
+# ncbi:
+#   workers: 3
+#
+# qc:
+#   min_identity: 0.75
