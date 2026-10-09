@@ -10,7 +10,7 @@ left in, a non-x3 "complete" CDS passed through, or a whole plastome mistaken fo
 import pytest
 
 import rbcl_cds
-from conftest import (SPINACH_CDS, SPINACH_PROTEIN, make_genbank, parse_genbank, revcomp,
+from genbank_helpers import (SPINACH_CDS, SPINACH_PROTEIN, make_genbank, parse_genbank, revcomp,
                       translate11)
 
 FLANK5 = "ACGTTGCAAC" * 3          # 30 nt

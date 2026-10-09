@@ -14,7 +14,7 @@ import sys
 import pytest
 
 import ncbi_fetch
-from conftest import make_genbank
+from genbank_helpers import make_genbank
 
 
 def record_text(accession, length=60):

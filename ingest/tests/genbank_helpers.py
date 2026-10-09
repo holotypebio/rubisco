@@ -1,5 +1,8 @@
 """
-Shared helpers: build synthetic GenBank flat files in memory.
+Shared test helpers: build synthetic GenBank flat files in memory.
+
+Kept out of conftest.py so the module name stays unique when both test suites run in one
+pytest session (`pytest` from the repo root).
 
 Records are written as text and parsed back with Biopython, so tests exercise the same
 location-string parsing (fuzzy ends, complement/join nesting, remote references) as the
@@ -8,15 +11,12 @@ real archive.
 
 import io
 import os
-import sys
 import warnings
 
-import pytest
 from Bio import BiopythonParserWarning, SeqIO
 from Bio.Seq import Seq
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(TESTS_DIR, "..", "scripts"))
 
 REFERENCE_DIR = os.path.join(TESTS_DIR, "..", "defaults", "reference")
 
@@ -104,13 +104,3 @@ def parse_genbank(text):
 
 def translate11(sequence: str) -> str:
     return str(Seq(sequence).translate(table=11))
-
-
-@pytest.fixture
-def spinach_cds():
-    return SPINACH_CDS
-
-
-@pytest.fixture
-def spinach_protein():
-    return SPINACH_PROTEIN
