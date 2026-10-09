@@ -20,8 +20,9 @@ across Viridiplantae (land plants and green algae).
 3. The tree is inferred from the codon alignment with VeryFastTree (GTR+Γ, double precision).
    Branches shorter than 1e-6 are collapsed, and the tree is rooted on the edge that best
    separates Chlorophyta from Streptophyta.
-4. Ancestral nucleotide sequences are reconstructed by joint maximum likelihood with TreeTime, with
-   the unobserved ends of near-complete sequences treated as missing data.
+4. Ancestral nucleotide sequences are reconstructed by joint maximum likelihood with TreeTime. A
+   sequence's terminal gaps count as missing data only at ends where the CDS is partial; past an
+   annotated start or stop codon they are real gaps.
 5. Internal-node codons are made whole gaps or whole bases.
 6. Branch mutations are taken from parent/child sequence differences. A tip's unobserved ends
    appear as gaps, never as inherited bases.

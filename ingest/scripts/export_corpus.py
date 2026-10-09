@@ -39,8 +39,9 @@ from pathlib import Path
 
 MARKER_COLUMNS = [
     "candidate_id", "accession", "organism", "species", "genus", "family", "order", "class",
-    "phylum", "clade", "taxid", "length", "tier", "source_type", "sourcedb", "geo_loc_name",
-    "collection_date", "seq_hash", "n_in_group", "n_identical",
+    "phylum", "clade", "taxid", "length", "tier", "five_prime_complete", "three_prime_complete",
+    "source_type", "sourcedb", "geo_loc_name", "collection_date", "seq_hash", "n_in_group",
+    "n_identical",
 ]
 EXCLUSION_COLUMNS = ["level", "id", "accession", "status", "reasons", "detail"]
 TIER_FILES = {"core": "rbcl-core", "near_complete": "rbcl-near-complete", "partial": "rbcl-partial"}

@@ -11,7 +11,8 @@ This workflow:
    codons to spinach rbcL residue numbers (column_map)
 5. Infers a VeryFastTree GTR+G tree from the codon alignment (tree), collapses near-zero
    branches and roots between Chlorophyta and Streptophyta (root), names nodes (refine)
-6. Reconstructs ancestral sequences with TreeTime, keeping overhangs (ancestral), sets any
+6. Marks each tip's terminal gaps as missing data only at ends where its CDS is partial
+   (mask_overhangs), reconstructs ancestral sequences with TreeTime (ancestral), sets any
    internal-node codon that is part gap to a whole-codon gap, and derives branch mutations
    from parent/child sequence differences (node_data)
 7. Exports Auspice v2 with clade traits and colors, derives amino-acid mutations, and
@@ -309,10 +310,40 @@ rule refine:
         """
 
 
-rule ancestral:
-    """Joint ML ancestral reconstruction on the fixed tree; overhangs stay missing."""
+rule mask_overhangs:
+    """Terminal gaps become missing data (N) only at ends where a tip's CDS is partial."""
     input:
         alignment = f"{OUT}/aligned.fasta",
+        metadata = f"{OUT}/input/metadata.tsv",
+    output:
+        alignment = f"{OUT}/aligned_for_asr.fasta",
+        stats = f"{OUT}/qc/mask_overhangs.json",
+    params:
+        mode = config["ancestral"]["overhangs"],
+    log:
+        f"logs/{MARKER}/mask_overhangs.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        if [ "{params.mode}" = "completeness" ]; then
+            python3 {SCRIPTS}/mask_overhangs.py \
+                --alignment {input.alignment:q} \
+                --metadata {input.metadata:q} \
+                --id-column {ID} \
+                --output {output.alignment:q} \
+                --stats {output.stats:q}
+        else
+            cp {input.alignment:q} {output.alignment:q}
+            echo '{{"mode": "{params.mode}"}}' > {output.stats:q}
+        fi
+        """
+
+
+rule ancestral:
+    """Joint ML ancestral reconstruction on the fixed tree."""
+    input:
+        alignment = f"{OUT}/aligned_for_asr.fasta",
         tree = f"{OUT}/tree.nwk",
     output:
         sequences = f"{OUT}/treetime/ancestral_sequences.fasta",
@@ -320,7 +351,10 @@ rule ancestral:
     params:
         outdir = f"{OUT}/treetime",
         timeout = config["ancestral"]["timeout"],
-        keep_overhangs = "--keep-overhangs" if config["ancestral"]["keep_overhangs"] else "",
+        # completeness: overhangs already resolved by mask_overhangs, so TreeTime must not
+        # fill anything; gap: every terminal gap is a gap state (bac120); missing: TreeTime
+        # turns every terminal gap into missing data
+        keep_overhangs = "" if config["ancestral"]["overhangs"] == "missing" else "--keep-overhangs",
     log:
         f"logs/{MARKER}/ancestral.txt"
     benchmark:

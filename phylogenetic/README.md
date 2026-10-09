@@ -37,7 +37,8 @@ python3 -m pytest tests
 | `tree` | VeryFastTree `-nt -gtr -gamma -double-precision` on the codon alignment |
 | `root` | `scripts/root_tree.py`: collapses internal branches < 1e-6, then roots on the edge that best separates Chlorophyta from Streptophyta |
 | `refine` | `augur refine --keep-root`: names internal nodes (`NODE_%07d`) and records branch lengths |
-| `ancestral` | `treetime ancestral` (joint ML, GTR inferred). Terminal gaps are treated as missing data by default (`ancestral.keep_overhangs: false`) |
+| `mask_overhangs` | `scripts/mask_overhangs.py`: a tip's terminal gaps become missing data (N) only at ends where its CDS is partial; at complete ends they stay real gaps |
+| `ancestral` | `treetime ancestral --keep-overhangs` (joint ML, GTR inferred) on that alignment |
 | `node_data` | `scripts/sequences_to_node_data.py`: makes internal-node codons whole gaps or whole bases, and computes mutations by diffing parent/child sequences |
 | `traits`, `colors` | clade reconstruction for colouring internal branches |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
@@ -58,14 +59,18 @@ python3 -m pytest tests
   clade smaller than 1,247 sequences.
 - **Strict back-translation.** A mismatch between protein and CDS is fatal; odb padded with N
   and skipped missing IDs.
-- **Overhangs are missing data, not a gap state.** bac120 ran `--keep-overhangs` because tips
-  rebuilt from root + mutations inherited ancestral bases in their unobserved ends. Here tip
-  mutations are computed against each tip's aligned row, so tips rebuild exactly either way,
-  and internal nodes can be reconstructed from every descendant with data. In the
-  2,000-tip pilot the two settings gave identical interior substitutions. With overhangs
-  treated as missing, internal branches recovered 2.8× more substitutions in the terminal
-  30 codons, and terminal codons were scoreable at ~100% of internal nodes in every clade,
-  against 23–61% with `--keep-overhangs`.
+- **Terminal gaps by end completeness.** bac120 ran `--keep-overhangs`, making every
+  terminal gap a gap state, because tips rebuilt from root + mutations inherited ancestral
+  bases in their unobserved ends. Here tip mutations are computed against each tip's aligned
+  row, so tips rebuild exactly in any mode, and the choice only affects internal nodes:
+  - **all gaps (bac120):** only 23–61% of terminal codons were scoreable at internal nodes
+    in the 2,000-tip pilot;
+  - **all missing:** imputed C-terminal tails and upstream-start extensions into ancestors.
+    Codon-blind reconstruction then stitched chimeric codons there, and 11% of internal
+    nodes in the full build had an internal stop.
+
+  The default (`ancestral.overhangs: completeness`) writes N only at ends that ingest marks
+  partial. At ends where the CDS starts or stops, the gap is real (the protein is absent).
 - **Codon-harmonised node data.** TreeTime treats a gap as a fifth state independently in
   each column. In the pilot, the root came out with codons such as `GG-` next to the gene
   ends. Any internal-node codon that is part gap becomes `---` (data is lost, never invented),

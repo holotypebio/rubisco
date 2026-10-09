@@ -2,7 +2,8 @@
 #
 # Codon-aware build: translate -> FAMSA protein alignment -> strict back-translation ->
 # column floor -> VeryFastTree GTR+G on the codon alignment -> root between Chlorophyta and
-# Streptophyta -> TreeTime ancestral reconstruction (--keep-overhangs) -> augur export ->
+# Streptophyta -> TreeTime ancestral reconstruction (terminal gaps missing only at partial
+# ends) -> codon-harmonised node data -> augur export ->
 # derived amino-acid mutations -> validation.
 #
 # Relative paths resolve against this workflow directory (phylogenetic/).
@@ -49,15 +50,18 @@ root:
   collapse_max_bl: 1.0e-6
   max_misplaced_frac: 0.05
 
-# keep_overhangs: false treats tips' unobserved ends as missing data, so internal nodes are
-# reconstructed from every descendant that has data there. bac120 needed --keep-overhangs
-# because tips rebuilt from root + mutations inherited ancestral bases in their unobserved
-# ends; here tip mutations are diffed against each tip's aligned row (sequences_to_node_data),
-# so tips rebuild exactly either way. 2,000-tip pilot: identical interior substitutions,
-# 2.8x more substitutions in the terminal 30 codons on internal branches, terminal-codon
-# scoreability ~100% in every clade (23-61% with overhangs kept).
+# How a tip's leading/trailing gaps enter the reconstruction:
+#   completeness  N (missing data) at ends where ingest marks the CDS partial, a real gap at
+#                 ends where it is complete (scripts/mask_overhangs.py). Default.
+#   gap           every terminal gap is a gap state (bac120's --keep-overhangs)
+#   missing       every terminal gap is missing data (TreeTime's default)
+# Measured: "gap" left 23-61% of terminal codons scoreable at internal nodes (2,000-tip
+# pilot); "missing" imputed C-terminal tails and upstream-start extensions into ancestors,
+# where codon-blind reconstruction stitched internal stops into 11% of internal nodes (full
+# build). Tips rebuild exactly in every mode: their mutations are diffed against their
+# aligned rows (sequences_to_node_data.py).
 ancestral:
-  keep_overhangs: false
+  overhangs: completeness
   timeout: 21600
 
 traits:
