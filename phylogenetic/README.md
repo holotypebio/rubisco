@@ -125,8 +125,12 @@ It flags for exclusion:
   misidentified sample.
 
 Long-branch algae are reported but kept: they come from fast-evolving, sparsely sampled
-lineages. Review the diff to `exclude.txt` and rebuild. For the 2026-10-09 snapshot the review
-excluded 17 tips: 4 misplaced and 13 land plants.
+lineages. Review the diff to `exclude.txt` and rebuild once.
+
+For the 2026-10-09 snapshot the review excluded 17 tips: 4 misplaced and 13 land plants. The
+rebuild had no misplaced tips. A second pass flagged two land plants just over the threshold,
+*Pogonatum japonicum* at 0.517 and *Selaginella chuweimingii* at 0.501. Both were kept:
+re-applying the rule after every rebuild only nudges more borderline tips across it.
 
 The bac120 investigation history behind this recipe (`DEFECTS_ABC.md`,
 `NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`) is in the bac120 repo, under

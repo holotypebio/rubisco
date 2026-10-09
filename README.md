@@ -34,7 +34,7 @@ Each workflow has its own README with the full method, decisions and outputs:
 | complete (`core`) / `near_complete` / `partial` / `excluded` | 72,443 / 39,449 / 198,310 / 16,281 |
 | tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 62,318 |
 | codon alignment | 500 codons (1,500 nt) |
-| internal nodes the substitutions pipeline cannot score | 0.12% |
+| internal nodes the substitutions pipeline cannot score | 0.15% (54 of 36,478) |
 
 ## Quick start
 

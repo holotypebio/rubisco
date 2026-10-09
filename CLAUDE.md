@@ -94,7 +94,7 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   partial; a real gap past an annotated start or stop.
   - All-gap (bac120 `--keep-overhangs`) lost 39–77% of terminal codons at internal nodes.
   - All-missing imputed tails, and codon-blind ASR stitched stops into 11% of internal nodes.
-  - Now 0.12% unscoreable, and codons across spinach's whole span are ~100% scoreable.
+  - Now 0.15% unscoreable, and codons across spinach's whole span are ~100% scoreable.
 - **Codon harmonisation:** any internal-node codon that is part gap becomes `---`. Data is
   lost, never invented.
 - **Floor:** 0.1% occupancy (2% would delete insertions private to clades under 1,247 tips).
@@ -105,7 +105,9 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   - The protein and codon alignments are `temp()` because they reach ~8 GB.
 - **Exclusions:** `scripts/flag_tips.py` proposes `defaults/exclude.txt`. Exclude tips
   misplaced across the root and land-plant tips with a terminal branch > 0.5. Keep
-  long-branch algae: that is biology.
+  long-branch algae: that is biology. Apply the rule once per snapshot: a rebuild nudges a
+  few borderline tips over 0.5. The 2026-10-09 second pass flagged 2 at 0.50–0.52; they were
+  reviewed and kept, to avoid threshold creep.
 
 ## Measurement discipline (carried over from bac120, still binding)
 

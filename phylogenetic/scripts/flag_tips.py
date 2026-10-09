@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Flag tips that should be excluded from the next build, with reasons.
+
+A review step run on a finished build; it is not a Snakefile rule, because its output
+(defaults/exclude.txt) feeds the build's first rule. Two rules mark a tip for exclusion:
+
+- misplaced_across_root: the rooting step placed the tip on the wrong side of the
+  Chlorophyta/Streptophyta split. Taxonomy and placement disagree at the deepest node in
+  the tree, which points to misidentification, contamination or extreme long-branch
+  attraction.
+- land_plant_long_terminal_branch: an embryophyte tip whose terminal branch exceeds
+  --land-max-terminal (0.5 substitutions/site by default). rbcL evolves slowly in land
+  plants, so a branch that long points to sequencing error, a pseudogene or a
+  misidentified sample.
+
+Algal tips (chlorophytes, streptophyte algae) with long terminal branches are reported
+with action "keep": they come from fast-evolving, sparsely sampled lineages, and a long
+branch there is mostly biology.
+
+Usage:
+    python flag_tips.py --auspice auspice/rubisco-nt-full-rbcL.json \
+        --misplaced results/rbcL/qc/misplaced_tips.tsv \
+        --metadata results/rbcL/input/metadata.tsv \
+        --output results/rbcL/qc/flagged_tips.tsv \
+        --write-exclude defaults/exclude.txt
+"""
+
+import argparse
+import csv
+import json
+import sys
+
+LAND_PLANTS = {"angiosperms", "gymnosperms", "ferns", "lycophytes", "mosses", "liverworts",
+               "hornworts", "other_land_plants"}
+REASON_TEXT = {
+    "misplaced_across_root": "placed on the wrong side of the Chlorophyta/Streptophyta root",
+    "land_plant_long_terminal_branch": "land plant with a terminal branch above the threshold",
+}
+COLUMNS = ["candidate_id", "action", "reason", "terminal_branch", "root_to_tip", "clade",
+           "family", "organism", "tier"]
+
+
+def terminal_branches(dataset):
+    """Yield (name, terminal branch length, root-to-tip div) for every tip."""
+    stack = [(dataset["tree"], 0.0)]
+    while stack:
+        node, parent_div = stack.pop()
+        div = node["node_attrs"]["div"]
+        children = node.get("children", [])
+        if not children:
+            yield node["name"], div - parent_div, div
+        for child in children:
+            stack.append((child, div))
+
+
+def flag(tips, misplaced, metadata, land_max_terminal, report_terminal):
+    rows = []
+    for name, terminal, div in tips:
+        meta = metadata.get(name, {})
+        clade = meta.get("clade", "")
+        if name in misplaced:
+            action, reason = "exclude", "misplaced_across_root"
+        elif clade in LAND_PLANTS and terminal > land_max_terminal:
+            action, reason = "exclude", "land_plant_long_terminal_branch"
+        elif terminal > report_terminal:
+            action, reason = "keep", "algal_long_terminal_branch"
+        else:
+            continue
+        rows.append({"candidate_id": name, "action": action, "reason": reason,
+                     "terminal_branch": round(terminal, 4), "root_to_tip": round(div, 4),
+                     "clade": clade, "family": meta.get("family", ""),
+                     "organism": meta.get("organism", ""), "tier": meta.get("tier", "")})
+    rows.sort(key=lambda r: (r["action"], r["reason"], -r["terminal_branch"]))
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser(description="Flag tips to exclude from the next build")
+    p.add_argument("--auspice", required=True)
+    p.add_argument("--misplaced", required=True, help="qc/misplaced_tips.tsv from the root rule")
+    p.add_argument("--metadata", required=True, help="the build's input metadata")
+    p.add_argument("--id-column", default="candidate_id")
+    p.add_argument("--land-max-terminal", type=float, default=0.5)
+    p.add_argument("--report-terminal", type=float, default=1.0,
+                   help="report (but keep) other tips with a terminal branch above this")
+    p.add_argument("--output", required=True)
+    p.add_argument("--write-exclude", help="also write an exclude file of the flagged ids")
+    args = p.parse_args()
+
+    with open(args.metadata, newline="") as handle:
+        metadata = {r[args.id_column]: r for r in csv.DictReader(handle, delimiter="\t")}
+    with open(args.misplaced, newline="") as handle:
+        misplaced = {r["candidate_id"] for r in csv.DictReader(handle, delimiter="\t")}
+    with open(args.auspice) as handle:
+        dataset = json.load(handle)
+
+    rows = flag(terminal_branches(dataset), misplaced, metadata, args.land_max_terminal,
+                args.report_terminal)
+    with open(args.output, "w") as handle:
+        handle.write("\t".join(COLUMNS) + "\n")
+        for row in rows:
+            handle.write("\t".join(str(row[c]) for c in COLUMNS) + "\n")
+
+    excluded = [r for r in rows if r["action"] == "exclude"]
+    if args.write_exclude:
+        with open(args.write_exclude, "w") as handle:
+            handle.write("# Tips left out of the tree. Generated by scripts/flag_tips.py from the\n"
+                         "# previous build, then reviewed; see phylogenetic/README.md.\n")
+            for reason, text in REASON_TEXT.items():
+                group = [r for r in excluded if r["reason"] == reason]
+                if not group:
+                    continue
+                handle.write(f"\n# {text}\n")
+                for r in group:
+                    handle.write(f"{r['candidate_id']}  # {r['clade']}, {r['organism']}, "
+                                 f"terminal branch {r['terminal_branch']}\n")
+    kept = sum(1 for r in rows if r["action"] == "keep")
+    print(f"{len(excluded)} tips flagged for exclusion, {kept} long-branch tips kept",
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

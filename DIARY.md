@@ -25,6 +25,14 @@ What happened, newest first. Invariants and traps distilled from these entries l
     against ~0.9+ typical for angiosperms; 3 are Amaryllidaceae `AF1169xx` from one study.
   - 8 algae with terminal branches > 1.0 were kept as biology (fast-evolving
     Trebouxiophyceae and similar).
+- **Rebuild in the `rubisco` env:** 16 min; validation ok.
+  - 62,318 tips, 0 misplaced.
+  - 54 / 36,478 internal nodes unscoreable (0.15%, against 0.12% before: the topology shifted).
+  - `results/` fell from 8.5 GB to 523 MB.
+- **Second flag pass:** 2 land plants just over 0.5 (*Pogonatum japonicum* 0.517,
+  *Selaginella chuweimingii* 0.501), not misplaced. Kept: re-applying the rule after every
+  rebuild only creeps the threshold.
+- Ingest pilot in the new env: 27/27.
 - Trap: twice, a background launch of the form `cd <dir> && snakemake …` ran from the repo
   root ("No Snakefile found"). Background launches now use absolute `--snakefile`/`--directory`.
 
