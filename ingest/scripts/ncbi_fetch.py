@@ -50,7 +50,8 @@ UNRESOLVED_COLUMNS = ["request_id", "uid", "status", "reason"]
 
 NCBI_ERROR_RE = re.compile(r"^\s*Error:", re.MULTILINE)
 RECORD_END_RE = re.compile(r"^//[ \t]*\r?$\n?", re.MULTILINE)
-LOCUS_LENGTH_RE = re.compile(r"\b(\d+)\s+(?:bp|aa)\b")
+# "rc" (record count) appears on WGS master records, which carry no sequence
+LOCUS_LENGTH_RE = re.compile(r"\b(\d+)\s+(?:bp|aa|rc)\b")
 SEQUENCE_JUNK = str.maketrans("", "", "0123456789 \t\r\n")
 
 

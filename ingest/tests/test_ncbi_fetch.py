@@ -88,6 +88,15 @@ def test_scan_keeps_record_without_sequence():
     assert scans[0].has_sequence is False
 
 
+def test_scan_accepts_wgs_master_record():
+    """A WGS master's LOCUS line gives a record count ('14 rc') and it has no sequence."""
+    text = make_genbank("", [], accession="JBMYHK000000000", contig=("x", 14)).replace(
+        "14 bp    DNA", "14 rc    DNA").replace("CONTIG      x", "WGS         JBMYHK010000001-JBMYHK010000014")
+    scans, _ = ncbi_fetch.scan_genbank(text)
+    assert scans[0].version == "JBMYHK000000000.1"
+    assert scans[0].has_sequence is False
+
+
 def test_reconcile():
     scans, _ = ncbi_fetch.scan_genbank(body("AA000001", "AA000001", "ZZ000009").decode())
     missing, extra, duplicates = ncbi_fetch.reconcile(scans, ["AA000001.1", "BB000002.1"])
