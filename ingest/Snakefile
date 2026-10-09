@@ -99,8 +99,8 @@ rule search:
         python3 {workflow.basedir}/scripts/ncbi_search.py \
             --db {params.db:q} \
             --query {params.query:q} \
-            --accessions-file {params.accessions_file:q} \
-            --snapshot-id {params.snapshot_id:q} \
+            --accessions-file={params.accessions_file:q} \
+            --snapshot-id={params.snapshot_id:q} \
             --config-json {params.config_json:q} \
             --rate {params.rate} \
             --timeout {params.timeout} \
