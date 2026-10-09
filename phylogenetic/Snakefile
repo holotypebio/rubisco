@@ -25,8 +25,9 @@ Usage (inside the odb conda env, which has famsa, VeryFastTree, augur and treeti
     # Full build
     snakemake --cores 10 --rerun-triggers mtime
 
-Outputs:
-- results/rbcL/            intermediate alignments, trees, node data, column_map.tsv
+Outputs (the protein and unfloored codon alignments are temp(): together ~8 GB at 62k tips,
+because FAMSA spreads a few sequences over tens of thousands of sparse columns):
+- results/rbcL/            floored alignment, trees, node data, column_map.tsv
 - results/rbcL/qc/         floor_by_clade.tsv, rooting.json, misplaced_tips.tsv, validate.json
 - auspice/{analysis}.json  the final dataset
 """
@@ -130,7 +131,7 @@ rule align:
     input:
         proteins = f"{OUT}/proteins.fasta",
     output:
-        alignment = f"{OUT}/protein_aln.fasta",
+        alignment = temp(f"{OUT}/protein_aln.fasta"),
     threads: config["align"]["threads"]
     log:
         f"logs/{MARKER}/align.txt"
@@ -150,7 +151,7 @@ rule backtranslate:
         alignment = f"{OUT}/protein_aln.fasta",
         sequences = f"{OUT}/input/sequences.fasta",
     output:
-        alignment = f"{OUT}/codon_aln.fasta",
+        alignment = temp(f"{OUT}/codon_aln.fasta"),
     params:
         table = config["translation_table"],
     log:
@@ -231,7 +232,6 @@ rule tree:
         tree = f"{OUT}/tree_raw.nwk",
     params:
         timeout = config["tree"]["timeout"],
-        vft_log = f"{OUT}/vft.log",
     threads: config["tree"]["threads"]
     log:
         f"logs/{MARKER}/tree.txt"
@@ -243,7 +243,6 @@ rule tree:
 
         {TIMEOUT} {params.timeout} VeryFastTree -nt -gtr -gamma -double-precision \
             -threads {threads} \
-            -log {params.vft_log:q} \
             -out {output.tree:q} \
             {input.alignment:q}
         """
@@ -316,7 +315,7 @@ rule mask_overhangs:
         alignment = f"{OUT}/aligned.fasta",
         metadata = f"{OUT}/input/metadata.tsv",
     output:
-        alignment = f"{OUT}/aligned_for_asr.fasta",
+        alignment = temp(f"{OUT}/aligned_for_asr.fasta"),
         stats = f"{OUT}/qc/mask_overhangs.json",
     params:
         mode = config["ancestral"]["overhangs"],
@@ -456,7 +455,7 @@ rule export:
         auspice_config = resolve("defaults/auspice_config.json"),
         description = resolve("defaults/description.md"),
     output:
-        auspice = f"{OUT}/auspice_raw.json",
+        auspice = temp(f"{OUT}/auspice_raw.json"),
     params:
         title = config["export"]["title"],
     log:
