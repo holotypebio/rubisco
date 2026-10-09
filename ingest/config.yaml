@@ -1,10 +1,10 @@
 # Local overrides for defaults/config.yaml (read from the working directory, if present).
-# Anything not set here falls back to the defaults. Examples:
+# Anything not set here falls back to the defaults. Replace the empty mapping below with
+# overrides, e.g.:
 #
 # snapshot_id: "2026-10-08"
-#
 # ncbi:
 #   workers: 3
-#
 # qc:
 #   min_identity: 0.75
+{}
