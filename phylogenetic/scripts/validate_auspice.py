@@ -26,7 +26,7 @@ Downstream usability
      (zlib.compressobj(wbits=16+MAX_WBITS, memLevel=9)).
 
 Usage:
-    python validate_auspice.py --auspice auspice/rubisco-nt-full-rbcL.json \
+    python validate_auspice.py --auspice auspice/rubisco-nt-full_rbcL.json \
         --ancestral results/rbcL/treetime/ancestral_sequences.fasta \
         --alignment results/rbcL/aligned.fasta --gene rbcL \
         --output results/rbcL/qc/validate.json --ok results/rbcL/validate.ok

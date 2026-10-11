@@ -5,6 +5,17 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-10: dataset file renamed to the substitutions naming pattern
+
+- `auspice/rubisco-nt-full-rbcL.json` → `auspice/rubisco-nt-full_rbcL.json`, with new config
+  key `dataset`; the file was renamed in place, with no rebuild.
+- This mirrors `../substitutions/defaults`:
+  - dataset paths look like `card-nt-full/AAC-2p` and `bac120-nt-full/cyano/PF00380.20`, and
+    Nextstrain maps `_` in a file name to `/`;
+  - analysis keys are all hyphens (`card-nt-full-AAC-2p`).
+- So the downstream analysis key stays `rubisco-nt-full-rbcL`. Nothing downstream had used it
+  yet, so no node ids are affected.
+
 ## 2026-10-09: repo cleanup, tip exclusions, rubisco environment
 
 - Removed the bac120 history. It is preserved in `~/Documents/src/bac120` and baseline commit

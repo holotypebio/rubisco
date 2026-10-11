@@ -100,7 +100,7 @@ cd .. && pytest
 
 | path | contents |
 |---|---|
-| `auspice/rubisco-nt-full-rbcL.json` | the dataset. `rubisco-nt-full-rbcL` is the permanent analysis name downstream: it namespaces node ids, so never rename it |
+| `auspice/rubisco-nt-full_rbcL.json` | the dataset. The file name is Nextstrain-style: `_` maps to `/`, giving `…/rubisco-nt-full/rbcL`. Its analysis key in the substitutions repo is `rubisco-nt-full-rbcL`. That key namespaces node ids, so never rename it |
 | `results/rbcL/aligned.fasta` | the floored codon alignment (tips) |
 | `results/rbcL/column_map.tsv` | codon column → spinach residue number and occupancy |
 | `results/rbcL/tree.nwk`, `branch_lengths.json` | named, rooted tree |
@@ -112,7 +112,7 @@ cd .. && pytest
 `defaults/exclude.txt` is reviewed, not automatic. After a build, run:
 
 ```bash
-python3 scripts/flag_tips.py --auspice auspice/rubisco-nt-full-rbcL.json \
+python3 scripts/flag_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \
     --misplaced results/rbcL/qc/misplaced_tips.tsv --metadata results/rbcL/input/metadata.tsv \
     --output results/rbcL/qc/flagged_tips.tsv --write-exclude defaults/exclude.txt
 ```

@@ -8,8 +8,12 @@
 #
 # Relative paths resolve against this workflow directory (phylogenetic/).
 
-# Permanent dataset name: downstream tools namespace node ids with it, so never rename it.
-analysis: rubisco-nt-full-rbcL
+# Output is auspice/{dataset}.json. The name is Nextstrain-style: underscores become path
+# separators (.../rubisco-nt-full/rbcL), mirroring bac120-nt-full/{phylum}/{marker}.
+# The matching analysis key in the substitutions repo is rubisco-nt-full-rbcL (all hyphens,
+# like bac120-nt-full-cyano-PF00380.20). Downstream tools namespace node ids with that key,
+# so never rename it.
+dataset: rubisco-nt-full_rbcL
 marker: rbcL
 
 inputs:

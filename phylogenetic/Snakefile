@@ -29,7 +29,7 @@ Outputs (the protein and unfloored codon alignments are temp(): together ~8 GB a
 because FAMSA spreads a few sequences over tens of thousands of sparse columns):
 - results/rbcL/            floored alignment, trees, node data, column_map.tsv
 - results/rbcL/qc/         floor_by_clade.tsv, rooting.json, misplaced_tips.tsv, validate.json
-- auspice/{analysis}.json  the final dataset
+- auspice/{dataset}.json   the final dataset (rubisco-nt-full_rbcL.json by default)
 """
 
 import os.path
@@ -51,7 +51,7 @@ def resolve(path):
 
 MARKER = config["marker"]
 OUT = f"results/{MARKER}"
-AUSPICE = f"auspice/{config['analysis']}.json"
+AUSPICE = f"auspice/{config['dataset']}.json"
 SCRIPTS = os.path.join(workflow.basedir, "scripts")
 ID = config["id_column"]
 # macOS has no GNU timeout; perl's alarm kills the exec'd command after N seconds

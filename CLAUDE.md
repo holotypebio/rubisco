@@ -10,7 +10,7 @@ under ~150 lines: invariants, traps and measured constants only.
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 62,335 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full-rbcL.json`, 62,318 tips (17 excluded), `validate.ok` |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok` |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -44,7 +44,11 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   - Accession.version pins the sequence but not the annotation (NCBI edits records without
     bumping the version), so the archived bytes are the authority.
 - **Candidate IDs** are `{accession.version}_cds{feature_index}`, Newick-safe. Never `:`.
-- **`rubisco-nt-full-rbcL`** namespaces node ids downstream: `node_id = sha256(analysis|name)`.
+- **Names follow the substitutions repo.**
+  - The dataset file is `rubisco-nt-full_rbcL.json` (config `dataset`). Nextstrain maps `_`
+    to `/`, giving `…/rubisco-nt-full/rbcL`.
+  - Its analysis key downstream is **`rubisco-nt-full-rbcL`**, all hyphens, which namespaces
+    node ids: `node_id = sha256(analysis|name)`.
   Never rename it. Node names can be identical across rebuilds while sequences change, so
   invalidate any cache wholesale.
 - **`div` is in nucleotide substitutions/site** (median root-to-tip ≈ 3.1), unlike bac120's

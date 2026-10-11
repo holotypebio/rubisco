@@ -18,7 +18,7 @@ NCBI Nucleotide: rbcL[Gene Name] AND txid33090[Organism:exp]
     ↓  ingest/        frozen snapshot → rbcL CDS extraction → QC tiers → duplicate mapping
 ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
     ↓  phylogenetic/  protein-guided codon alignment → VeryFastTree → root → TreeTime → export
-phylogenetic/auspice/rubisco-nt-full-rbcL.json
+phylogenetic/auspice/rubisco-nt-full_rbcL.json
 ```
 
 Each workflow has its own README with the full method, decisions and outputs:
@@ -82,7 +82,10 @@ delete it to "refresh" the data: a new snapshot belongs in a new working directo
 - **Divergence units.** `div` is in **nucleotide** substitutions per site; the median root-to-tip
   is about 3.1. The bac120 datasets used amino-acid units, so divergence thresholds tuned on them
   (e.g. `max_divergence: 1.0` in the substitutions pipeline) need recalibrating.
-- **Analysis name.** `rubisco-nt-full-rbcL` namespaces node ids downstream. Never rename it.
+- **Names.** The file is `rubisco-nt-full_rbcL.json`. Underscores map to `/` in Nextstrain dataset
+  paths (`…/rubisco-nt-full/rbcL`), mirroring `bac120-nt-full/{phylum}/{marker}`. Its analysis key
+  in the substitutions repo is `rubisco-nt-full-rbcL`, all hyphens, like
+  `bac120-nt-full-cyano-PF00380.20`. That key namespaces node ids, so never rename it.
 
 ## Related repositories
 
