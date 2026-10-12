@@ -19,6 +19,7 @@ codon_start handling and no translation check, so every frame decision is made h
   recorded and routed to review.
 """
 
+import csv
 import hashlib
 import re
 from functools import lru_cache
@@ -250,6 +251,68 @@ def trim_n_terminal_extension(row: dict, seqs: dict):
     if row.get("five_prime_complete"):
         row["start_codon"] = analysis[:3]
         row["start_codon_valid"] = True
+
+
+MASK_COLUMNS = ["candidate_id", "first_codon", "last_codon", "observed", "action", "evidence"]
+MASK_ACTIONS = ("mask", "keep")
+
+
+def read_masks(path: str) -> dict:
+    """Reviewed codon spans: candidate_id -> [(first_codon, last_codon, observed, action)]."""
+    masks = {}
+    with open(path, newline="") as handle:
+        reader = csv.DictReader((line for line in handle if not line.startswith("#")),
+                                delimiter="\t")
+        if reader.fieldnames != MASK_COLUMNS:
+            raise ValueError(f"{path}: columns must be {MASK_COLUMNS}")
+        for row in reader:
+            first, last, observed = int(row["first_codon"]), int(row["last_codon"]), row["observed"]
+            if not 1 <= first <= last or len(observed) != last - first + 1 \
+                    or row["action"] not in MASK_ACTIONS:
+                raise ValueError(f"{path}: {row['candidate_id']}: bad row {first}-{last} "
+                                 f"{observed!r} {row['action']!r}")
+            masks.setdefault(row["candidate_id"], []).append((first, last, observed, row["action"]))
+    return masks
+
+
+def apply_masks(row: dict, seqs: dict, spans: list):
+    """Turn reviewed read errors into missing data (N), in place.
+
+    A frameshifting read error makes a run of codons translate as nonsense. Downstream it looks
+    like a burst of real substitutions that pulls the tip toward anything sharing the error.
+    Codons are 1-based in the analysis CDS after N-terminal trimming. `observed` is what each
+    span must translate to, checked for `keep` rows too: a mismatch fails extraction, so a
+    changed coordinate can never mask the wrong codons. A masked span that reaches either end
+    of the CDS means the read ends out of frame: a start or stop codon read in that frame is
+    not rbcL's, so that end becomes partial. Alignment metrics keep describing the record as
+    annotated.
+    """
+    row["n_masked_codons"] = 0
+    if not spans:
+        return
+    if not seqs:
+        raise ValueError(f"{row['candidate_id']}: listed in masks but has no analysis sequence")
+    analysis, protein = seqs["analysis"], seqs["protein"]
+    for first, last, observed, action in spans:
+        if protein[first - 1:last] != observed:
+            raise ValueError(f"{row['candidate_id']}: codons {first}-{last} translate to "
+                             f"{protein[first - 1:last]!r}, the mask lists {observed!r}")
+        if action != "mask":
+            continue
+        n = last - first + 1
+        analysis = analysis[:3 * (first - 1)] + "N" * 3 * n + analysis[3 * last:]
+        protein = protein[:first - 1] + "X" * n + protein[last:]
+        row["n_masked_codons"] += n
+        if first == 1:
+            row["five_prime_complete"] = False
+        if last == len(protein):
+            row["three_prime_complete"] = False
+    seqs["analysis"], seqs["protein"] = analysis, protein
+    row.update({
+        "n_ambiguous": sum(base not in "ACGT" for base in analysis),
+        "internal_stops": protein.count("*"),
+        "seq_hash": seq_hash(analysis),
+    })
 
 
 class ReferenceAligner:

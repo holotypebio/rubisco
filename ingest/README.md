@@ -125,7 +125,7 @@ scaffolds whose rbcL annotation is a plastid-DNA insertion, about 7.9 Gb across 
     `match_ambiguous`. NCBI translating an unambiguous final partial codon counts as
     `partial_codon_extra`.
   - `/transl_except`, `/exception` or an RNA-editing note sends a candidate to review.
-    Nucleotides are never edited.
+    Nucleotides are never edited, except that reviewed read errors become N (see Tiers).
 - **Reference QC**: local protein alignment (BLOSUM62, `blastp` scoring) against spinach
   `NP_054944.1`. It reports identity, reference coverage, reference coordinates, and N/C-terminal
   extensions: residues beyond a reference terminus, e.g. an annotator-chosen upstream start
@@ -163,10 +163,54 @@ boundaries across Viridiplantae.
     annotated.
   - Left in, the extension toggled on and off across the reconstruction and put a 7-residue
     prefix into 10% of ancestors.
+- **Reviewed read errors are masked.** A dropped or extra base shifts a read's frame until a
+  compensating indel or the read's end. Those codons translate as nonsense, yet pass every
+  gate (no stop, length ×3), and downstream they look like a burst of real substitutions.
+  `defaults/sequence-masks.tsv` lists reviewed spans in analysis-CDS codons (after
+  trimming).
+  - Extraction turns `mask` spans into N and checks each row's recorded translation, so a
+    coordinate change fails instead of masking the wrong codons.
+  - A masked span that reaches either end of the CDS makes that end partial: a start or stop
+    read out of frame is not rbcL's.
+  - `n_masked_codons` counts the codons; the candidate gains `ambiguous_bases` (out of
+    `core`) and the flag `masked_read_error`.
+  - 248 spans, 1,902 codons, in 239 candidates (187 tree tips). 116 of them are one
+    submission's grass reads (KC16xxxx/KF16xxxx), whose last ~20 nt carry two single-base
+    deletions (`…EISKQLQ` for `…EIIKAAC`).
 - **`flags`** are informational and never change a tier: `alternative_start`,
   `transl_table_default`, `n_terminal_extension`, `c_terminal_extension`,
-  `length_outside_screen` (outside 1,350–1,500 nt), `no_annotated_translation`,
-  `translation_match_ambiguous`, `translation_partial_codon_extra`.
+  `masked_read_error`, `length_outside_screen` (outside 1,350–1,500 nt),
+  `no_annotated_translation`, `translation_match_ambiguous`, `translation_partial_codon_extra`.
+
+### Reviewing read errors
+
+`scripts/flag_read_errors.py` proposes masks; it is a review tool, not a rule. It compares each
+tree-tier read (core, near-complete) with the consensus of its genus (its family if the genus
+has fewer than 5 such reads):
+1. **Signature:** a 6-codon window that agrees with the consensus at ≤ 2 residues, while the
+   same bases read 1 or 2 nt over agree at ≥ 4.
+2. **Confirmation:** the whole read is aligned to the consensus codons, and a span runs from an
+   indel that is not a multiple of 3 to the indel that restores the frame, or to the read's
+   end.
+3. **Shared artifacts:** a read carrying a confirmed span's exact bases at the same spinach
+   residue gets the same mask. A submission can dominate a small genus's consensus, as the
+   KC16/KF16 reads do for *Eriochloa villosa*.
+
+Spans past spinach residue 460 in a CDS with an annotated stop are reported but never
+proposed, because C-terminal tails vary naturally (*Persea americana* has the same tail in two
+independent records). Run it after `extract` and `tiers`; a rerun after masking finds
+nothing new.
+
+```bash
+python3 scripts/flag_read_errors.py --metadata results/processed/rbcl-metadata.tsv \
+    --analysis results/extract/rbcl-analysis.fna --protein results/extract/rbcl-analysis.faa \
+    --reference defaults/reference/NP_054944.1.faa --output results/reports/read-errors.tsv \
+    --write-masks defaults/sequence-masks.tsv
+```
+
+`--write-masks` appends proposed spans that are not yet listed, with action `mask`. Set a row
+to `keep` to record a span reviewed as real, so it is not proposed again. Editing the file
+reruns `extract` (~4 min) and everything downstream, including the tree.
 
 ## Duplicates and the tree input
 

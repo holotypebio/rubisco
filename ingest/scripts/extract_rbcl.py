@@ -13,13 +13,14 @@ feature index counts from 0 = source within the archived record):
   records.tsv              one row per parsed record: accession, batch, n_candidates
   no-candidate-records.tsv records with no rbcL CDS, with the /gene values seen
   rbcl-extracted.fna       raw feature.extract() sequence, exactly as annotated
-  rbcl-analysis.fna        analysis CDS: in frame, stop removed, length a multiple of 3
+  rbcl-analysis.fna        analysis CDS: in frame, stop removed, length a multiple of 3, any
+                           upstream-start extension trimmed, reviewed read errors masked as N
   rbcl-analysis.faa        translation of the analysis CDS
 
 Usage:
     python extract_rbcl.py --download-manifest data/metadata/download-manifest.tsv \
         --records-dir data/records --reference defaults/reference/NP_054944.1.faa \
-        --outdir results/extract --threads 8
+        --masks defaults/sequence-masks.tsv --outdir results/extract --threads 8
 """
 
 import argparse
@@ -52,7 +53,7 @@ CDS_FIELDS = [
     "translation_check", "translation_differences", "translation_first_difference",
     "ref_identity", "ref_aligned_aa", "ref_aa_start", "ref_aa_end", "qry_aa_start",
     "qry_aa_end", "ref_coverage", "n_term_extension", "c_term_extension", "n_term_trimmed",
-    "seq_hash",
+    "n_masked_codons", "seq_hash",
 ]
 CANDIDATE_COLUMNS = ["candidate_id", "batch"] + [f for f in RECORD_FIELDS] + \
     [f for f in CDS_FIELDS if f != "candidate_id"]
@@ -61,6 +62,7 @@ NO_CANDIDATE_COLUMNS = ["accession", "batch", "title", "record_length", "organel
                         "rbcl_gene_feature", "gene_values", "rubisco_products"]
 
 _ALIGNER = None
+_MASKS = {}
 
 
 def tsv_value(value) -> str:
@@ -71,8 +73,9 @@ def tsv_value(value) -> str:
     return " ".join(str(value).split())
 
 
-def init_worker(reference_protein: str):
-    global _ALIGNER
+def init_worker(reference_protein: str, masks: dict):
+    global _ALIGNER, _MASKS
+    _MASKS = masks
     warnings.simplefilter("ignore", BiopythonParserWarning)
     _ALIGNER = rbcl_cds.ReferenceAligner(reference_protein)
 
@@ -117,6 +120,7 @@ def process_record(record, batch, candidates, records, no_candidates, sequences)
         row.update(_ALIGNER.align(seqs["protein"]) if seqs else
                    rbcl_cds.align_to_reference(None, "", ""))
         rbcl_cds.trim_n_terminal_extension(row, seqs)
+        rbcl_cds.apply_masks(row, seqs, _MASKS.get(row["candidate_id"]))
         candidates.append(row)
         if seqs:
             sequences.append((row["candidate_id"], seqs))
@@ -180,21 +184,27 @@ def main():
     parser.add_argument("--download-manifest", required=True)
     parser.add_argument("--records-dir", required=True)
     parser.add_argument("--reference", required=True, help="Reference rbcL protein FASTA")
+    parser.add_argument("--masks", required=True,
+                        help="Reviewed codon masks (TSV), applied after N-terminal trimming")
     parser.add_argument("--outdir", required=True)
     parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args()
 
     tasks = batch_tasks(args.download_manifest, Path(args.records_dir))
     reference = read_reference(args.reference)
+    masks = rbcl_cds.read_masks(args.masks)
     print(f"Extracting from {len(tasks)} batches with {args.threads} workers "
-          f"(reference {len(reference)} aa)", file=sys.stderr, flush=True)
+          f"(reference {len(reference)} aa; {len(masks)} masked candidates)",
+          file=sys.stderr, flush=True)
 
     outputs = Outputs(Path(args.outdir))
     totals = {"records": 0, "with_candidates": 0, "candidates": 0, "extracted": 0}
-    with Pool(args.threads, initializer=init_worker, initargs=(reference,)) as pool:
+    unmasked = set(masks)
+    with Pool(args.threads, initializer=init_worker, initargs=(reference, masks)) as pool:
         for n, (batch, candidates, records, no_candidates, sequences) in enumerate(
                 pool.imap(process_batch, tasks, chunksize=1), 1):
             outputs.write_rows("candidates", CANDIDATE_COLUMNS, candidates)
+            unmasked.difference_update(row["candidate_id"] for row in candidates)
             outputs.write_rows("records", RECORD_COLUMNS, records)
             outputs.write_rows("no_candidates", NO_CANDIDATE_COLUMNS, no_candidates)
             for name, seqs in sequences:
@@ -208,6 +218,9 @@ def main():
             totals["extracted"] += len(sequences)
             if n % 50 == 0 or n == len(tasks):
                 print(f"  [{n}/{len(tasks)}] {totals}", file=sys.stderr, flush=True)
+    if unmasked:
+        raise SystemExit(f"{len(unmasked)} masked candidates were not extracted: "
+                         f"{sorted(unmasked)[:10]}")
     outputs.commit()
     print(f"Done: {totals}", file=sys.stderr)
 

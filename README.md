@@ -33,12 +33,13 @@ Each workflow has its own README with the full method, decisions and outputs:
 | NCBI records matching the query | 332,600 |
 | records archived (40 records over 2 Mb skipped: nuclear chromosomes and scaffolds) | 332,560 |
 | rbcL CDS candidates | 326,483 |
-| complete (`core`) / `near_complete` / `partial` / `excluded` | 72,443 / 39,450 / 198,310 / 16,280 |
-| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 61,399 |
+| complete (`core`) / `near_complete` / `partial` / `excluded` | 72,439 / 39,454 / 198,310 / 16,280 |
+| codons masked as reviewed read errors (frameshifts) | 1,902 in 239 candidates |
+| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 61,398 |
 | codon alignment | 492 codons (1,476 nt) |
-| internal nodes the substitutions pipeline cannot score | 0.13% (46 of 36,293) |
-| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,416) | 56,736 / 1,763 / 1,071 / 35 / 1,811 |
-| C4 origins on the tree (51 Sage lineages sampled) | 61, with 18 C4→C3 reversals |
+| internal nodes the substitutions pipeline cannot score | 0.13% (46 of 36,287) |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,739 / 1,758 / 1,071 / 35 / 1,812 |
+| C4 origins on the tree (51 Sage lineages sampled) | 64, with 14 C4→C3 reversals |
 
 ## Quick start
 

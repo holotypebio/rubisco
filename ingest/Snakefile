@@ -182,10 +182,15 @@ rule fetch:
 
 
 rule extract:
-    """Extract rbcL CDS candidates and derive in-frame analysis sequences."""
+    """Extract rbcL CDS candidates and derive in-frame analysis sequences.
+
+    defaults/sequence-masks.tsv lists reviewed read errors (from scripts/flag_read_errors.py);
+    their codons become N. Editing it reruns extraction (~4 min) and everything downstream.
+    """
     input:
         download_manifest = "data/metadata/download-manifest.tsv",
         reference = REFERENCE,
+        masks = "defaults/sequence-masks.tsv",
     output:
         candidates = "results/extract/candidates.tsv",
         records = "results/extract/records.tsv",
@@ -209,6 +214,7 @@ rule extract:
             --download-manifest {input.download_manifest:q} \
             --records-dir {params.records_dir:q} \
             --reference {input.reference:q} \
+            --masks {input.masks:q} \
             --outdir {params.outdir:q} \
             --threads {threads}
         """

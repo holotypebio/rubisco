@@ -350,3 +350,53 @@ def test_no_extension_trims_nothing():
     row = {"n_term_extension": 0}
     rbcl_cds.trim_n_terminal_extension(row, seqs)
     assert row["n_term_trimmed"] == 0 and seqs["protein"] == SPINACH_PROTEIN
+
+
+# --- reviewed read-error masks ---------------------------------------------------------
+
+def masked(spans, five=True, three=True):
+    seqs = {"analysis": SPINACH_CDS[:-3], "protein": SPINACH_PROTEIN}
+    row = {"candidate_id": "X1.1_cds2", "five_prime_complete": five, "three_prime_complete": three}
+    rbcl_cds.apply_masks(row, seqs, spans)
+    return row, seqs
+
+
+def test_mask_turns_a_span_into_missing_data():
+    row, seqs = masked([(10, 12, SPINACH_PROTEIN[9:12], "mask")])
+    assert seqs["analysis"][27:36] == "N" * 9 and seqs["protein"][9:12] == "XXX"
+    assert seqs["analysis"][:27] == SPINACH_CDS[:27] and seqs["analysis"][36:] == SPINACH_CDS[36:-3]
+    assert row["n_masked_codons"] == 3 and row["n_ambiguous"] == 9
+    assert row["seq_hash"] == rbcl_cds.seq_hash(seqs["analysis"])
+    assert row["five_prime_complete"] and row["three_prime_complete"]
+
+
+def test_mask_reaching_either_end_makes_that_end_partial():
+    n = len(SPINACH_PROTEIN)
+    row, seqs = masked([(1, 2, SPINACH_PROTEIN[:2], "mask"),
+                        (n - 3, n, SPINACH_PROTEIN[-4:], "mask")])
+    assert not row["five_prime_complete"] and not row["three_prime_complete"]
+    assert seqs["protein"].startswith("XX") and seqs["protein"].endswith("XXXX")
+
+
+def test_keep_rows_are_checked_but_not_applied():
+    row, seqs = masked([(10, 12, SPINACH_PROTEIN[9:12], "keep")])
+    assert seqs["analysis"] == SPINACH_CDS[:-3] and row["n_masked_codons"] == 0
+    with pytest.raises(ValueError, match="translate to"):
+        masked([(10, 12, "WWW", "keep")])
+
+
+def test_mask_whose_residues_moved_fails():
+    with pytest.raises(ValueError, match="translate to"):
+        masked([(11, 13, SPINACH_PROTEIN[9:12], "mask")])
+
+
+def test_read_masks(tmp_path):
+    path = tmp_path / "masks.tsv"
+    header = "\t".join(rbcl_cds.MASK_COLUMNS)
+    path.write_text(f"# reviewed\n{header}\nA1.1_cds2\t3\t5\tSKQ\tmask\tdel1\n"
+                    "A1.1_cds2\t9\t9\tL\tkeep\treal\n")
+    assert rbcl_cds.read_masks(str(path)) == {"A1.1_cds2": [(3, 5, "SKQ", "mask"),
+                                                            (9, 9, "L", "keep")]}
+    path.write_text(f"{header}\nA1.1_cds2\t3\t5\tSK\tmask\tlength mismatch\n")
+    with pytest.raises(ValueError, match="bad row"):
+        rbcl_cds.read_masks(str(path))

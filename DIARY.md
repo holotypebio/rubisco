@@ -5,6 +5,78 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-12: frameshifting read errors masked
+
+**Question.** *Panicum bisulcatum* ×2 and *Isachne globosa* formed a C3 cherry inside C4
+*Echinochloa*. The cause is one submission's grass reads (KC16xxxx/KF16xxxx): their last ~20 nt
+carry two single-base deletions in TT runs, so the read ends out of frame (`…EISKQLQ` for
+`…EIIKAAC`).
+- **Scale:** 116 records carry it, 72 of them tree tips.
+- **Why nothing caught it:** frameshifted codons pass every extraction gate (no stop, length
+  ×3), and the shared error pulled those tips together.
+- **Why the spinach-based detector found none:** the error is short, sits at the read's end,
+  and spinach is too divergent.
+
+**Detector** (`ingest/scripts/flag_read_errors.py`, a review tool). Each tree-tier read is
+compared with its genus consensus, or its family's if the genus has fewer than 5 reads:
+- **Signature:** a 6-codon window agreeing at ≤ 2 residues while a +1/+2 nt shifted frame
+  agrees at ≥ 4.
+- **Confirmation:** a whole-read alignment against the consensus codons, scored per aligned
+  block. A block is in frame when its target and query starts differ by a multiple of 3.
+- **Shared spans:** a confirmed span is copied to reads with identical bases at the same
+  residue. Without this step, 9 KC16/KF16 reads were missed: one submission can own a small
+  genus's consensus (*Eriochloa villosa*).
+
+**Calibration:**
+- The first draft scored indels inside a flagged window only. It masked only the first of
+  two error regions in *Ungernia*.
+- Shift accounting without per-block frames turned 5′ read-start errors (*Adiantum*
+  `SWCQ` for `AGVK`, codons 1–4) into spans running to the read's end.
+- **The tail rule:** spans past spinach 460 in a CDS with an annotated stop are not proposed.
+  *Persea americana* has the same tail in two independent records; read-end shifts are still
+  masked.
+- `observed` must come from extraction's `.faa`. The detector's own translation read an
+  alternative start as L, and the extraction guard failed on *Gentiana* MN199161.
+  - That failure made Snakemake delete the extract outputs, so they were regenerated in scratch.
+
+**Masks.** `defaults/sequence-masks.tsv` holds 248 spans, 1,902 codons, in 239 candidates (182
+tree tips after dedup). They fall into:
+- 157 read-end shifts;
+- 39 at a read's first codons;
+- 52 internal pairs, e.g. the AF1169xx Amaryllidaceae, *Conanthera* `RQCMQ` at the
+  conserved `RAMHA`, and *Quercus*;
+- U742xx legumes (7 genera) and *Albuca*, ending at a stop read out of frame (`ELANGVLN*`).
+  Masking made those 3′ ends partial.
+
+**Result** (61,398 tips, 36,287 internal nodes):
+- **Tiers:** 4 core reads became near-complete (72,439 / 39,454).
+- **Tip set:** 5 KC16/KF16 C4 tips merged with a same-species read once both were masked
+  (`ISKQLX` vs `ISKQLQ`). 4 tips came back unfolded, because a read containing N is never
+  "contained".
+- **The three tips:** they now sit with clean *P. bisulcatum* LT608209 among *Sacciolepis* and
+  *Trichanthecium*. They read `EIIKAACKWSPEL` and their terminal branches carry no amino-acid
+  changes. *Robinia* U74220 went from 29 terminal amino-acid changes to 1.
+- **Grass C4 origins** consolidated: *Paspalum* 3 → 1, MPC 9 → 7, and *Andropogoneae*,
+  *Echinochloa*, *Tristachyideae* and *Anthephorinae* 2 → 1 each.
+- ***Salsoleae* s.s. went from 3 origins to 7.** No masks fall in Amaranthaceae. This is tree
+  re-inference in a shallow region where C4 clades of 1–18 tips sit 10–34 nt from C3 or
+  C3-C4 relatives.
+- **Overall:** 64 C4 origins (was 61), 14 reversals (was 18), 210 transitions; unscoreable
+  0.13%.
+
+**Tail codon 481 (6th column past spinach 475), checked on request.**
+- **Tips:** of 61,398, 5,826 have a residue there, 31,816 a real gap, and 23,756 are missing.
+- **Protein ends** of the 37,572 3′-complete tips fall on discrete alignment codons: 476
+  (22,882), 478 (4,619), 481 (3,273), 480 (2,546), 486 (1,236).
+- **Within families:** Asteraceae 1,140 of 1,838, Lamiaceae 563 of 1,144, Poaceae 150 of 2,075.
+- **Events:** 319 internal gains, 70 losses and 98 substitutions. 278 of the gains and 52 of
+  the losses have every observed descendant agreeing (median clade 5 tips). The pattern is
+  heritable and phylogenetic, not imputation.
+- **Mechanism:** where the parent ended at codon 480, 48% of new codons are one point mutation
+  from a stop, against 32% background. Stop loss is one route, not the only one.
+- **Counting:** one length change shows as a gain in every column it adds, so per-column
+  toggles overcount the events.
+
 ## 2026-10-12: N-terminal extensions trimmed; tips' unobserved ends imputed
 
 **Question.** Codon 4 toggled between R and `-` across the angiosperms. Was missing data being
@@ -56,11 +128,7 @@ scored as gaps? In the previous build (62,318 tips, 36,478 internal nodes):
 - **Downstream:** substitutions' `defaults/rubisco.yaml` `seq_length: 1500` should become 1476.
 
 **Still open:**
-- **The KC16/KF16 grass batch:** 104 records (62 tips) end with two single-base deletions in TT
-  runs in the last ~20 nt, so the read ends out of frame (`EISKQLQ` instead of `EIIKAAC`,
-  spinach ~443–449). They pull *Panicum bisulcatum* and *Isachne globosa* together. Next: a
-  reviewed mask list in ingest, then a rebuild.
-- **MZ902xxx *Ulva*** shows a similar 3′ pattern.
+- **The KC16/KF16 grass batch:** fixed in the entry above.
 - **Swapped plastome labels:** OQ799910 "*Euploca strigosa*" sits 0.5% from *Heliotropium
   europaeum*. OQ756159 "*H. longiflorum*" sits 0.3% from Frohlich's *E. strigosa*. Not blanked.
 

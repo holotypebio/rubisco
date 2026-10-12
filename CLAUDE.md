@@ -9,9 +9,9 @@ under ~150 lines: invariants, traps and measured constants only.
 | layer | state (2026-10-12) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
-| ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,416 tips |
-| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,736 C3 / 1,763 C4 / 1,071 CAM / 35 C3-C4 / 1,811 blank (24 suspect) of 61,416 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,399 tips (17 excluded), 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 61 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
+| ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,739 C3 / 1,758 C4 / 1,071 CAM / 35 C3-C4 / 1,812 blank (24 suspect) of 61,415 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,398 tips (17 excluded), 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 64 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -30,9 +30,8 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 - ⚠ **Background launches: pass absolute paths** (`snakemake --snakefile /abs/Snakefile
   --directory /abs/dir`). Twice a background command beginning `cd <dir> && snakemake …` ran
   from the repo root and failed with "No Snakefile found". Check the log's first line.
-- Watch long runs with Monitor on the log. Poll by explicit PID, never `pgrep -f`/`pkill -f`
-  (they match the watcher itself). macOS has no GNU `timeout`; the Snakefiles use
-  `perl -e 'alarm shift; exec @ARGV'`.
+- Watch long runs with Monitor on the log; poll by PID, never `pgrep -f`/`pkill -f` (they match
+  the watcher). No GNU `timeout` on macOS: the Snakefiles use `perl -e 'alarm shift; exec @ARGV'`.
 
 ## Invariants
 
@@ -81,20 +80,23 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 **Snakemake and YAML**
 - `{x:q}` renders an empty string as **nothing**, leaving the flag without a value. Use
   `--opt={x:q}` for possibly-empty params.
-- A comments-only `config.yaml` loads as null and Snakemake rejects it. Keep `{}` in it.
+- A comments-only `config.yaml` loads as null and Snakemake rejects it; keep `{}` in it.
 
 **Annotations**
 - Plastome annotators often start rbcL at an upstream ATG (`MSCREGL…`); untrimmed it toggled
   across the tree (10% of ancestors, residue numbers +7). Extraction trims to the Met aligned
   with spinach Met1 (`n_term_trimmed`: 14,679 of 14,709; no Met in the other 30).
-- The C-terminal length varies naturally: 475–486+ aa.
+- The C-terminal length varies naturally: 475–486+ aa, so tails are never masked.
+- Frameshifting read errors pass every gate (no stop, ×3) and fake substitution bursts that pull
+  tips together. Reviewed spans in `defaults/sequence-masks.tsv` (from `flag_read_errors.py`)
+  become N. One submission can own a genus's consensus (KC16/KF16 grasses), so confirmed spans
+  are copied to base-identical reads.
 
 **Tools**
-- Biopython `root_with_outgroup` mis-sets the edge length when the outgroup is a child of the
-  old root. `root_tree.py` does its own reroot.
+- Biopython `root_with_outgroup` mis-sets edge lengths (outgroup a child of the old root);
+  `root_tree.py` reroots itself. TreeTime omits `[&mutations]` on some unchanged nodes, so
+  mutations come from parent/child sequence diffs, not nexus parsing.
 - Single-precision VeryFastTree floors branch lengths at ~5.6e-4. Always pass `-double-precision`.
-- TreeTime omits the `[&mutations]` comment on some unchanged nodes. Mutations now come from
-  parent/child sequence diffs, not nexus parsing.
 
 **Pathway labels**
 - augur traits treats only `?` as missing; a blank or `unknown` becomes a state, and export drops
@@ -118,20 +120,18 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   partial; a real gap past an annotated start or stop. Tips are diffed against that ASR
   input, so their unobserved ends take the parent's bases (full-length CDS for models).
   - All-gap lost 39–77% of terminal codons at internal nodes; all-missing imputed tails and
-    stitched stops into 11% of internal nodes. Now ~0.15% unscoreable.
+    stitched stops into 11% of internal nodes. Now 0.13% unscoreable.
 - **Codon harmonisation:** any internal-node codon that is part gap becomes `---`. Data is
   lost, never invented.
 - **Floor:** 0.1% occupancy (2% would delete insertions private to clades under 1,247 tips).
 - **FAMSA sprawl:** FAMSA spreads blocks of a few sequences over ~33,000 sparse columns.
-  - The floor drops them: 551 tips lose more than 20 codons.
-  - Kept columns are correctly aligned: identity to spinach in the alignment matches pairwise
-    identity, median difference 0.000.
+  - The floor drops them (551 tips lose > 20 codons; they show as internal gaps at tips).
+    Kept columns align correctly: identity to spinach matches pairwise, median diff 0.000.
   - The protein and codon alignments are `temp()` because they reach ~8 GB.
-- **Exclusions:** `scripts/flag_tips.py` proposes `defaults/exclude.txt`. Exclude tips
-  misplaced across the root and land-plant tips with a terminal branch > 0.5. Keep
-  long-branch algae: that is biology. Apply the rule once per snapshot: a rebuild nudges a
-  few borderline tips over 0.5. The 2026-10-09 second pass flagged 2 at 0.50–0.52; they were
-  reviewed and kept, to avoid threshold creep.
+- **Exclusions:** `scripts/flag_tips.py` proposes `defaults/exclude.txt`: tips misplaced across
+  the root, and land-plant tips with a terminal branch > 0.5 (long-branch algae are biology).
+  Apply once per snapshot: rebuilds nudge borderline tips over 0.5 (2026-10-09: 2 at 0.50–0.52,
+  reviewed and kept, to avoid threshold creep).
 
 ## Measurement discipline (carried over from bac120, still binding)
 

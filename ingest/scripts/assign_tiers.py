@@ -86,7 +86,7 @@ METADATA_COLUMNS = [
     "internal_stops", "translation_check", "translation_differences",
     "translation_first_difference", "ref_identity", "ref_aligned_aa", "ref_aa_start",
     "ref_aa_end", "qry_aa_start", "qry_aa_end", "ref_coverage", "n_term_extension",
-    "c_term_extension", "n_term_trimmed",
+    "c_term_extension", "n_term_trimmed", "n_masked_codons",
     # outcome
     "tier", "reasons", "flags", "seq_hash", "technical_duplicate_of", "species_key",
     "representative_id", "is_representative", "collapse_reason", "n_in_group", "n_identical",
@@ -216,6 +216,8 @@ def assess(row: dict, qc: dict):
             flags.append("n_terminal_extension")
         if as_int(row["c_term_extension"]) > 0:
             flags.append("c_terminal_extension")
+        if as_int(row.get("n_masked_codons")) > 0:
+            flags.append("masked_read_error")
         length = as_int(row["analysis_length"])
         if not qc["length_flag_min"] <= length <= qc["length_flag_max"]:
             flags.append("length_outside_screen")

@@ -12,6 +12,8 @@ across Viridiplantae (land plants and green algae).
   near-complete sequence contained in a longer sequence of the same species is folded into it.
 - **N-terminal extensions** that plastome annotators add by starting rbcL at an upstream ATG
   (`MSCREGL…`) are trimmed back to the Met aligned with spinach Met1.
+- **Frameshifting read errors** (codons read out of frame relative to congeners), once
+  reviewed, are masked as missing data.
 - **Taxonomy** comes from the NCBI taxdump archived with the snapshot.
 
 **Methods.**
