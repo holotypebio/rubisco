@@ -25,7 +25,9 @@ rationale: `../notes/2026-10-08-rubisco-rbcl-dataset-plan.md`.
 | `taxdump` | `build_taxonomy.py download` | NCBI `new_taxdump.tar.gz`, md5-verified (protected) |
 | `taxonomy` | `build_taxonomy.py annotate` | ranked lineage + analysis clade per taxid |
 | `tiers` | `assign_tiers.py` | core / near_complete / partial / excluded with reason codes; duplicates |
-| `export` | `export_corpus.py` | tiered FASTAs, exclusions, reconciliation summary, `results/markers/rbcL/` |
+| `export` | `export_corpus.py` | tiered FASTAs, exclusions, reconciliation summary, marker sequences and core marker metadata |
+| `pathway` | `assign_pathway.py` | C3 / C4 / C3-C4 / CAM per tip from `defaults/pathway/` (sidecar) |
+| `marker_metadata` | `merge_metadata.py` | core marker metadata + trait sidecars → `results/markers/rbcL/metadata.tsv` |
 | `validate_markers` | `validate_markers.py` | asserts the phylogenetic / nt-full input contract |
 
 ## Usage
@@ -181,6 +183,47 @@ boundaries across Viridiplantae.
   - Near-complete tips can carry IUPAC ambiguity codes; core tips are A/C/G/T only. The
     validator still rejects gaps, stop codons and non-multiples of 3.
 
+## Photosynthetic pathway
+
+Every tip is labelled **C3**, **C4**, **C3-C4** (intermediates, including C4-like) or
+**CAM**, or left blank. The labels come from rule tables vendored in `defaults/pathway/`.
+That directory's README has the method, the sources, their provenance and the policies.
+
+**Where the rules come from.** No species-level C4 database exists, so each source supplies
+rules at the rank it speaks to:
+- the C4 lineages and genera of Sage (2016);
+- all grass genera (Osborne et al. 2014);
+- C3-C4 species (Lundgren & Christin 2017);
+- CAM genera (Gilman et al. 2023);
+- species-level surveys of sedges, bromeliads, *Euploca*, *Euphorbia*, *Suaeda* and
+  Salsoleae.
+
+**How a tip is labelled:**
+- Each tip's members walk their NCBI lineage, and the most specific rule wins.
+- Outside every listed lineage the label is **C3 by default**; `pathway_basis` says how each
+  label was reached.
+- Genera with several states and no species-level rule are left blank (`mixed`), as are
+  partial-CAM genera.
+
+**Sidecar design.** The labels are a sidecar keyed by `candidate_id`: `results/traits/pathway.tsv`
+holds 6 columns. `marker_metadata` appends it to the core marker metadata that `export` writes
+to `results/processed/marker-metadata.tsv`.
+- Core columns are copied byte for byte.
+- Curating the rule tables reruns only `pathway`, `marker_metadata` and `validate_markers`.
+- In `phylogenetic/`, only the trait rules rerun; the alignment and tree are untouched.
+
+| column | meaning |
+|---|---|
+| `pathway` | `C3`, `C4`, `C3-C4`, `CAM`, or blank |
+| `pathway_basis` | `accession`, `species`, `genus` (genus to species, incl. sections), `lineage` (above genus), `default` (the C3 root rule), `unresolved` |
+| `pathway_taxon` | the NCBI taxon whose rule matched |
+| `pathway_lineage` | the independent C4 or C3-C4 origin (Sage 2016 lineage names), for C4 and C3-C4 tips |
+| `pathway_source` | citation keys from `defaults/pathway/sources.tsv` |
+| `pathway_detail` | C4-like, single-cell C4, the δ13C mean, the Gilman bin, or why the label is blank |
+
+`results/reports/pathway-unresolved.tsv` lists the blank tips, which is where to start the
+next curation round. `pathway-rules.tsv` shows how every rule resolved against the taxdump.
+
 ## Outputs
 
 | path | contents |
@@ -199,7 +242,10 @@ boundaries across Viridiplantae.
 | `results/processed/rbcl-duplicate-map.tsv` | candidate → representative |
 | `results/reports/exclusions.tsv` | unresolved records, records without an rbcL CDS, excluded candidates, each with reasons |
 | `results/reports/corpus-summary.json` | reconciliation of requested → received → parsed → candidates → tiers → tree input (asserted before writing), recovery from genome-scale records, counts by clade |
-| `results/markers/rbcL/` | `sequences.fasta` + `metadata.tsv` (first column `candidate_id`; `tier` says core or near-complete), plus `validate.ok` |
+| `results/processed/marker-metadata.tsv` | core marker metadata, one row per tip (before trait sidecars) |
+| `results/traits/pathway.tsv` | pathway sidecar: `candidate_id` + the six `pathway*` columns |
+| `results/reports/pathway-{rules,unresolved}.tsv`, `pathway-summary.json` | rule resolution, blank tips by cause, counts by pathway, basis, family and lineage |
+| `results/markers/rbcL/` | `sequences.fasta` + `metadata.tsv` (first column `candidate_id`; `tier` says core or near-complete; core columns, then the `pathway*` columns), plus `validate.ok` |
 
 For `phylogenetic/`, the marker export keeps the existing contract (`{markers_dir}/{marker}/`,
 a `phylum` column). Three settings change: set `strain_id_field: candidate_id`, use table 11
@@ -217,6 +263,10 @@ Edit `config.yaml` in the working directory, which overrides `defaults/config.ya
 - `export`: marker name, tree tiers (in order of preference)
 - `clades`: an ordered list of (taxid, expected name, label). Each taxid is asserted against
   the taxdump.
+
+The pathway rule tables have no config key: their path is fixed at `defaults/pathway/`. A new
+config section would change the `search` rule's `config_json` param, and under default rerun
+triggers that reruns the protected `search`.
 
 ## Dependencies
 

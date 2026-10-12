@@ -25,7 +25,12 @@ Usage:
         --analysis-fasta results/extract/rbcl-analysis.fna \
         --analysis-protein results/extract/rbcl-analysis.faa \
         --processed-dir results/processed --reports-dir results/reports \
-        --markers-dir results/markers/rbcL
+        --markers-dir results/markers/rbcL \
+        --marker-metadata results/processed/marker-metadata.tsv
+
+--marker-metadata redirects the core marker metadata (default: <markers-dir>/metadata.tsv).
+The workflow writes it to results/processed/ and publishes metadata.tsv only after trait
+sidecars are appended (merge_metadata.py), so the core columns never change with curation.
 """
 
 import argparse
@@ -103,6 +108,8 @@ def main():
     parser.add_argument("--processed-dir", required=True)
     parser.add_argument("--reports-dir", required=True)
     parser.add_argument("--markers-dir", required=True)
+    parser.add_argument("--marker-metadata",
+                        help="core marker metadata path (default: <markers-dir>/metadata.tsv)")
     args = parser.parse_args()
 
     search = json.loads(Path(args.search_json).read_text())
@@ -164,7 +171,8 @@ def main():
         sys.exit(f"Error: {len(rep_ids)} tree representatives but {seen_markers} sequences found")
 
     # --- marker metadata ----------------------------------------------------------------
-    marker_meta = AtomicWriter(markers / "metadata.tsv")
+    marker_meta = AtomicWriter(Path(args.marker_metadata) if args.marker_metadata
+                               else markers / "metadata.tsv")
     marker_meta.write("\t".join(MARKER_COLUMNS) + "\n")
     for row in representatives:
         marker_meta.write(tsv_line({**row, "length": row["analysis_length"]}, MARKER_COLUMNS))

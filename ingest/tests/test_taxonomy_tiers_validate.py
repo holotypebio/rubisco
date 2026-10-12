@@ -10,16 +10,15 @@ into one tip, and a marker export that breaks Newick or the codon-aware chain.
 """
 
 import csv
-import io
 import json
 import sys
-import tarfile
 
 import pytest
 
 import assign_tiers
 import build_taxonomy
 import validate_markers
+from taxdump_helpers import write_taxdump
 
 # --- taxonomy -------------------------------------------------------------------------
 
@@ -38,32 +37,8 @@ CLADES = [{"taxid": 3398, "name": "Magnoliopsida", "label": "angiosperms"},
           {"taxid": 33090, "name": "Viridiplantae", "label": "other_green_plants"}]
 
 
-def dmp(rows):
-    return "".join("\t|\t".join(row) + "\t|\n" for row in rows).encode()
-
-
 def make_taxdump(path):
-    parent = {t: p for t, p, _ in NODES}
-
-    def lineage(taxid):
-        out = []
-        while parent[taxid] != taxid:
-            taxid = parent[taxid]
-            out.append(taxid)
-        return " ".join(reversed(out)) + " "
-
-    members = {
-        "nodes.dmp": dmp([(t, p, r) for t, p, r in NODES]),
-        "names.dmp": dmp([(t, n, "", "scientific name") for t, n in NAMES.items()]),
-        "taxidlineage.dmp": dmp([(t, lineage(t)) for t, _, _ in NODES]),
-        "merged.dmp": dmp([("999", "3562")]),
-        "delnodes.dmp": dmp([("555",)]),
-    }
-    with tarfile.open(path, "w:gz") as tar:
-        for name, data in members.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            tar.addfile(info, io.BytesIO(data))
+    write_taxdump(path, NODES, NAMES, merged=[("999", "3562")], deleted=["555"])
 
 
 def read_rows(path):

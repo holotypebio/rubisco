@@ -8,8 +8,12 @@ This workflow:
 3. Extracts rbcL CDS features and derives in-frame analysis sequences (extract)
 4. Adds ranked NCBI taxonomy and analysis clades (taxdump, taxonomy)
 5. Assigns quality tiers and maps duplicates to tree representatives (tiers)
-6. Writes the tiered corpus, reports, and results/markers/rbcL/ for phylogenetic/ (export)
-7. Checks the phylogenetic input contract (validate_markers)
+6. Writes the tiered corpus, reports, and the core marker sequences and metadata (export)
+7. Labels every tip C3 / C4 / C3-C4 / CAM from the vendored rule tables in
+   defaults/pathway/ (pathway), a sidecar keyed by candidate_id
+8. Appends the sidecar to the core metadata, giving results/markers/rbcL/metadata.tsv
+   (marker_metadata)
+9. Checks the phylogenetic input contract (validate_markers)
 
 Usage:
     # Full snapshot (in this directory)
@@ -37,6 +41,7 @@ Outputs:
 - results/extract/ candidates.tsv, records.tsv, no-candidate-records.tsv, FASTAs
 - results/processed/  tiered FASTAs, rbcl-metadata.tsv, rbcl-duplicate-map.tsv
 - results/reports/ exclusions.tsv, corpus-summary.json
+- results/traits/  pathway.tsv (per-tip sidecar)
 - results/markers/rbcL/  sequences.fasta + metadata.tsv (phylogenetic input)
 """
 
@@ -65,12 +70,24 @@ EXPORT = config["export"]
 MARKER_DIR = f"results/markers/{EXPORT['marker']}"
 ACCESSIONS_FILE = resolve(config.get("accessions_file", ""))
 REFERENCE = resolve(config["reference"]["protein"])
+# Pathway rule tables. Not a config key: a new config section changes the search rule's
+# config_json param, and under default rerun triggers that reruns the protected search.
+PATHWAY_DIR = resolve("defaults/pathway")
+
+
+def pathway_tables():
+    """sources.tsv lists the rule tables, so dropping a table there reruns the pathway rule."""
+    with open(os.path.join(PATHWAY_DIR, "sources.tsv")) as handle:
+        rows = [line.rstrip("\n").split("\t") for line in handle][1:]
+    tables = [row[1] for row in rows if len(row) > 1 and row[1]] + ["curated.tsv"]
+    return [os.path.join(PATHWAY_DIR, "rules", table) for table in tables]
 
 
 rule all:
     input:
         f"{MARKER_DIR}/validate.ok",
         "results/reports/corpus-summary.json",
+        "results/reports/pathway-summary.json",
 
 
 rule search:
@@ -300,7 +317,7 @@ rule export:
         exclusions = "results/reports/exclusions.tsv",
         summary = "results/reports/corpus-summary.json",
         sequences = f"{MARKER_DIR}/sequences.fasta",
-        marker_metadata = f"{MARKER_DIR}/metadata.tsv",
+        marker_metadata = "results/processed/marker-metadata.tsv",
     params:
         markers_dir = MARKER_DIR,
     log:
@@ -319,7 +336,61 @@ rule export:
             --analysis-protein {input.protein:q} \
             --processed-dir results/processed \
             --reports-dir results/reports \
-            --markers-dir {params.markers_dir:q}
+            --markers-dir {params.markers_dir:q} \
+            --marker-metadata {output.marker_metadata:q}
+        """
+
+
+rule pathway:
+    """Photosynthetic pathway per tip from the rule tables and the taxdump (sidecar)."""
+    input:
+        taxdump = "data/taxonomy/new_taxdump.tar.gz",
+        marker_metadata = "results/processed/marker-metadata.tsv",
+        candidates = "results/processed/rbcl-metadata.tsv",
+        sources = os.path.join(PATHWAY_DIR, "sources.tsv"),
+        tables = pathway_tables(),
+    output:
+        sidecar = "results/traits/pathway.tsv",
+        rules = "results/reports/pathway-rules.tsv",
+        unresolved = "results/reports/pathway-unresolved.tsv",
+        summary = "results/reports/pathway-summary.json",
+    params:
+        rules_dir = PATHWAY_DIR,
+    log:
+        "logs/pathway.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {workflow.basedir}/scripts/assign_pathway.py \
+            --taxdump {input.taxdump:q} \
+            --rules-dir {params.rules_dir:q} \
+            --marker-metadata {input.marker_metadata:q} \
+            --candidates {input.candidates:q} \
+            --output {output.sidecar:q} \
+            --rules-report {output.rules:q} \
+            --unresolved-report {output.unresolved:q} \
+            --summary {output.summary:q}
+        """
+
+
+rule marker_metadata:
+    """Published marker metadata: the core columns plus the trait sidecars."""
+    input:
+        metadata = "results/processed/marker-metadata.tsv",
+        sidecars = ["results/traits/pathway.tsv"],
+    output:
+        metadata = f"{MARKER_DIR}/metadata.tsv",
+    log:
+        "logs/marker_metadata.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {workflow.basedir}/scripts/merge_metadata.py \
+            --metadata {input.metadata:q} \
+            --sidecars {input.sidecars:q} \
+            --output {output.metadata:q}
         """
 
 
