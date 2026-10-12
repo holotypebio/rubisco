@@ -39,6 +39,7 @@ Tetraena simplex	species	Zygophyllaceae	C4	Tetraena simplex	sage2016	= Zygophyll
 Suaeda aralocaspica	species	Amaranthaceae	C4	Suaeda sect. Borszczowia	sage2016	single-cell C4 (Sage 2016)
 Blutaparon	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Blutoparon (Sage 2016 Gomphrenoids lineage)
 Guilleminea	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Guilleminia (Sage 2016 Gomphrenoids lineage)
+Akhania	genus	Amaranthaceae	C4	Caroxyloneae	sage2016;sukhorukov2022	segregated from Caroxylon (Sukhorukov et al. 2022), which Sage 2016 lists as wholly C4 (Caroxyloneae)
 Salsola	genus	Amaranthaceae	mixed		schussler2017;sage2016	NCBI Salsola s.l. holds C3, C3-C4 and C4 species (Schüssler 2017)
 Soda	genus	Amaranthaceae	mixed		schussler2017	only species listed by Schüssler 2017 are labelled
 Afrosalsola	genus	Amaranthaceae	mixed		schussler2017	includes C3-C4 species (Schüssler 2017)
@@ -75,6 +76,10 @@ Diplotaxis	genus	Brassicaceae	mixed		lundgren2017	C3 and C3-C4 species
 Moricandia	genus	Brassicaceae	mixed		lundgren2017	C3 and C3-C4 species
 Bromeliaceae	family		mixed		crayn2015;gilman2023	C3 and CAM; species from Crayn 2015, genera from Gilman 2023; others missing
 Aechmea spectabilis	species	Bromeliaceae	CAM		crayn2015	Crayn 2015 also lists Guzmania spectabilis (C3), an NCBI synonym; the accepted name's value is used
+Weingartia	genus	Cactaceae	mixed		gilman2023;flagpathway	cactus genus missing from Gilman 2023 under this name (relatives such as Rebutia are wholly CAM); default C3 withheld
+Jovibarba	genus	Crassulaceae	mixed		gilman2023;flagpathway	often merged into Sempervivum, wholly CAM in Gilman 2023; default C3 withheld
+x Astroworthia	genus	Asphodelaceae	mixed		gilman2023;flagpathway	nothogenus of Astroloba x Haworthia, both wholly CAM in Gilman 2023; default C3 withheld
+Nothodoritis	genus	Orchidaceae	mixed		gilman2023;flagpathway	often merged into Phalaenopsis, wholly CAM in Gilman 2023; default C3 withheld
 Leptadenia	genus	Apocynaceae	mixed		gilman2023	NCBI includes Orthanthera (Gilman 2023 bin Most)
 Parakeelya	genus	Montiaceae	mixed		gilman2023	NCBI name for Rumicastrum (Gilman 2023 bin Most)
 Blutoparon	genus	Amaranthaceae	absent		sage2016	NCBI spells it Blutaparon, curated above
@@ -106,3 +111,27 @@ Vatricania	genus	Cactaceae	absent		gilman2023	not in NCBI
 Afrovivella	genus	Crassulaceae	absent		gilman2023	not in NCBI
 Chiastophyllum	genus	Crassulaceae	absent		gilman2023	not in NCBI
 Perrierosedum	genus	Crassulaceae	absent		gilman2023	not in NCBI
+ON149845.1	accession		suspect		flagpathway	Halogeton arachnoideus labelled C4: sequence sits with another genus; p=0.0 to C3 Sympegma regelii, p=0.0135 to own genus, 0 diffs in 30 nt
+PP234594.1	accession		suspect		flagpathway	Halogeton glomeratus labelled C4: sequence sits with another genus; sequence nearly identical to another subfamily or family; p=0.0 to C3 Suaeda salsa, p=0.0365 to own genus, 0 diffs in 30 nt
+HM630096.1	accession		suspect		flagpathway	Halostachys belangeriana labelled C3: sequence nearly identical to another subfamily or family; p=0.0 to C4 Anabasis aphylla, p=n/a to own genus, 0 diffs in 30 nt
+MW238417.1	accession		suspect		flagpathway	Gynura cusimbua labelled C3: sequence nearly identical to another subfamily or family; p=0.0 to CAM Basella alba, p=0.0944 to own genus, 0 diffs in 30 nt
+MN719176.1	accession		suspect		flagpathway	Puya venusta labelled CAM: clustered errors misplace it; p=0.0099 to C3 Puya mirabilis, p=0.0052 to own genus, 6 diffs in 30 nt
+MG437767.1	accession		suspect		flagpathway	Vriesea psittacina labelled C3: sequence nearly identical to another subfamily or family; p=0.0007 to CAM Billbergia euphemiae var. nudiflora, p=0.0096 to own genus, 1 diffs in 30 nt
+MT304105.1	accession		suspect		flagpathway	Cereus jamacaru labelled CAM: sequence nearly identical to another subfamily or family; p=0.0029 to C3 Guapira graciliflora, p=0.103 to own genus, 3 diffs in 30 nt
+MT304104.1	accession		suspect		flagpathway	Pilosocereus catingicola labelled CAM: sequence nearly identical to another subfamily or family; p=0.0014 to C3 Pisonia aculeata, p=n/a to own genus, 1 diffs in 30 nt
+KF997481.1	accession		suspect		flagpathway	Crassula helmsii labelled CAM: sequence sits with another genus; sequence nearly identical to another subfamily or family; sequence far from every congener; p=0.0008 to C3 Melilotus officinalis, p=0.095 to own genus, 1 diffs in 30 nt
+PX244394.1	accession		suspect		flagpathway	Dudleya cespitosa labelled CAM: sequence sits with another genus; sequence nearly identical to another subfamily or family; sequence far from every congener; p=0.0021 to C3 Eriogonum grande var. timorum, p=0.0975 to own genus, 2 diffs in 30 nt
+PX244392.1	accession		suspect		flagpathway	Dudleya greenei labelled CAM: sequence sits with another genus; sequence nearly identical to another subfamily or family; sequence far from every congener; p=0.0007 to C3 Castilleja hololeuca, p=0.0793 to own genus, 1 diffs in 30 nt
+AM999845.1	accession		suspect		flagpathway	Rhynchospora colorata labelled C3: sequence sits with another genus; p=0.0 to C4 Cyperus amuricus, p=0.0373 to own genus, 0 diffs in 30 nt
+MT304325.1	accession		suspect		flagpathway	Guapira sp. HUEFS233480 labelled C3: sequence sits with another genus; sequence nearly identical to another subfamily or family; p=0.0007 to CAM Xiquexique gounellei, p=0.0399 to own genus, 1 diffs in 30 nt
+AF518059.1	accession		suspect		flagpathway	Caularthron bilamellatum labelled CAM: clustered errors misplace it; p=0.0077 to C3 Dinema polybulbon, p=0.0069 to own genus, 7 diffs in 30 nt
+FN870759.1	accession		suspect		flagpathway	Allolepis texana labelled C4: sequence nearly identical to another subfamily or family; p=0.0016 to C3 Premna bracteata, p=0.1271 to own genus, 1 diffs in 30 nt
+MF998225.1	accession		suspect		flagpathway	Brachiaria sp. JH-2017 labelled C4: sequence sits with another genus; p=0.0 to C3 Oplismenus compositus, p=0.0111 to own genus, 0 diffs in 30 nt
+EF125097.1	accession		suspect		flagpathway	Cleistogenes serotina labelled C4: sequence sits with another genus; sequence nearly identical to another subfamily or family; p=0.0 to C3 Poa palustris, p=0.0352 to own genus, 0 diffs in 30 nt
+KC164322.1	accession		suspect		flagpathway	Oplismenus undulatifolius labelled C3: clustered errors misplace it; p=0.0141 to C4 Themeda japonica, p=0.0109 to own genus, 14 diffs in 30 nt
+AJ746274.1	accession		suspect		flagpathway	Phragmites sp. TH-203 labelled C3: sequence sits with another genus; sequence nearly identical to another subfamily or family; p=0.0014 to C4 Neyraudia reynaudiana, p=0.0288 to own genus, 2 diffs in 30 nt
+KF163797.1	accession		suspect		flagpathway	Sacciolepis indica labelled C3: clustered errors misplace it; p=0.0125 to C4 Themeda japonica, p=0.0116 to own genus, 14 diffs in 30 nt
+FN870950.1	accession		suspect		flagpathway	Triodia bynoei labelled C4: sequence far from every congener; p=0.0702 to C3 Trichanthecium wiehei, p=0.0796 to own genus, 10 diffs in 30 nt
+MW620255.1	accession		suspect		flagpathway	Campyloneurum tenuipes labelled C3: sequence sits with another genus; p=0.0 to CAM Niphidium albopunctatissimum, p=0.0321 to own genus, 0 diffs in 30 nt
+EF655985.1	accession		suspect		flagpathway	Zygophyllum sp. Kolberg 1573 labelled C3: sequence sits with another genus; p=0.0007 to C4 Tetraena simplex, p=0.011 to own genus, 1 diffs in 30 nt
+LT608213.1	accession		suspect		flagpathway	Panicum monticola labelled C3 (Osborne 2014 Table S4): rbcL identical to C4 Megathyrsus maximus and Urochloa deflexa; reviewed by hand

@@ -169,6 +169,39 @@ rebuild had no misplaced tips. A second pass flagged two land plants just over t
 *Pogonatum japonicum* at 0.517 and *Selaginella chuweimingii* at 0.501. Both were kept:
 re-applying the rule after every rebuild only nudges more borderline tips across it.
 
+## Reviewing pathway labels between curation rounds
+
+Some single-tip pathway "transitions" are data artifacts, not biology: a sequence from another
+genus, or a bad read end that misplaces the tip. After a build, run:
+
+```bash
+python3 scripts/flag_pathway_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \
+    --transitions results/rbcL/qc/pathway_transitions.tsv \
+    --tip-metadata results/rbcL/tip_metadata.tsv --alignment results/rbcL/aligned.fasta \
+    --taxdump ../ingest/data/taxonomy/new_taxdump.tar.gz \
+    --output results/rbcL/qc/pathway_flags.tsv --write-curated results/rbcL/qc/pathway_suspects.tsv
+```
+
+It examines every tip in a transition of up to 5 tips. Each is compared with its nearby tips
+of the conflicting state and with its own genus everywhere, by p-distance on the codon
+alignment and by NCBI lineage.
+
+**Action `blank`** is proposed when:
+- the sequence sits with another genus: within 0.3% of a conflicting relative, yet at least
+  1% and 3× farther from each of at least 3 congeners;
+- it is within 0.3% of a different subfamily, family or order;
+- it is at least 5% from each of at least 3 congeners;
+- 6 or more of its differences from its closest relative fall in one 30-nt window, holding at
+  least half of all its differences.
+
+**Action `review`** marks near-identical sequences with different labels. rbcL often cannot
+separate close C3 and C4, or C3 and CAM, relatives (*Tillandsia*, *Cyperus*, Salsoleae).
+Those labels stay as sourced.
+
+Paste reviewed `blank` rows into `../ingest/defaults/pathway/rules/curated.tsv` and rerun both
+workflows; the tree is not rebuilt. The 2026-10-12 review examined 256 tips: 24 blank,
+105 review, 127 keep.
+
 The bac120 investigation history behind this recipe (`DEFECTS_ABC.md`,
 `NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`) is in the bac120 repo, under
 `phylogenetic/docs/`.

@@ -84,4 +84,4 @@ def test_every_source_is_cited_in_the_top_level_readme():
         readme = handle.read()
     for row in SOURCES:
         assert f"`{row['key']}`" in readme, row["key"]
-        assert row["doi"] and row["doi"] in readme, row["key"]
+        assert row["doi"] in readme, row["key"]

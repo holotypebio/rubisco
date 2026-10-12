@@ -17,10 +17,13 @@ at the rank it speaks to: a C4 tribe, a mixed genus, a measured species, an acce
 Every table has the columns `taxon rank family pathway lineage source detail`:
 
 - **`pathway`**: one of `C3`, `C4`, `C3-C4`, `CAM`, `mixed` or `variable`. Only `curated.tsv`
-  may also use `absent`.
+  may also use `absent` and `suspect`.
   - `mixed`: the taxon holds several states and its unlisted members are left blank.
   - `variable`: the taxon itself varies (e.g. *Alloteropsis semialata* populations).
   - `absent`: acknowledges that a source row has no NCBI taxon.
+  - `suspect`: accession rules only. It withholds the label because the sequence contradicts
+    it (misidentified, contaminated or corrupted). It vetoes the whole tip, since identical
+    members share the doubt.
 - **`rank`**: must equal the resolved NCBI rank. In `curated.tsv`, `accession` keys a rule to
   an accession.version.
 - **`family`**: guards against homonyms. It must resolve, synonyms allowed, to an NCBI family
@@ -127,3 +130,14 @@ Review the diff, then rerun the workflow.
 rules for the sampled species from a citable source, add the source to `sources.tsv`, and rerun.
 Curation never touches the tree: `phylogenetic/` reads these columns only after alignment and
 tree building.
+
+**Labels the sequence contradicts.** After a build, `phylogenetic/scripts/flag_pathway_tips.py`
+reviews every small pathway transition and proposes `suspect` accession rules (see
+`phylogenetic/README.md`).
+- The 2026-10-12 review withheld 24 labels. Examples: a *Phragmites* that is really
+  *Neyraudia*, cactus and Nyctaginaceae labels crossed within one submission, a *Crassula*
+  nearly identical to *Melilotus*, and bad read ends.
+- It also withheld the default C3 for four CAM-lineage genera that are missing from Gilman's
+  table: *Weingartia*, *Jovibarba*, × *Astroworthia* and *Nothodoritis*.
+- Labels that rbcL merely cannot separate from close relatives of another state stay as
+  sourced.

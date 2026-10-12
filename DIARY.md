@@ -5,6 +5,62 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-12: withholding pathway labels the sequences contradict
+
+**Question.** Several single-tip "reversions" looked odd: *Nematopoa longipes*, *Phragmites* sp.
+TH-203, *Oplismenus undulatifolius* KC164322. 21 terminal branches left C4. On review:
+- ***Phragmites* sp. TH-203:** 2/1,428 nt from *Neyraudia reynaudiana* and 39-42 nt from every
+  real *Phragmites*. A misidentified GenBank specimen.
+- ***Oplismenus* KC164322:** 14 of its 17 differences from other *Oplismenus* fall in one 16-bp
+  stretch at its 3' end (a bad read). It is otherwise closest to its own genus.
+- ***Nematopoa*:** a plastome 0.7% from *Triraphis*/*Neyraudia*, consistent with Peterson et
+  al. 2022 placing it in Triraphideae. It is C3 only through Osborne/Renvoize (1986) anatomy,
+  and its sister *Habrochloa* is "almost certainly C3". Kept: a candidate real reversal, or a
+  C3 lineage before C4 arose in the tribe.
+
+**Changes.**
+- New curated-only state `suspect`, for accession rules: it withholds the label and vetoes the
+  whole tip.
+- New review script `phylogenetic/scripts/flag_pathway_tips.py`. It examines every tip in a
+  transition of up to 5 tips, by p-distance on the codon alignment and NCBI lineage:
+  - another genus: within 0.3% of a conflicting relative, ≥1% and ≥3x farther from ≥3
+    congeners;
+  - another subfamily or higher within 0.3%;
+  - ≥5% from ≥3 congeners;
+  - a corrupted read: ≥6 differences in a 30-nt window holding at least half of all
+    differences.
+- **Rule calibration.** The first draft over-flagged:
+  - divergent lineages compared with distant relatives (*Welwitschia*, *Vallisneria*,
+    *Tetragonia*), until the window test required clustering;
+  - shared-subfamily relatives (*Hesperaloe* vs *Hesperoyucca*);
+  - single-congener genera.
+
+**Result.**
+- 256 tips examined: 24 blank, 105 review, 127 keep. The review cases are mostly rbcL-identical
+  relatives with different well-sourced labels (*Tillandsia* CAM/C3, *Vanda* vs *Holcoglossum*,
+  C3 *Cyperus*, Salsoleae); they stay.
+- 24 suspect accessions: 23 from the flagger (*Jovibarba* moved to a genus rule) plus *Panicum
+  monticola* by hand (identical to C4 *Megathyrsus*/*Urochloa*). They include:
+  - an MT304xxx batch with cactus and Nyctaginaceae labels crossed;
+  - *Crassula helmsii* 0.08% from *Melilotus*;
+  - *Dudleya* near *Eriogonum*/*Castilleja*;
+  - *Gynura* identical to *Basella*;
+  - *Allolepis* near *Premna*;
+  - *Cleistogenes* identical to *Poa*;
+  - *Triodia bynoei* 8% from every *Triodia*;
+  - two bad read ends (*Oplismenus*, *Sacciolepis*, KC/KF163-164xxx).
+- **Label gaps, as genus rules:**
+  - *Akhania* → C4: split from Sage's wholly C4 *Caroxylon* (Sukhorukov et al. 2022).
+  - *Weingartia*, *Jovibarba*, × *Astroworthia*, *Nothodoritis* → blank: CAM-lineage genera
+    missing from Gilman's table under NCBI names.
+  - A scan of default-C3 tips in C4-containing tribes found no other gaps.
+- **After rerun** (no tree rebuild):
+  - 1,858 blank tips (24 suspect).
+  - Transitions 242 → 214; C4 origins 68 → 62; C4→C3 reversals 25 → 18; single-tip exits
+    from C4 21 → 14.
+  - *Phragmites* and *Oplismenus* now impute C4 (0.997, 0.973).
+  - A second flagging pass: 0 blank.
+
 ## 2026-10-12: photosynthetic pathway per tip and on the tree
 
 **Goal.** Label every tip C3, C4, C3-C4 or CAM and reconstruct the trait on the tree, so that

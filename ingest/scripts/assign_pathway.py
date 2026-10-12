@@ -47,7 +47,10 @@ ROOT = "33090"  # Viridiplantae
 STATES = ["C3", "C4", "C3-C4", "CAM"]
 STOP_STATES = {"mixed", "variable"}
 RULE_STATES = set(STATES) | STOP_STATES
-CURATED_STATES = RULE_STATES | {"absent"}
+# curated.tsv only: 'absent' acknowledges a source row with no NCBI taxon; 'suspect' (accession
+# rules only) withholds a tip's label when its sequence is likely misidentified, contaminated or
+# corrupted, and vetoes the whole tip
+CURATED_STATES = RULE_STATES | {"absent", "suspect"}
 RULE_COLUMNS = ["taxon", "rank", "family", "pathway", "lineage", "source", "detail"]
 SOURCE_COLUMNS = ["key", "table", "citation", "doi", "url", "licence", "retrieved", "note"]
 OUTPUT_COLUMNS = ["candidate_id", "pathway", "pathway_basis", "pathway_taxon", "pathway_lineage",
@@ -206,6 +209,8 @@ def load_tables(rules_dir: Path, errors: list):
                 errors.append(f"{where}: taxon and rank are required")
             if row["rank"] == "accession" and table != CURATED:
                 errors.append(f"{where}: accession rules belong in {CURATED}")
+            if row["pathway"] == "suspect" and row["rank"] != "accession":
+                errors.append(f"{where}: 'suspect' applies to accessions only")
             for key in filter(None, row["source"].split(";")):
                 if key.strip() not in keys:
                     errors.append(f"{where}: source {key.strip()!r} not in sources.tsv")
@@ -385,8 +390,9 @@ def label_taxid(taxid: str, tax: Taxonomy, effective: dict, coarse: set) -> dict
                                f"contains non-C3 rules", "coarse taxon")
             continue
         if rule["pathway"] in STOP_STATES:
+            why = rule["detail"] or "no rule for this taxon"
             return {**missing(f"{rule['pathway']} {tax.rank.get(node)} {tax.name.get(node)}: "
-                              f"no rule for this taxon", rule["pathway"]),
+                              f"{why}", rule["pathway"]),
                     "pathway_taxon": tax.name.get(node, ""), "rule": node}
         label = {"pathway": rule["pathway"], "pathway_basis": basis_for(lineage, i, tax.rank),
                  "pathway_taxon": tax.name.get(node, ""), "pathway_lineage": "",
@@ -417,6 +423,10 @@ def name_fallback(organism: str, tax: Taxonomy) -> str:
 
 def label_member(row: dict, tax: Taxonomy, effective: dict, coarse: set) -> dict:
     accession_rule = effective.get(row["accession"])
+    if accession_rule and accession_rule["pathway"] in STOP_STATES | {"suspect"}:
+        cause = accession_rule["pathway"]
+        return {**missing(f"{cause} accession {row['accession']}: {accession_rule['detail']}",
+                          cause), "pathway_taxon": row["accession"], "rule": row["accession"]}
     if accession_rule:
         return {"pathway": accession_rule["pathway"], "pathway_basis": "accession",
                 "pathway_taxon": row["accession"],
@@ -434,7 +444,11 @@ def label_member(row: dict, tax: Taxonomy, effective: dict, coarse: set) -> dict
 
 
 def consensus(members: list) -> dict:
-    """Tip label from labelled members; the representative's label when it has one."""
+    """Tip label from labelled members; the representative's label when it has one. A suspect
+    member vetoes the tip: the sequence is shared, so its doubt applies to every member."""
+    suspect = [m for m in members if m["cause"] == "suspect"]
+    if suspect:
+        return suspect[0]
     labelled = [m for m in members if m["pathway"]]
     if not labelled:
         return members[0]

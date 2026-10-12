@@ -10,8 +10,8 @@ under ~150 lines: invariants, traps and measured constants only.
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 62,335 tips |
-| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 57,589 C3 / 1,777 C4 / 1,103 CAM / 36 C3-C4 / 1,830 blank of 62,335 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok`; `pathway` on every node, 68 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 57,573 C3 / 1,772 C4 / 1,096 CAM / 36 C3-C4 / 1,858 blank (24 suspect) of 62,335 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok`; `pathway` on every node, 62 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -104,6 +104,8 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   resolve them. Spelling variants look like absences (*Guilleminia*/*Guilleminea*): fuzzy-check NCBI
   before acknowledging a source row as `absent`.
 - δ13C cannot separate C2 from C3: isotope tables give C3-like; Lundgren & Christin C3-C4 overrides.
+- Single-tip transitions are often bad data (misidentified, contaminated, bad read ends). After a
+  build run `flag_pathway_tips.py`; reviewed `blank` rows become `suspect` accessions in `curated.tsv`.
 
 ## Phylogenetic semantics (each measured; detail in DIARY.md)
 

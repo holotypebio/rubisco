@@ -296,3 +296,21 @@ def test_outputs_are_consistent(tmp_path, tax):
     assert summary["pathway"] == {"missing": 1, "C3": 1}
     with open(tmp_path / "unresolved.tsv") as handle:
         assert [r["candidate_id"] for r in csv.DictReader(handle, delimiter="\t")] == ["laxum"]
+
+
+def test_suspect_accession_blanks_the_whole_tip(tmp_path, tax):
+    curated = [["Zea", "genus", "Poaceae", "C4", "", "z", ""],
+               ["M2.1", "accession", "", "suspect", "", "z", "identical to a C3 genus"]]
+    members = [("M1", "M1.1", "14", "x", "M1"), ("M2", "M2.1", "14", "x", "M1"),
+               ("N1", "N1.1", "14", "x", "N1")]
+    labels, _ = run(tmp_path, tax, {}, curated, members)
+    assert labels["M1"]["pathway"] == "" and labels["M1"]["cause"] == "suspect"
+    assert labels["M1"]["pathway_basis"] == "unresolved"
+    assert "identical to a C3 genus" in labels["M1"]["pathway_detail"]
+    assert labels["N1"]["pathway"] == "C4"
+
+
+def test_suspect_is_for_accessions_only(tmp_path, tax):
+    with pytest.raises(SystemExit, match="accessions only"):
+        run(tmp_path, tax, {}, [["Zea", "genus", "Poaceae", "suspect", "", "z", ""]],
+            [tip("maize", "14")])

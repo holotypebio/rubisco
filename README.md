@@ -37,8 +37,8 @@ Each workflow has its own README with the full method, decisions and outputs:
 | tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 62,318 |
 | codon alignment | 500 codons (1,500 nt) |
 | internal nodes the substitutions pipeline cannot score | 0.15% (54 of 36,478) |
-| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 62,335) | 57,589 / 1,777 / 1,103 / 36 / 1,830 |
-| C4 origins on the tree (51 Sage lineages sampled) | 68, with 25 C4→C3 reversals |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 62,335) | 57,573 / 1,772 / 1,096 / 36 / 1,858 |
+| C4 origins on the tree (51 Sage lineages sampled) | 62, with 18 C4→C3 reversals |
 
 ## Quick start
 
@@ -133,6 +133,8 @@ These sources supply the `pathway` columns, through the rule tables in
 | `schutze2003` | Schütze P, Freitag H, Weising K (2003) An integrated molecular and morphological study of the subfamily Suaedoideae Ulbr. (Chenopodiaceae). *Plant Syst Evol* 239:257–286. Table 1 and text | [10.1007/s00606-003-0013-2](https://doi.org/10.1007/s00606-003-0013-2) | *Suaeda* species, by section | Springer; facts transcribed |
 | `kadereit2010` | Kadereit G, Mavrodiev EV, Zacharias EH, Sukhorukov AP (2010) Molecular phylogeny of Atripliceae (Chenopodioideae, Chenopodiaceae): implications for systematics, biogeography, flower and fruit evolution, and the origin of C4 photosynthesis. *Am J Bot* 97:1664–1687 | [10.3732/ajb.1000169](https://doi.org/10.3732/ajb.1000169) | the 7 *Atriplex* species the text names as C3 or C4 | facts transcribed |
 | `mckown2005` | McKown AD, Moncalvo JM, Dengler NG (2005) Phylogeny of *Flaveria* (Asteraceae) and inference of C4 photosynthesis evolution. *Am J Bot* 92:1911–1928 | [10.3732/ajb.92.11.1911](https://doi.org/10.3732/ajb.92.11.1911) | the C4-like *Flaveria* species (labelled C3–C4) | cited in `curated.tsv` |
+| `sukhorukov2022` | Sukhorukov AP, Fedorova AV, Kushunina M, Mavrodiev EV (2022) *Akhania*, a new genus for *Salsola daghestanica*, *Caroxylon canescens* and *C. carpathum* (Salsoloideae, Chenopodiaceae, Amaranthaceae). *PhytoKeys* 211:45–61 | [10.3897/phytokeys.211.89408](https://doi.org/10.3897/phytokeys.211.89408) | *Akhania* as a segregate of C4 *Caroxylon* | CC BY 4.0 |
+| `flagpathway` | this repository: `phylogenetic/scripts/flag_pathway_tips.py`, a review of the 2026-10-12 build | — | labels withheld where the sequence evidence contradicts them (`suspect` accessions), and CAM-lineage genera missing from Gilman 2023 | — |
 
 **Validation only.** These were used to cross-check the labels; neither feeds any output.
 - Kattge J, Bönisch G, Günther A, Wright I, Zanne A, Wirth C, Reich PB & TRY Consortium (2012).
