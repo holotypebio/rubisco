@@ -5,6 +5,84 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-12: photosynthetic pathway per tip and on the tree
+
+**Goal.** Label every tip C3, C4, C3-C4 or CAM and reconstruct the trait on the tree, so that
+substitutions on C3→C4 transitions can be studied.
+
+**User decisions:**
+- four states plus blank;
+- C3 by default outside every listed lineage;
+- the published ingest metadata.tsv gains the columns, but through a sidecar, so curation never
+  rebuilds the tree;
+- Gilman's partial-CAM bins stay blank;
+- equal mugration weights.
+
+**Sources** (no species-level C4 database exists): Sage 2016 (418 C4 genera, 61 lineages;
+transcription checked against the paper's totals), Osborne 2014 (all grass genera, *Panicum*
+species), Lundgren & Christin 2017 (C3-C4), Schüssler 2017 (Salsoleae), Gilman 2023 (CAM
+genera), Crayn 2015 (bromeliads). The user fetched by browser: Bruhl & Wilson 2007 (sedges),
+Frohlich 2022 (*Euploca*), Horn 2014 (*Euphorbia*), Schütze 2003 (*Suaeda*) and Kadereit 2010
+(*Atriplex*). Kadereit has no species table, so only 7 explicitly named species were used.
+
+**Ingest labels, 62,335 tips:**
+
+| pathway | tips |
+|---|---:|
+| C3 | 57,589 |
+| C4 | 1,777 |
+| CAM | 1,103 |
+| C3-C4 | 36 |
+| blank | 1,830 (2.9%) |
+
+- **By basis:** default 55,032; genus 4,160; species 1,084; lineage 229.
+- **Blank tips:** 1,682 are in mixed genera, mostly Gilman partial-CAM genera, *Euphorbia*
+  outside sect. *Anisophyllum* (240), *Atriplex* (70) and *Salsola* (24). The other 131 are
+  deleted taxids and 15 are variable species.
+- **Grasses:** 1,392 of 3,337 Poaceae tips are C4 (41.7%), against Osborne's 42% of species.
+
+**Cross-checks** (species level, against independent sources):
+- **TRY categorical look-up** (2012): 8,894 of 8,943 shared species agree (99.5%).
+  - Labels from direct evidence: 969/1,012 (95.8%).
+  - The C3 default: 7,925/7,931.
+  - The 26 C4 disagreements all look like TRY errors on review (C4 grasses and *Amaranthus*
+    called C3; *Elodea*, *Zostera* and *Artemisia* called C4) or known intermediates.
+- **Parto & Lartillot 2018** (Amaranthaceae): 97/99.
+  - *Guilleminea densa* exposed a bug: I had acknowledged Sage's "*Guilleminia*" as absent from
+    NCBI, but NCBI spells it *Guilleminea*. *Blutoparon*/*Blutaparon* was the same case. Both
+    are now curated.
+  - *Rhaphidophyton regelii* is C3-C4 by Schüssler 2017's CO2 compensation point, newer evidence
+    than the table's C3.
+
+**Snakemake mechanics.**
+- Migration without a rebuild: the core file was seeded with `cp -p`.
+- Dry runs showed exactly `pathway`, `marker_metadata`, `validate_markers` in ingest, and
+  `tip_metadata` → `pathway_qc` in phylogenetic, with no `select`.
+- Core columns were confirmed byte-identical, and the tree is unchanged (54/36,478
+  unscoreable, as before).
+- A steady-state curated edit gave the same rule sets.
+- Ingest `pathway` takes 25 s; `traits_pathway` 2 min 18 s; the whole trait chain about 10 min.
+
+**Mugration weights.**
+- **Fitted to the tips** (pi C3 0.94, C3-C4 0.04, C4 0.01, CAM 0.005), C4→C3 came out ~90x
+  faster than the reverse. The result was 47 C4 origins and 60 reversals, including C4 at the
+  crown of grasses with the BOP clade (586 tips) as a "reversal", and a 1,207-tip reversal
+  inside PACMAD.
+- **Equal weights:** 68 origins, 25 reversals, the largest 16 tips (Salsoleae, where Schüssler
+  discusses reversals). The crown-grass node is C3 (0.73).
+
+**QC** (equal weights):
+- 242 transitions.
+- 36 of the 51 sampled Sage lineages give exactly one origin.
+- 15 lineages are split (MPC ×10, Chloridoideae ×8, Salsoleae ×5, *Euploca* ×4), and 7
+  origins merge lineages, mostly C4 grass lineages grouped together.
+- Possible cause, untested: an rbcL-only tree may group C4 grasses through their convergent
+  rbcL substitutions (Christin et al. 2008).
+
+**JSON size:** 88.3 MB raw / 6.06 MB gzipped, up from 79.4 / 5.72.
+
+**Ingest pilot:** 9 tips; spinach C3 (default), maize C4 (*Zea*, Andropogoneae).
+
 ## 2026-10-10: dataset file renamed to the substitutions naming pattern
 
 - `auspice/rubisco-nt-full-rbcL.json` → `auspice/rubisco-nt-full_rbcL.json`, with new config

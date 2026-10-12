@@ -45,5 +45,6 @@ intermediates) or **CAM** from published sources, joined on NCBI taxonomy:
   each label was reached.
 - Tips in genera with mixed pathways and no species-level record are left unlabelled.
 - Ancestral states, including imputed states for unlabelled tips, are reconstructed with
-  `augur traits` (TreeTime mugration).
+  `augur traits` (TreeTime mugration), with equal equilibrium frequencies. Frequencies fitted
+  to the tips (94% C3) placed C4 deep in the grasses, followed by large reversals.
 

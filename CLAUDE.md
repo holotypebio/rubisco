@@ -6,11 +6,12 @@ under ~150 lines: invariants, traps and measured constants only.
 
 ## START HERE
 
-| layer | state (2026-10-09) |
+| layer | state (2026-10-12) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 62,335 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok` |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 57,589 C3 / 1,777 C4 / 1,103 CAM / 36 C3-C4 / 1,830 blank of 62,335 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok`; `pathway` on every node, 68 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -53,6 +54,12 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   invalidate any cache wholesale.
 - **`div` is in nucleotide substitutions/site** (median root-to-tip ≈ 3.1), unlike bac120's
   amino-acid trees. Recalibrate downstream divergence thresholds before reusing bac120 configs.
+- **Annotations ride a sidecar, never the core.** ingest `export` writes core marker metadata
+  to `results/processed/marker-metadata.tsv`; `marker_metadata` appends `results/traits/pathway.tsv`.
+  phylogenetic `select` reads ingest metadata as `ancient()`, and `tip_metadata` refreshes the
+  annotation columns and fails on any core drift. So curation reruns only the trait rules (~10 min),
+  never the tree; a core change still rebuilds because `export` rewrites `sequences.fasta`.
+  Ingest has no pathway config key: any new config section changes `search`'s `config_json` param.
 - **The phylogenetic validator is the gate.** Nothing downstream should read a JSON without
   `results/rbcL/validate.ok`. It rebuilds every node from the root plus mutations, compares
   internal nodes with the reconstruction and tips with their aligned rows, and scores parents
@@ -87,6 +94,16 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 - Single-precision VeryFastTree floors branch lengths at ~5.6e-4. Always pass `-double-precision`.
 - TreeTime omits the `[&mutations]` comment on some unchanged nodes. Mutations now come from
   parent/child sequence diffs, not nexus parsing.
+
+**Pathway labels**
+- augur traits treats only `?` as missing; a blank or `unknown` becomes a state, and export drops
+  `unknown`. `tip_metadata` writes `?`.
+- Mugration with frequencies fitted to the tips (C3 0.94, C4 0.01) made C4 losses ~90x cheaper than
+  gains: C4 at the crown of grasses and the BOP clade as a 586-tip reversal. Weights are fixed equal.
+- NCBI synonyms above species widen rules ("Kali" is all of *Salsola*); only `curated.tsv` may
+  resolve them. Spelling variants look like absences (*Guilleminia*/*Guilleminea*): fuzzy-check NCBI
+  before acknowledging a source row as `absent`.
+- δ13C cannot separate C2 from C3: isotope tables give C3-like; Lundgren & Christin C3-C4 overrides.
 
 ## Phylogenetic semantics (each measured; detail in DIARY.md)
 

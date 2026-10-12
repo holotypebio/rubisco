@@ -462,10 +462,12 @@ rule tip_metadata:
 
 
 rule traits_pathway:
-    """Discrete trait reconstruction of the annotation traits (photosynthetic pathway)."""
+    """Discrete trait reconstruction of the annotation traits (photosynthetic pathway), with
+    equilibrium frequencies fixed equal (see defaults/config.yaml annotations.weights)."""
     input:
         tree = f"{OUT}/tree.nwk",
         metadata = f"{OUT}/tip_metadata.tsv",
+        weights = resolve(config["annotations"]["weights"]),
     output:
         node_data = f"{OUT}/traits_pathway.json",
     params:
@@ -484,6 +486,7 @@ rule traits_pathway:
             --metadata-id-columns {ID} \
             --columns {params.columns} \
             --confidence \
+            --weights {input.weights:q} \
             --output-node-data {output.node_data:q}
         """
 

@@ -37,6 +37,8 @@ Coalisina	genus	Cleomaceae	mixed		lundgren2017	includes C3-C4 Cleome paradoxa
 Tetraena	genus	Zygophyllaceae	C3		sage2016	C3 except T. simplex (Sage 2016)
 Tetraena simplex	species	Zygophyllaceae	C4	Tetraena simplex	sage2016	= Zygophyllum simplex (Sage 2016)
 Suaeda aralocaspica	species	Amaranthaceae	C4	Suaeda sect. Borszczowia	sage2016	single-cell C4 (Sage 2016)
+Blutaparon	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Blutoparon (Sage 2016 Gomphrenoids lineage)
+Guilleminea	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Guilleminia (Sage 2016 Gomphrenoids lineage)
 Salsola	genus	Amaranthaceae	mixed		schussler2017;sage2016	NCBI Salsola s.l. holds C3, C3-C4 and C4 species (Schüssler 2017)
 Soda	genus	Amaranthaceae	mixed		schussler2017	only species listed by Schüssler 2017 are labelled
 Afrosalsola	genus	Amaranthaceae	mixed		schussler2017	includes C3-C4 species (Schüssler 2017)
@@ -75,8 +77,8 @@ Bromeliaceae	family		mixed		crayn2015;gilman2023	C3 and CAM; species from Crayn 
 Aechmea spectabilis	species	Bromeliaceae	CAM		crayn2015	Crayn 2015 also lists Guzmania spectabilis (C3), an NCBI synonym; the accepted name's value is used
 Leptadenia	genus	Apocynaceae	mixed		gilman2023	NCBI includes Orthanthera (Gilman 2023 bin Most)
 Parakeelya	genus	Montiaceae	mixed		gilman2023	NCBI name for Rumicastrum (Gilman 2023 bin Most)
-Blutoparon	genus	Amaranthaceae	absent		sage2016	not in NCBI
-Guilleminia	genus	Amaranthaceae	absent		sage2016	not in NCBI
+Blutoparon	genus	Amaranthaceae	absent		sage2016	NCBI spells it Blutaparon, curated above
+Guilleminia	genus	Amaranthaceae	absent		sage2016	NCBI spells it Guilleminea, curated above
 Eryngiophyllum	genus	Asteraceae	absent		sage2016	not in NCBI
 Guerreroia	genus	Asteraceae	absent		sage2016	not in NCBI
 Neuractis	genus	Asteraceae	absent		sage2016	not in NCBI

@@ -42,7 +42,7 @@ cd .. && pytest
 | `node_data` | `scripts/sequences_to_node_data.py`: makes internal-node codons whole gaps or whole bases, and computes mutations by diffing parent/child sequences |
 | `traits`, `colors` | clade reconstruction for colouring internal branches |
 | `tip_metadata` | `scripts/tip_metadata.py`: the tree's tips with the current ingest metadata. It refreshes the annotation columns (`annotations.columns`), turns blank traits into `?`, and fails if any core column has drifted from ingest (a stale `select`) |
-| `traits_pathway` | `augur traits --confidence` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM) |
+| `traits_pathway` | `augur traits --confidence --weights defaults/pathway_weights.tsv` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM), equilibrium frequencies fixed equal |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
 | `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates |
 | `validate` | `scripts/validate_auspice.py`: end-to-end checks (below) |
@@ -53,6 +53,14 @@ cd .. && pytest
 Ingest labels each tip C3, C4, C3-C4 or CAM, or leaves it blank, from literature rule tables
 (`../ingest/defaults/pathway/README.md`). Here `traits_pathway` reconstructs the trait at every
 node with TreeTime's mugration model.
+
+**Equal equilibrium frequencies.** The mugration model runs with `--weights` fixing all four
+states at 0.25.
+- **Fitted to the tips** (C3 0.94, C4 0.01), it made losses of C4 about 90× cheaper than gains.
+  The result was 47 C4 origins and 60 C4→C3 reversals: C4 sat at the base of crown grasses,
+  and the whole BOP clade (586 tips) appeared as a "reversal".
+- **With equal weights** the same tree gives 68 origins and 25 reversals, the largest 16 tips.
+  This matches the literature's many independent origins with rare reversals.
 - **Blank tips** become `?` (missing) and receive an imputed state. Their `pathway_basis` is
   `unresolved`.
 - **Observed tips** keep their label; `validate` checks this.

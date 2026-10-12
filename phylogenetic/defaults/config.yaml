@@ -78,6 +78,11 @@ annotations:
   columns: [pathway, pathway_basis, pathway_taxon, pathway_lineage, pathway_source,
             pathway_detail]
   traits: [pathway]
+  # Equilibrium frequencies for the mugration model, fixed equal. Fitted from the tips
+  # (C3 0.94, C4 0.01), losses of C4 came out ~90x cheaper than gains: 47 C4 origins and 60
+  # reversals, with C4 at the base of crown grasses and the whole BOP clade (586 tips) as a
+  # C4->C3 reversal. Equal weights: 68 origins, 25 reversals, the largest 16 tips.
+  weights: defaults/pathway_weights.tsv
 
 export:
   title: "rbcL nt-full phylogeny (green plants)"

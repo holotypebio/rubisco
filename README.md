@@ -16,8 +16,10 @@ than purely purifying evolution. The original requirements are in
 ```
 NCBI Nucleotide: rbcL[Gene Name] AND txid33090[Organism:exp]
     ↓  ingest/        frozen snapshot → rbcL CDS extraction → QC tiers → duplicate mapping
+    ↓                 + photosynthetic pathway per tip (literature rule tables, sidecar)
 ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
     ↓  phylogenetic/  protein-guided codon alignment → VeryFastTree → root → TreeTime → export
+    ↓                 + ancestral pathway (augur traits) and C3→C4 transition report
 phylogenetic/auspice/rubisco-nt-full_rbcL.json
 ```
 
@@ -35,6 +37,8 @@ Each workflow has its own README with the full method, decisions and outputs:
 | tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 62,318 |
 | codon alignment | 500 codons (1,500 nt) |
 | internal nodes the substitutions pipeline cannot score | 0.15% (54 of 36,478) |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 62,335) | 57,589 / 1,777 / 1,103 / 36 / 1,830 |
+| C4 origins on the tree (51 Sage lineages sampled) | 68, with 25 C4→C3 reversals |
 
 ## Quick start
 
@@ -82,6 +86,13 @@ delete it to "refresh" the data: a new snapshot belongs in a new working directo
 - **Divergence units.** `div` is in **nucleotide** substitutions per site; the median root-to-tip
   is about 3.1. The bac120 datasets used amino-acid units, so divergence thresholds tuned on them
   (e.g. `max_divergence: 1.0` in the substitutions pipeline) need recalibrating.
+- **Photosynthetic pathway.** Every node carries `pathway` (C3, C4, C3-C4 or CAM), with its
+  confidence. Tips also carry `pathway_basis` and `pathway_lineage`.
+  - Tips with `pathway_basis = unresolved` have an imputed state.
+  - Branches where the state changes, C3→C4 origins included, are listed in
+    `phylogenetic/results/rbcL/qc/pathway_transitions.tsv`.
+  - Labels come from literature rule tables in `ingest/defaults/pathway/`, whose README cites
+    every source.
 - **Names.** The file is `rubisco-nt-full_rbcL.json`. Underscores map to `/` in Nextstrain dataset
   paths (`…/rubisco-nt-full/rbcL`), mirroring `bac120-nt-full/{phylum}/{marker}`. Its analysis key
   in the substitutions repo is `rubisco-nt-full-rbcL`, all hyphens, like
