@@ -176,9 +176,16 @@ rebuild had no misplaced tips. A second pass flagged two land plants just over t
 *Pogonatum japonicum* at 0.517 and *Selaginella chuweimingii* at 0.501. Both were kept:
 re-applying the rule after every rebuild only nudges more borderline tips across it.
 
-Tips found by hand in review are appended with their reason. One is a chimeric read: *Sporobolus
-aculeatus* MF114360 is *Sporobolus* for its first ~580 nt and identical to *Avena* after that.
-`--write-exclude` rewrites the whole file, so carry hand-added entries over.
+A 2026-10-12 review appended two more sections, each entry carrying its evidence:
+- **13 chimeric reads:** the 5′ and 3′ halves each match different families almost exactly,
+  while nothing comes within 1% of the whole read. For example, *Sporobolus aculeatus*
+  MF114360 is *Sporobolus* for its first ~580 nt and identical to *Avena* after that.
+- **149 misidentified or contaminated specimens:** the whole read is within 0.4% of another
+  family, while the specimen's own genus sits elsewhere, ≥ 1.2% and ≥ 3× farther.
+
+The review flagged tips whose local clade (≥ 6 other tips) holds nothing from their family or
+genus, then compared each tip's whole read and halves with every tip. `--write-exclude`
+rewrites the whole file, so carry these sections over.
 
 ## Reviewing pathway labels between curation rounds
 

@@ -36,3 +36,155 @@ KM360860.1_cds2  # angiosperms, Gagea serotina, 5' ~Gagea 3/699, 3' ~Bomarea 0/7
 MG437766.1_cds2  # angiosperms, Musa rosea, 5' ~Musa 1/678, 3' ~Canna 0/639, whole best 14/1316
 MT304145.1_cds2  # angiosperms, Jatropha sp. HUEFS235395, 5' ~Jatropha 3/693, 3' ~Aspidosperma 2/663, whole best 47/1308
 PV927337.1_cds2  # angiosperms, Alphonsea tsangyanensis, 5' ~Mallotus 3/649, 3' ~Huberantha 2/650, whole best 37/1109
+
+# misidentified or contaminated specimens: whole read near-identical to another family,
+# own genus elsewhere in the tree (review, 2026-10-12)
+PQ009928.1_cds94  # angiosperms, Pangium edule, matches Salix paraplesia (Salicaceae) 0/1434, own genus 83/1404
+Z77253.1_cds2  # angiosperms, Beauverdia dialystemon, matches Leucocrinum montanum (Asparagaceae) 0/1344, own genus 65/1308
+ON206985.1_cds98  # angiosperms, Zephyranthes bifida, matches Dioscorea spongiosa (Dioscoreaceae) 0/1431, own genus 87/1329
+JQ626278.1_cds2  # angiosperms, Tapirira guianensis, matches Protium subserratum (Burseraceae) 0/1323, own genus 27/1323
+MN736959.1_cds98  # angiosperms, Hemidesmus indicus, matches Smilax ocreata (Smilacaceae) 3/1440, own genus 148/1425
+PQ351763.1_cds100  # angiosperms, Ilex fukienensis, matches Helwingia chinensis (Helwingiaceae) 0/1425, own genus 38/1271
+KR296655.1_cds101  # angiosperms, Alocasia macrorrhizos, matches Dendrobium strongylanthum (Orchidaceae) 0/1440, own genus 102/1389
+PQ351816.1_cds98  # angiosperms, Macropanax rosthornii, matches Phoebe sheareri (Lauraceae) 0/1425, own genus 89/1380
+AF206729.1_cds2  # angiosperms, Agave ghiesbreghtii, matches Dianella ensifolia (Asphodelaceae) 0/1311, own genus 49/1311
+MZ127828.1_cds100  # angiosperms, Bidens pilosa, matches Arabidopsis thaliana (Brassicaceae) 0/1437, own genus 113/1323
+PV006735.1_cds2  # angiosperms, Bidens pilosa, matches Pecluma longepinnulata (Polypodiaceae) 0/1308, own genus 241/1308
+MW464198.1_cds106  # angiosperms, Chrysanthemum lavandulifolium, matches Codonopsis lanceolata (Campanulaceae) 0/1425, own genus 107/1425
+KF997257.1_cds2  # angiosperms, Cicerbita macrophylla, matches Aremonia agrimonioides (Rosaceae) 0/1356, own genus 109/1356
+MW238417.1_cds90  # angiosperms, Gynura cusimbua, matches Basella alba (Basellaceae) 0/1440, own genus 136/1440
+ON641359.1_cds118  # angiosperms, Helichrysum italicum subsp. picardii, matches Melissa officinalis (Lamiaceae) 0/1431, own genus 104/1323
+MN518843.1_cds96  # angiosperms, Leucanthemum maximum, matches Alcea rosea (Malvaceae) 0/1425, own genus 106/1425
+AF203487.1_cds2  # angiosperms, Sinopodophyllum hexandrum, matches Campsis radicans (Bignoniaceae) 4/1402, own genus 107/1390
+NC_061699.1_cds100  # angiosperms, Nyctocalos pinnatum, matches Gongronemopsis tenacissima (Apocynaceae) 1/1425, own genus 84/1425
+PX400301.1_cds98  # angiosperms, Radermachera sinica, matches Heptapleurum rigidum (Araliaceae) 0/1425, own genus 71/1326
+MZ323108.1_cds156  # angiosperms, Arabidopsis thaliana, matches Euchresta japonica (Fabaceae) 1/1425, own genus 112/1425
+PV893114.1_cds101  # angiosperms, Arabidopsis thaliana, matches Helleborus sp. Wang Wei 090409 (Ranunculaceae) 0/1392, own genus 87/1425
+PV530470.1_cds98  # angiosperms, Arabidopsis thaliana, matches Protea cynaroides (Proteaceae) 0/1425, own genus 87/1425
+PP234602.1_cds92  # angiosperms, Lepidium latifolium, matches Chenopodium karoi (Amaranthaceae) 0/1425, own genus 140/1389
+MW539045.1_cds102  # angiosperms, Buxus megistophylla, matches Euonymus kiautschovicus (Celastraceae) 0/1425, own genus 86/1425
+MT304105.1_cds2  # angiosperms, Cereus jamacaru, matches Guapira graciliflora (Nyctaginaceae) 4/1374, own genus 140/1359
+MZ636538.1_cds98  # angiosperms, Chimonanthus praecox, matches Swertia punicea (Gentianaceae) 0/1431, own genus 129/1425
+NC_084373.1_cds18  # angiosperms, Acicarpha tribuloides, matches Feroniella oblata (Rutaceae) 0/1425, own genus 114/1425
+MG764158.1_cds100  # angiosperms, Adenophora triphylla, matches Oenanthe javanica (Apiaceae) 0/1425, own genus 95/1287
+AY263941.1_cds2  # angiosperms, Celtis philippensis, matches Zelkova serrata (Ulmaceae) 0/1377, own genus 50/1281
+AF062004.1_cds2  # angiosperms, Trema micranthum, matches Leitneria floridana (Simaroubaceae) 0/1395, own genus 103/1395
+PX645513.1_cds101  # angiosperms, Zabelia densipila, matches Forsythia mandschurica (Oleaceae) 0/1431, own genus 65/1283
+PQ351760.1_cds100  # angiosperms, Cardiopteris quinqueloba, matches Ilex fukienensis (Aquifoliaceae) 1/1425, own genus 70/1355
+MZ905494.1_cds100  # angiosperms, Microtropis biflora, matches Adina pilulifera (Rubiaceae) 2/1407, own genus 120/1425
+PV890880.1_cds108  # angiosperms, Cyanotis nyctitropa, matches Plectranthus barbatus (Lamiaceae) 1/1431, own genus 147/1335
+KF997298.1_cds2  # angiosperms, Calystegia silvatica, matches Tragopogon dubius (Asteraceae) 1/1350, own genus 113/1350
+AY558863.1_cds2  # angiosperms, Cuscuta compacta, matches Nicotiana attenuata (Solanaceae) 4/1305, own genus 101/1305
+KF997481.1_cds2  # angiosperms, Crassula helmsii, matches Melilotus albus (Fabaceae) 1/1221, own genus 116/1221
+PX244394.1_cds101  # angiosperms, Dudleya cespitosa, matches Eriogonum grande var. timorum (Polygonaceae) 3/1425, own genus 139/1425
+PX244392.1_cds101  # angiosperms, Dudleya greenei, matches Castilleja hololeuca (Orobanchaceae) 1/1431, own genus 113/1425
+MW541931.1_cds101  # angiosperms, Chrozophora sabulosa, matches Limeum arabicum (Limeaceae) 0/1323, own genus 119/1323
+MT304147.1_cds2  # angiosperms, Cnidoscolus pubescens, matches Senegalia polyphylla (Fabaceae) 2/1383, own genus 83/1308
+MH553374.1_cds98  # angiosperms, Phaseolus vulgaris, matches Fraxinus excelsior (Oleaceae) 0/1431, own genus 112/1389
+MZ848379.1_cds98  # angiosperms, Toxicopueraria peduncularis, matches Fritillaria usuriensis (Liliaceae) 0/1440, own genus 139/1425
+PP706316.1_cds90  # angiosperms, Frankenia triandra, matches Salicornia utahensis (Amaranthaceae) 4/1341, own genus 110/1425
+PQ351766.1_cds98  # angiosperms, Helwingia himalaica, matches Ilex pedunculosa (Aquifoliaceae) 0/1341, own genus 53/1425
+PQ351759.1_cds96  # angiosperms, Helwingia himalaica, matches Parabaena sagittata (Menispermaceae) 1/1392, own genus 101/1425
+KF997464.1_cds2  # angiosperms, Gladiolus communis, matches Himantoglossum hircinum (Orchidaceae) 0/1257, own genus 73/1266
+PP766875.1_cds98  # angiosperms, Iris cangshanensis, matches Chlorophytum nepalense (Asparagaceae) 0/1440, own genus 68/1407
+KM886811.1_cds2  # angiosperms, Meehania urticifolia, matches Girardinia diversifolia subsp. triloba (Urticaceae) 0/1347, own genus 104/1302
+KM886812.1_cds2  # angiosperms, Meehania urticifolia, matches Melanoseris macrantha (Asteraceae) 5/1302, own genus 100/1302
+U06841.1_cds2  # angiosperms, Cryptocarya obovata, matches Corynocarpus laevigatus (Corynocarpaceae) 0/1395, own genus 108/1387
+MK158313.1_cds100  # angiosperms, Phoebe zhennan, matches Fraxinus excelsior (Oleaceae) 0/1431, own genus 117/1425
+MK881633.1_cds100  # angiosperms, Lagerstroemia villosa, matches Combretum elaeagnoides (Combretaceae) 0/1398, own genus 52/1425
+PP668208.1_cds127  # angiosperms, Durio zibethinus, matches Oreocharis argyreia var. angustifolia (Gesneriaceae) 0/1440, own genus 119/1431
+AY082355.1_cds2  # angiosperms, Firmiana simplex, matches Aleurites moluccanus (Euphorbiaceae) 4/1365, own genus 77/1365
+MK033520.1_cds100  # angiosperms, Heritiera elata, matches Diospyros oblonga (Ebenaceae) 3/1395, own genus 86/1425
+ON248802.1_cds99  # angiosperms, Proboscidea sp. M_XT207, matches Chambeyronia macrocarpa (Arecaceae) 0/1303, own genus 134/1398
+PV007029.1_cds2  # angiosperms, Blakea laevigata, matches Psilotum complanatum (Psilotaceae) 0/1307, own genus 203/1287
+AJ390066.1_cds2  # angiosperms, Dorstenia psilurus, matches Colubrina reclinata (Rhamnaceae) 0/1404, own genus 92/1404
+L01933.2_cds2  # angiosperms, Morus alba, matches Prunus triloba (Rosaceae) 0/1377, own genus 58/1290
+L01934.2_cds2  # angiosperms, Morella cerifera, matches Celtis tetrandra (Cannabaceae) 4/1395, own genus 67/1386
+PX562784.1_cds127  # angiosperms, Myristica fragrans, matches Nephelium lappaceum (Sapindaceae) 4/1425, own genus 118/1425
+MT900596.1_cds118  # angiosperms, Eugenia brasiliensis, matches Malpighia emarginata (Malpighiaceae) 2/1395, own genus 82/1425
+OL405118.1_cds100  # angiosperms, Syzygium aromaticum, matches Citrus unshiu (Rutaceae) 0/1425, own genus 98/1425
+MT304324.1_cds2  # angiosperms, Guapira graciliflora, matches Cereus jamacaru (Cactaceae) 4/1374, own genus 132/1380
+MT304325.1_cds2  # angiosperms, Guapira sp. HUEFS233480, matches Xiquexique gounellei (Cactaceae) 1/1380, own genus 55/1380
+ON357881.1_cds80  # angiosperms, Euryale ferox, matches Brasenia schreberi (Cabombaceae) 0/1422, own genus 44/1425
+AF119178.1_cds2  # angiosperms, Nyssa sylvatica, matches Taxodium distichum (Cupressaceae) 1/1425, own genus 171/1425
+OM912775.1_cds102  # angiosperms, Syringa oblata, matches Taihangia rupestris (Rosaceae) 0/1425, own genus 119/1425
+KF925434.1_cds97  # angiosperms, Cypripedium macranthos, matches Hosta plantaginea (Asparagaceae) 0/1332, own genus 69/1290
+PV294933.1_cds100  # angiosperms, Habenaria delavayi, matches Triplostegia sp. 201623 (Caprifoliaceae) 0/1425, own genus 114/1274
+EU366160.1_cds2  # angiosperms, Brandisia hancei, matches Colquhounia coccinea var. mollis (Lamiaceae) 0/1395, own genus 36/1290
+X83721.1_cds2  # angiosperms, Melampyrum pratense, matches Digitalis purpurea (Plantaginaceae) 2/1431, own genus 57/1329
+PX776209.1_cds72  # angiosperms, Pedicularis batangensis, matches Artemisia adamsii (Asteraceae) 0/1455, own genus 112/1431
+KY751712.1_cds101  # angiosperms, Pedicularis cheilanthifolia, matches Dracocephalum heterophyllum (Lamiaceae) 0/1431, own genus 67/1431
+L14692.2_cds2  # angiosperms, Averrhoa carambola, matches Wendtia gracilis (Francoaceae) 0/1388, own genus 116/1388
+MZ399803.1_cds99  # angiosperms, Dactylicapnos torulosa, matches Roscoea alpina (Zingiberaceae) 0/1440, own genus 126/1344
+DQ123392.1_cds2  # angiosperms, Barteria fistulosa, matches Betula chinensis (Betulaceae) 4/1314, own genus 85/1314
+PZ517641.1_cds100  # angiosperms, Eurya muricata, matches Symplocos coreana (Symplocaceae) 1/1425, own genus 43/1425
+AJ428891.1_cds2  # angiosperms, Pentaphylax euryoides, matches Pelliciera rhizophorae (Tetrameristaceae) 0/1359, own genus 79/1359
+L01943.2_cds2  # angiosperms, Platanus occidentalis, matches Trochodendron aralioides (Trochodendraceae) 0/1395, own genus 56/1395
+FN870759.1_cds2  # angiosperms, Allolepis texana, matches Premna bracteata (Lamiaceae) 2/1281, own genus 167/1314
+MT984555.1_cds8  # angiosperms, Poa pratensis subsp. pratensis, matches Pontederia diversifolia (Pontederiaceae) 0/1329, own genus 154/1368
+M77702.1_cds2  # angiosperms, Rheum rhabarbarum, matches Plumbago auriculata (Plumbaginaceae) 0/1329, own genus 80/1318
+PQ675796.1_cds101  # angiosperms, [Aconogonon] microcarpum, matches Circaea mollis (Onagraceae) 0/1425, own genus 136/1425
+NC_068227.1_cds102  # angiosperms, Cyclamen persicum, matches Pseudostellaria heterophylla (Caryophyllaceae) 0/1425, own genus 132/1425
+PQ468697.1_cds100  # angiosperms, Primula blattariformis, matches Malus kansuensis (Rosaceae) 0/1425, own genus 105/1425
+MT621210.1_cds102  # angiosperms, Berchemia lineata, matches Phyllanthus cochinchinensis (Phyllanthaceae) 0/1425, own genus 106/1425
+PQ368129.1_cds99  # angiosperms, Potentilla supina var. ternata, matches Viola seoulensis (Violaceae) 0/1425, own genus 96/1212
+MW662618.1_cds100  # angiosperms, Prinsepia utilis, matches Berberis julianae (Berberidaceae) 0/1425, own genus 119/1425
+MK592417.1_cds102  # angiosperms, Taihangia rupestris var. rupestris, matches Paulownia fargesii (Paulowniaceae) 0/1431, own genus 121/1425
+PP084944.1_cds98  # angiosperms, Hedyotis uncinella, matches Leucas ciliata (Lamiaceae) 1/1443, own genus 138/1434
+MH270467.1_cds2  # angiosperms, Paederia scandens, matches Pothos scandens (Araceae) 4/1389, own genus 157/1328
+MG717939.1_cds101  # angiosperms, Timonius pedunculatus, matches Cinnamomum longepaniculatum (Lauraceae) 0/1425, own genus 111/1286
+MZ491855.1_cds100  # angiosperms, Meliosma oldhamii, matches Picrasma quassioides (Simaroubaceae) 0/1425, own genus 99/1392
+MT901720.1_cds8  # angiosperms, Salix cinerea, matches Metasequoia glyptostroboides (Cupressaceae) 0/1425, own genus 154/1317
+L14392.1_cds2  # angiosperms, Buddleja davidii, matches Paulownia tomentosa (Paulowniaceae) 0/1329, own genus 21/1329
+AY510146.1_cds2  # angiosperms, Brucea javanica, matches Rhus chinensis (Anacardiaceae) 2/1425, own genus 63/1425
+MW246825.1_cds100  # angiosperms, Anisodus tanguticus, matches Meconopsis integrifolia (Papaveraceae) 1/1425, own genus 125/1425
+DQ267165.1_cds2  # angiosperms, Tribulus terrestris, matches Peganum harmala (Nitrariaceae) 2/1383, own genus 107/1392
+KP202851.1_cds2  # chlorophytes, Coccomyxa sp. DN1, matches Chloroidium sp. (Watanabeaceae) 0/1425, own genus 231/1425
+KM820146.1_cds2  # chlorophytes, Codium decorticatum, matches Bryopsis plumosa (Bryopsidaceae) 0/1425, own genus 196/1425
+OQ159091.1_cds158  # chlorophytes, Monostroma nitidum, matches Gayralia brasiliensis (Gayraliaceae) 0/1425, own genus 173/1315
+MW363991.1_cds2  # chlorophytes, Scenedesmus sp. GA15, matches Monoraphidium sp. GA1 (Selenastraceae) 0/1296, own genus 128/1284
+MW363982.1_cds2  # chlorophytes, Tetradesmus obliquus, matches Mychonastes homosphaera (Mychonastaceae) 2/1310, own genus 130/1310
+MK295209.1_cds2  # chlorophytes, Jaagichlorella luteoviridis, matches Pseudochlorella pringsheimii (Chlorellaceae) 0/1425, own genus 221/1383
+PV007012.1_cds2  # ferns, Asplenium auriculatum, matches Phlegmariurus linifolius (Lycopodiaceae) 0/1239, own genus 215/1275
+PZ094978.1_cds158  # ferns, Asplenium scolopendrium, matches Vicia onobrychioides (Fabaceae) 0/1350, own genus 215/1275
+PV006824.1_cds2  # ferns, Hymenasplenium riparium, matches Polystichum hartwegii (Dryopteridaceae) 0/1302, own genus 121/1302
+PV007026.1_cds2  # ferns, Diplazium lindbergii, matches Psilotum complanatum (Psilotaceae) 0/1295, own genus 215/1295
+PV006743.1_cds2  # ferns, Blechnum appendiculatum, matches Palhinhaea cernua (Lycopodiaceae) 1/1308, own genus 116/1260
+PV006899.1_cds2  # ferns, Alsophila firma, matches Asplenium serra (Aspleniaceae) 2/1308, own genus 165/1308
+PV006866.1_cds2  # ferns, Cyathea divergens, matches Cystopteris diaphana (Cystopteridaceae) 0/1308, own genus 119/1308
+PV006972.1_cds2  # ferns, Cyathea divergens, matches Aleuritopteris fallax (Pteridaceae) 0/1308, own genus 158/1308
+PV006732.1_cds2  # ferns, Cyathea myosuroides, matches Pecluma dispersa (Polypodiaceae) 0/1230, own genus 70/1308
+PV006721.1_cds2  # ferns, Cyathea schiedeana, matches Melpomene leptostoma (Polypodiaceae) 2/1308, own genus 70/1308
+PX170254.1_cds92  # ferns, Davallia trichomanoides, matches Lepisorus fortuni (Polypodiaceae) 1/1308, own genus 65/1425
+AF425101.1_cds2  # ferns, Homalosorus pycnocarpos, matches Dryopteris maximowiczii (Dryopteridaceae) 5/1290, own genus 76/1290
+KY073644.1_cds2  # ferns, Dryopteris inaequalis, matches Pteris tremula (Pteridaceae) 0/1271, own genus 150/1289
+EF463317.1_cds2  # ferns, Dryopteris remotepinnata, matches Gymnocarpium jessoense (Cystopteridaceae) 5/1278, own genus 67/1308
+PV007010.1_cds2  # ferns, Elaphoglossum glaucum, matches Phlegmariurus linifolius (Lycopodiaceae) 0/1164, own genus 203/1212
+PV006938.1_cds2  # ferns, Elaphoglossum paleaceum, matches Pteris preussii (Pteridaceae) 0/1284, own genus 129/1308
+PV007053.1_cds2  # ferns, Elaphoglossum peltatum, matches Selaginella martensii (Selaginellaceae) 1/1308, own genus 208/1212
+PV006781.1_cds2  # ferns, Elaphoglossum sartorii, matches Campyloneurum tenuipes (Polypodiaceae) 0/1308, own genus 124/1308
+PV006951.1_cds2  # ferns, Elaphoglossum setosum, matches Adiantum poiretii (Pteridaceae) 0/1308, own genus 129/1308
+PV006910.1_cds2  # ferns, Polystichum hartwegii, matches Hymenasplenium riparium (Aspleniaceae) 0/1250, own genus 109/1235
+PV007051.1_cds2  # ferns, Hymenophyllum pulchellum, matches Selaginella lineolata (Selaginellaceae) 0/1262, own genus 19/1220
+PV007065.1_cds2  # ferns, Hymenophyllum trapezoidale, matches Selaginella porphyrospora (Selaginellaceae) 0/1164, own genus 19/1220
+PV006814.1_cds2  # ferns, Lomariopsis recurvata, matches Olfersia cervina (Dryopteridaceae) 1/1242, own genus 97/1245
+PV006818.1_cds2  # ferns, Marattia weinmanniifolia, matches Dryopteris patula (Dryopteridaceae) 0/1308, own genus 206/1308
+MH159215.1_cds2  # ferns, Ascogrammitis anfractuosa, matches Polystichum revolutum (Dryopteridaceae) 0/1284, own genus 108/1270
+PV006986.1_cds2  # ferns, Campyloneurum angustifolium, matches Vittaria graminifolia (Pteridaceae) 2/1308, own genus 184/1308
+PV006826.1_cds2  # ferns, Pecluma atra, matches Phanerophlebia gastonyi (Dryopteridaceae) 0/1308, own genus 96/1252
+PV007037.1_cds2  # ferns, Pleopeltis fallax, matches Marattia weinmanniifolia (Marattiaceae) 0/1308, own genus 186/1308
+PV007017.1_cds2  # ferns, Pleopeltis lepidotricha, matches Huperzia sp. Schuettpelz 1760 (Lycopodiaceae) 0/1308, own genus 94/1113
+PV006863.1_cds2  # ferns, Pleopeltis plebeia, matches Macrothelypteris torresiana (Thelypteridaceae) 0/1212, own genus 94/1212
+PV007006.1_cds2  # ferns, Pleopeltis polylepis, matches Palhinhaea cernua (Lycopodiaceae) 3/1112, own genus 94/1113
+PV006995.1_cds2  # ferns, Pleopeltis villagranii, matches Didymoglossum krausii (Hymenophyllaceae) 3/1308, own genus 200/1308
+PV007052.1_cds2  # ferns, Scoliosorus ensiformis, matches Selaginella martensii (Selaginellaceae) 0/1250, own genus 299/1308
+DQ286012.1_cds2  # liverworts, Mannia androgyna, matches Exormotheca pustulosa (Exormothecaceae) 3/1263, own genus 50/1282
+MW429510.1_cds113  # liverworts, Fossombronia mylioides, matches Asterella wallichiana (Aytoniaceae) 4/1374, own genus 185/1386
+AB476571.1_cds2  # liverworts, Jungermannia sp. HM 842, matches Solenostoma truncatum (Solenostomataceae) 4/1425, own genus 31/1286
+FJ380761.1_cds2  # liverworts, Thysananthus spathulistipus, matches Frullania reptans (Frullaniaceae) 3/1338, own genus 137/1308
+DQ439701.1_cds2  # liverworts, Riccia fluitans, matches Mannia fragrans (Aytoniaceae) 4/1284, own genus 60/1294
+PV006820.1_cds2  # lycophytes, Lycopodiella alopecuroides, matches Polystichum sp. Schuettpelz 1570 (Dryopteridaceae) 0/1216, own genus 220/1214
+PV006741.1_cds2  # lycophytes, Palhinhaea cernua, matches Polypodium echinolepis (Polypodiaceae) 0/1308, own genus 243/1308
+PV007028.1_cds2  # lycophytes, Selaginella stellata, matches Diplazium lindbergii (Athyriaceae) 0/1279, own genus 236/1290
+LC493829.1_cds2  # mosses, Bonnosukea serrulata, matches Macrothamnium macrocarpum (Hylocomiaceae) 2/1332, own genus 40/1332
+AB332260.1_cds2  # mosses, Stereodon callichrous subsp. japonicus, matches Calliergonellopsis dieckii (Pylaisiaceae) 0/1425, own genus 21/1425
