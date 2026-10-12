@@ -6,3 +6,19 @@ AB491660.1_cds2
 KJ746598.1_cds214
 KJ746597.1_cds204
 AB491664.1_cds2
+# Photosynthetic pathway exemplars, so a 200-tip pilot exercises every state:
+# C4 (maize, sorghum, Flaveria trinervia, Amaranthus, Cyperus, Alloteropsis), C3 (rice,
+# Flaveria pringlei), C3-C4 (Flaveria ramosissima, Moricandia arvensis), CAM (pineapple,
+# Kalanchoe). select reads this file as a param: delete any existing pilot/ after editing.
+KF241980.1_cds95
+EF115542.1_cds121
+HQ534137.1_cds2
+KX279888.1_cds90
+MT473237.1_cds124
+KT281156.1_cds92
+AP006728.1_cds92
+HQ534133.1_cds2
+HQ534144.1_cds2
+MW279233.1_cds98
+AP014632.1_cds97
+MW206796.1_cds100

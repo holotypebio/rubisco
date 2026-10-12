@@ -5,7 +5,9 @@ The validator is the last gate before downstream tools treat every branch mutati
 observed substitution, so each failure mode it claims to catch is pinned here: a ref base
 that disagrees with the parent, an internal node that is not TreeTime's reconstruction,
 a tip that does not round-trip to the alignment, a malformed token, a CDS span that
-Auspice would drop, and an internal node the substitutions pipeline could not score.
+Auspice would drop, an internal node the substitutions pipeline could not score, and a
+reconstructed trait that is missing, outside the observed states, or overwrites an observed
+tip label.
 """
 
 import copy
@@ -154,3 +156,40 @@ def test_column_map_rejects_a_wrong_reference_or_partial_codon():
         column_map.build_map({"ref": "MSPQ"}, list(range(1, 13)), "ref", "MSPK")
     with pytest.raises(ValueError, match="partly kept"):
         column_map.build_map({"ref": "MS"}, [1, 2, 3, 4, 5], "ref", "MS")
+
+
+# --- reconstructed traits --------------------------------------------------------------
+
+def with_pathway(data, values):
+    for name, value in values.items():
+        find(data["tree"], name)["node_attrs"]["pathway"] = {"value": value}
+    return data
+
+
+PATHWAY = {"NODE_0000000": "C3", "NODE_0000001": "C4", "A": "C4", "B": "C4", "C": "C3"}
+TIPS = {"A": {"pathway": "C4"}, "B": {"pathway": "?"}, "C": {"pathway": "C3"}}
+
+
+def test_reconstructed_trait_passes_and_counts_imputed_tips():
+    errors, stats = validate_auspice.validate_traits(with_pathway(dataset(), PATHWAY), TIPS,
+                                                     ["pathway"])
+    assert errors == []
+    assert stats["pathway"]["tips_imputed"] == 1
+    assert stats["pathway"]["internal"] == {"C3": 1, "C4": 1}
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"C": "C4"}, "observed tips changed"),               # an observed label was overwritten
+    ({"NODE_0000001": "unknown"}, "never observed"),      # a state no tip carries
+])
+def test_reconstructed_trait_defects_are_caught(change, message):
+    errors, _ = validate_auspice.validate_traits(
+        with_pathway(dataset(), {**PATHWAY, **change}), TIPS, ["pathway"])
+    assert any(message in e for e in errors), errors
+
+
+def test_node_without_the_trait_fails():
+    data = with_pathway(dataset(), PATHWAY)
+    find(data["tree"], "B")["node_attrs"].pop("pathway")
+    errors, _ = validate_auspice.validate_traits(data, TIPS, ["pathway"])
+    assert any("lack pathway" in e for e in errors)

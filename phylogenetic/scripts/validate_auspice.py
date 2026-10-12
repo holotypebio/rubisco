@@ -24,11 +24,16 @@ Downstream usability
      per clade (the cost of --keep-overhangs on near-complete sequences).
   8. Raw and gzipped size, with the Nextstrain CLI's own compressor settings
      (zlib.compressobj(wbits=16+MAX_WBITS, memLevel=9)).
+Reconstructed traits (--traits with --tip-metadata)
+  9. Every node carries node_attrs.<trait>.value, from the states observed at tips, and
+     every tip with an observed label reconstructs to that label. Tips without one ('?')
+     carry an imputed state; they are counted, not failed.
 
 Usage:
     python validate_auspice.py --auspice auspice/rubisco-nt-full_rbcL.json \
         --ancestral results/rbcL/treetime/ancestral_sequences.fasta \
         --alignment results/rbcL/aligned.fasta --gene rbcL \
+        --traits pathway --tip-metadata results/rbcL/tip_metadata.tsv \
         --output results/rbcL/qc/validate.json --ok results/rbcL/validate.ok
 """
 
@@ -227,6 +232,54 @@ def validate(dataset, raw_bytes, ancestral, alignment, gene, max_unscoreable_fra
     return errors, stats
 
 
+def read_tip_traits(path, traits):
+    with open(path) as handle:
+        header = handle.readline().rstrip("\n").split("\t")
+        missing = [t for t in traits if t not in header]
+        if missing:
+            sys.exit(f"Error: {path} has no column {missing}")
+        index = [header.index(t) for t in traits]
+        return {fields[0]: {t: fields[i] for t, i in zip(traits, index)}
+                for fields in (line.rstrip("\n").split("\t") for line in handle)}
+
+
+def validate_traits(dataset, tip_traits, traits):
+    errors, stats = [], {}
+    nodes = list(iter_nodes(dataset["tree"]))
+    for trait in traits:
+        observed = {row[trait] for row in tip_traits.values()} - {"?"}
+        absent, outside, mismatched, imputed = [], [], [], 0
+        values = {"internal": {}, "tips": {}}
+        for node in nodes:
+            value = node.get("node_attrs", {}).get(trait, {}).get("value")
+            kind = "tips" if not node.get("children") else "internal"
+            if value is None:
+                absent.append(node["name"])
+                continue
+            values[kind][value] = values[kind].get(value, 0) + 1
+            if value not in observed:
+                outside.append(f"{node['name']}={value}")
+            if kind == "tips":
+                label = tip_traits.get(node["name"], {}).get(trait)
+                if label is None:
+                    mismatched.append(f"{node['name']} not in tip metadata")
+                elif label == "?":
+                    imputed += 1
+                elif label != value:
+                    mismatched.append(f"{node['name']}: {label} -> {value}")
+        if absent:
+            errors.append(f"{len(absent)} nodes lack {trait}, e.g. {absent[:3]}")
+        if outside:
+            errors.append(f"{len(outside)} nodes carry a {trait} state never observed, "
+                          f"e.g. {outside[:3]}")
+        if mismatched:
+            errors.append(f"{len(mismatched)} observed tips changed {trait}, e.g. {mismatched[:3]}")
+        stats[trait] = {"internal": dict(sorted(values["internal"].items())),
+                        "tips": dict(sorted(values["tips"].items())),
+                        "tips_imputed": imputed}
+    return errors, stats
+
+
 def iter_nodes(root):
     stack = [root]
     while stack:
@@ -242,6 +295,9 @@ def main():
     p.add_argument("--alignment", required=True)
     p.add_argument("--gene", default="rbcL")
     p.add_argument("--max-unscoreable-frac", type=float, default=0.005)
+    p.add_argument("--traits", nargs="*", default=[],
+                   help="reconstructed discrete traits to check (needs --tip-metadata)")
+    p.add_argument("--tip-metadata", help="tip metadata given to augur traits ('?' = missing)")
     p.add_argument("--output", required=True)
     p.add_argument("--ok", required=True)
     args = p.parse_args()
@@ -251,6 +307,12 @@ def main():
     dataset = json.loads(raw)
     errors, stats = validate(dataset, raw, read_fasta(args.ancestral), read_fasta(args.alignment),
                              args.gene, args.max_unscoreable_frac)
+    if args.traits:
+        if not args.tip_metadata:
+            sys.exit("Error: --traits needs --tip-metadata")
+        trait_errors, stats["traits"] = validate_traits(
+            dataset, read_tip_traits(args.tip_metadata, args.traits), args.traits)
+        errors += trait_errors
     stats["errors"] = errors
     stats["status"] = "ok" if not errors else "failed"
     with open(args.output, "w") as handle:

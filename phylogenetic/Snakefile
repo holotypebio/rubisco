@@ -15,10 +15,18 @@ This workflow:
    (mask_overhangs), reconstructs ancestral sequences with TreeTime (ancestral), sets any
    internal-node codon that is part gap to a whole-codon gap, and derives branch mutations
    from parent/child sequence differences (node_data)
-7. Exports Auspice v2 with clade traits and colors, derives amino-acid mutations, and
-   validates the result end to end (traits, colors, export, annotate, validate)
+7. Joins the current ingest annotations (photosynthetic pathway) onto the tree's tips and
+   reconstructs pathway with augur traits (tip_metadata, traits_pathway)
+8. Exports Auspice v2 with clade and pathway traits and colors, derives amino-acid
+   mutations, and validates the result end to end (traits, colors, export, annotate,
+   validate), then reports pathway transitions (pathway_qc)
 
-Usage (inside the odb conda env, which has famsa, VeryFastTree, augur and treetime):
+select reads ingest's metadata.tsv as ancient(): curating an annotation (ingest's pathway
+sidecar) reruns only steps 7-8, never the alignment or tree. A core ingest change still
+rebuilds, because ingest's export always rewrites sequences.fasta too; tip_metadata fails
+if the tree's metadata has drifted from ingest.
+
+Usage (inside the rubisco conda env, which has famsa, VeryFastTree, augur and treetime):
     # Pilot on a clade-stratified subsample, in its own working directory
     snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 
@@ -28,7 +36,8 @@ Usage (inside the odb conda env, which has famsa, VeryFastTree, augur and treeti
 Outputs (the protein and unfloored codon alignments are temp(): together ~8 GB at 62k tips,
 because FAMSA spreads a few sequences over tens of thousands of sparse columns):
 - results/rbcL/            floored alignment, trees, node data, column_map.tsv
-- results/rbcL/qc/         floor_by_clade.tsv, rooting.json, misplaced_tips.tsv, validate.json
+- results/rbcL/qc/         floor_by_clade.tsv, rooting.json, misplaced_tips.tsv, validate.json,
+                           pathway_transitions.tsv, pathway_summary.json
 - auspice/{dataset}.json   the final dataset (rubisco-nt-full_rbcL.json by default)
 """
 
@@ -73,13 +82,17 @@ rule all:
     input:
         f"{OUT}/validate.ok",
         f"{OUT}/column_map.tsv",
+        f"{OUT}/qc/pathway_summary.json",
 
 
 rule select:
     """Tree input: every ingest marker sequence minus the exclude list (pilot: a subsample)."""
     input:
         sequences = resolve(config["inputs"]["sequences"]),
-        metadata = resolve(config["inputs"]["metadata"]),
+        # ancient(): an annotation-only change to ingest metadata must not rebuild the tree.
+        # A core change still reaches select through sequences.fasta, which ingest's export
+        # rewrites on every run; tip_metadata catches any drift that slips past.
+        metadata = ancient(resolve(config["inputs"]["metadata"])),
         exclude = resolve(config["exclude"]),
     output:
         sequences = f"{OUT}/input/sequences.fasta",
@@ -423,6 +436,58 @@ rule traits:
         """
 
 
+rule tip_metadata:
+    """The tree's tips with the current ingest metadata, annotations refreshed."""
+    input:
+        tree_metadata = f"{OUT}/input/metadata.tsv",
+        ingest_metadata = resolve(config["inputs"]["metadata"]),
+    output:
+        metadata = f"{OUT}/tip_metadata.tsv",
+    params:
+        annotations = " ".join(config["annotations"]["columns"]),
+        traits = " ".join(config["annotations"]["traits"]),
+    log:
+        f"logs/{MARKER}/tip_metadata.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/tip_metadata.py \
+            --tree-metadata {input.tree_metadata:q} \
+            --ingest-metadata {input.ingest_metadata:q} \
+            --annotations {params.annotations} \
+            --traits {params.traits} \
+            --output {output.metadata:q}
+        """
+
+
+rule traits_pathway:
+    """Discrete trait reconstruction of the annotation traits (photosynthetic pathway)."""
+    input:
+        tree = f"{OUT}/tree.nwk",
+        metadata = f"{OUT}/tip_metadata.tsv",
+    output:
+        node_data = f"{OUT}/traits_pathway.json",
+    params:
+        columns = " ".join(config["annotations"]["traits"]),
+    log:
+        f"logs/{MARKER}/traits_pathway.txt"
+    benchmark:
+        f"benchmarks/{MARKER}/traits_pathway.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        AUGUR_RECURSION_LIMIT=100000 augur traits \
+            --tree {input.tree:q} \
+            --metadata {input.metadata:q} \
+            --metadata-id-columns {ID} \
+            --columns {params.columns} \
+            --confidence \
+            --output-node-data {output.node_data:q}
+        """
+
+
 rule colors:
     input:
         ordering = resolve("defaults/color_ordering.tsv"),
@@ -447,10 +512,11 @@ rule colors:
 rule export:
     input:
         tree = f"{OUT}/tree.nwk",
-        metadata = f"{OUT}/input/metadata.tsv",
+        metadata = f"{OUT}/tip_metadata.tsv",
         branch_lengths = f"{OUT}/branch_lengths.json",
         nt_muts = f"{OUT}/nt_muts.json",
         traits = f"{OUT}/traits.json",
+        traits_pathway = f"{OUT}/traits_pathway.json",
         colors = f"{OUT}/colors.tsv",
         auspice_config = resolve("defaults/auspice_config.json"),
         description = resolve("defaults/description.md"),
@@ -471,6 +537,7 @@ rule export:
             --metadata {input.metadata:q} \
             --metadata-id-columns {ID} \
             --node-data {input.branch_lengths:q} {input.nt_muts:q} {input.traits:q} \
+                {input.traits_pathway:q} \
             --colors {input.colors:q} \
             --auspice-config {input.auspice_config:q} \
             --description {input.description:q} \
@@ -509,11 +576,13 @@ rule validate:
         auspice = AUSPICE,
         sequences = f"{OUT}/ancestral_harmonised.fasta",
         alignment = f"{OUT}/aligned.fasta",
+        tip_metadata = f"{OUT}/tip_metadata.tsv",
     output:
         report = f"{OUT}/qc/validate.json",
         ok = f"{OUT}/validate.ok",
     params:
         max_unscoreable = config["validate"]["max_unscoreable_frac"],
+        traits = " ".join(config["annotations"]["traits"]),
     log:
         f"logs/{MARKER}/validate.txt"
     shell:
@@ -526,8 +595,34 @@ rule validate:
             --alignment {input.alignment:q} \
             --gene {MARKER} \
             --max-unscoreable-frac {params.max_unscoreable} \
+            --traits {params.traits} \
+            --tip-metadata {input.tip_metadata:q} \
             --output {output.report:q} \
             --ok {output.ok:q}
+        """
+
+
+rule pathway_qc:
+    """Pathway transitions in the validated JSON, against the labelled lineages."""
+    input:
+        ok = f"{OUT}/validate.ok",
+        auspice = AUSPICE,
+        tip_metadata = f"{OUT}/tip_metadata.tsv",
+    output:
+        transitions = f"{OUT}/qc/pathway_transitions.tsv",
+        summary = f"{OUT}/qc/pathway_summary.json",
+    log:
+        f"logs/{MARKER}/pathway_qc.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/pathway_transitions.py \
+            --auspice {input.auspice:q} \
+            --tip-metadata {input.tip_metadata:q} \
+            --trait pathway \
+            --transitions {output.transitions:q} \
+            --summary {output.summary:q}
         """
 
 

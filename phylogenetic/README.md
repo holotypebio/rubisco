@@ -41,9 +41,38 @@ cd .. && pytest
 | `ancestral` | `treetime ancestral --keep-overhangs` (joint ML, GTR inferred) on that alignment |
 | `node_data` | `scripts/sequences_to_node_data.py`: makes internal-node codons whole gaps or whole bases, and computes mutations by diffing parent/child sequences |
 | `traits`, `colors` | clade reconstruction for colouring internal branches |
+| `tip_metadata` | `scripts/tip_metadata.py`: the tree's tips with the current ingest metadata. It refreshes the annotation columns (`annotations.columns`), turns blank traits into `?`, and fails if any core column has drifted from ingest (a stale `select`) |
+| `traits_pathway` | `augur traits --confidence` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM) |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
 | `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates |
 | `validate` | `scripts/validate_auspice.py`: end-to-end checks (below) |
+| `pathway_qc` | `scripts/pathway_transitions.py`: every branch where the reconstructed pathway changes, and C4 origins against the labelled lineages (`qc/pathway_transitions.tsv`, `qc/pathway_summary.json`) |
+
+## Photosynthetic pathway
+
+Ingest labels each tip C3, C4, C3-C4 or CAM, or leaves it blank, from literature rule tables
+(`../ingest/defaults/pathway/README.md`). Here `traits_pathway` reconstructs the trait at every
+node with TreeTime's mugration model.
+- **Blank tips** become `?` (missing) and receive an imputed state. Their `pathway_basis` is
+  `unresolved`.
+- **Observed tips** keep their label; `validate` checks this.
+- **Auspice output:** `pathway` is a coloring and a filter, and `pathway_basis` and
+  `pathway_lineage` appear in the tip panel. All six `pathway*` columns stay in ingest's
+  metadata.tsv.
+
+**Curating without rebuilding the tree.** `select` reads ingest's metadata.tsv as
+`ancient()`, so a change to annotation columns alone reruns `tip_metadata` through
+`pathway_qc` (a few minutes) and never the alignment, tree or ancestral reconstruction.
+- A core ingest change still rebuilds, because ingest's `export` always rewrites
+  `sequences.fasta`.
+- `tip_metadata` fails if the tree's metadata ever drifts from the current ingest metadata.
+- This ancient-input trick relies on that coupling. Rerun `select` explicitly
+  (`snakemake -R select`) if the core metadata changes some other way.
+
+`qc/pathway_summary.json` counts transitions and C4 origins against the sampled Sage (2016)
+lineages. Ideally each lineage gives one origin. Origins are also split by how their tips were
+labelled, because labels at lineage and default level follow NCBI clades and partly build in
+that agreement.
 
 ## Departures from the bac120 nt-full recipe
 

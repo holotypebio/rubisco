@@ -71,6 +71,14 @@ ancestral:
 traits:
   columns: [clade]
 
+# Columns ingest appends to its marker metadata after the core (trait sidecars). They are
+# refreshed from the current ingest metadata without rebuilding the tree (tip_metadata);
+# `traits` are reconstructed with augur traits, blanks counting as missing.
+annotations:
+  columns: [pathway, pathway_basis, pathway_taxon, pathway_lineage, pathway_source,
+            pathway_detail]
+  traits: [pathway]
+
 export:
   title: "rbcL nt-full phylogeny (green plants)"
 

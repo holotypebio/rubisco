@@ -30,3 +30,20 @@ across Viridiplantae (land plants and green algae).
 
 **Coordinates.** Positions are in the final codon alignment. `column_map.tsv` in the build outputs
 maps each codon to spinach rbcL (NP_054944.1) residue numbers.
+
+**Photosynthetic pathway.** Each tip is labelled **C3**, **C4**, **C3-C4** (C2 and C4-like
+intermediates) or **CAM** from published sources, joined on NCBI taxonomy:
+- the C4 lineages and genera of Sage (2016, *J Exp Bot* 67:4039);
+- grass genera and *Panicum* species from Osborne et al. (2014, *New Phytol* 204:441);
+- C3-C4 species from Lundgren & Christin (2017, *J Exp Bot* 68:241);
+- CAM genera from Gilman et al. (2023, *Ann Bot* 132:627);
+- species-level surveys of sedges, bromeliads, *Euploca*, *Euphorbia*, *Suaeda*, *Atriplex* and
+  Salsoleae.
+
+**How labels are assigned:**
+- Outside every listed C4 or CAM lineage a tip is C3 by default; `pathway_basis` records how
+  each label was reached.
+- Tips in genera with mixed pathways and no species-level record are left unlabelled.
+- Ancestral states, including imputed states for unlabelled tips, are reconstructed with
+  `augur traits` (TreeTime mugration).
+

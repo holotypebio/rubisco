@@ -8,6 +8,10 @@
     {
       "name": "NCBI Taxonomy",
       "url": "https://www.ncbi.nlm.nih.gov/taxonomy"
+    },
+    {
+      "name": "Photosynthetic pathway: Sage 2016 and others (ingest/defaults/pathway)",
+      "url": "https://doi.org/10.1093/jxb/erw156"
     }
   ],
   "colorings": [
@@ -20,6 +24,29 @@
       "key": "clade",
       "title": "Clade",
       "type": "categorical"
+    },
+    {
+      "key": "pathway",
+      "title": "Photosynthetic pathway",
+      "type": "categorical",
+      "scale": [
+        [
+          "C3",
+          "#4A7EBB"
+        ],
+        [
+          "C3-C4",
+          "#D9A93B"
+        ],
+        [
+          "C4",
+          "#D2553C"
+        ],
+        [
+          "CAM",
+          "#4F9D69"
+        ]
+      ]
     },
     {
       "key": "order",
@@ -54,6 +81,9 @@
   },
   "filters": [
     "clade",
+    "pathway",
+    "pathway_basis",
+    "pathway_lineage",
     "order",
     "family",
     "tier",
@@ -75,7 +105,9 @@
     "geo_loc_name",
     "collection_date",
     "n_in_group",
-    "n_identical"
+    "n_identical",
+    "pathway_basis",
+    "pathway_lineage"
   ],
   "panels": [
     "tree",
