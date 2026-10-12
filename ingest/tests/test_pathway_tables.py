@@ -4,8 +4,9 @@ Checks on the vendored pathway rule tables in defaults/pathway/.
 Guards against: a malformed or half-edited table (wrong columns, unknown states, tabs or
 quotes that break pandas-based metadata readers), a citation key with no entry in
 sources.tsv, the same taxon listed twice in one table, an 'absent' or accession rule outside
-curated.tsv, and a lost row in the hand transcription of Sage (2016), whose totals the paper
-states (79 eudicot, 321 grass, 16 sedge and 2 Hydrocharitaceae genera; 418 in all).
+curated.tsv, a source missing from the top-level README listing, and a lost row in the hand
+transcription of Sage (2016), whose totals the paper states (79 eudicot, 321 grass, 16 sedge
+and 2 Hydrocharitaceae genera; 418 in all).
 """
 
 import csv
@@ -75,3 +76,12 @@ def test_curated_has_the_root_default():
     rows = read(os.path.join(PATHWAY_DIR, "rules", assign_pathway.CURATED))
     root = [r for r in rows if r["taxon"] == "Viridiplantae"]
     assert len(root) == 1 and root[0]["pathway"] == "C3" and root[0]["rank"] == "kingdom"
+
+
+def test_every_source_is_cited_in_the_top_level_readme():
+    """The README's data-source listing is what people cite from; keep it complete."""
+    with open(os.path.join(PATHWAY_DIR, "..", "..", "..", "README.md")) as handle:
+        readme = handle.read()
+    for row in SOURCES:
+        assert f"`{row['key']}`" in readme, row["key"]
+        assert row["doi"] and row["doi"] in readme, row["key"]

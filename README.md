@@ -98,6 +98,64 @@ delete it to "refresh" the data: a new snapshot belongs in a new working directo
   in the substitutions repo is `rubisco-nt-full-rbcL`, all hyphens, like
   `bac120-nt-full-cyano-PF00380.20`. That key namespaces node ids, so never rename it.
 
+## Data sources and citation
+
+Every external dataset the build uses is listed here. The DOIs were checked against Crossref
+on 2026-10-12. Cite the sources that feed the outputs you use.
+
+### Sequences, taxonomy and reference
+
+| source | what the build uses | snapshot / version | cite |
+|---|---|---|---|
+| NCBI Nucleotide (GenBank + RefSeq) | rbcL records for `rbcL[Gene Name] AND txid33090[Organism:exp]` | snapshot `2026-10-09`, query run 2026-10-09T03:05:43Z, 332,600 records | Sayers EW et al. (2025) GenBank 2025 update. *Nucleic Acids Res* 53:D56–D61. [doi:10.1093/nar/gkae1114](https://doi.org/10.1093/nar/gkae1114) |
+| NCBI Taxonomy | `new_taxdump.tar.gz`: ranks, lineages and synonyms for taxonomy and pathway name resolution | retrieved 2026-10-09T03:03:45Z, md5 `2cd3d4b09e760972c5d198e185bb8cb3` | Schoch CL et al. (2020) NCBI Taxonomy: a comprehensive update on curation, resources and tools. *Database* 2020:baaa062. [doi:10.1093/database/baaa062](https://doi.org/10.1093/database/baaa062) |
+| Spinach rbcL reference | `NC_002202.1:53825-55252` and `NP_054944.1`: QC alignment and residue numbering | fetched 2026-10-08 | the NCBI accessions |
+
+### Photosynthetic pathway labels
+
+These sources supply the `pathway` columns, through the rule tables in
+`ingest/defaults/pathway/`.
+- `ingest/defaults/pathway/sources.tsv` is the machine-readable version of this table.
+- `ingest/defaults/pathway/README.md` records how each table was derived and the checksums of
+  the raw files.
+
+| key | citation | DOI | used for | licence |
+|---|---|---|---|---|
+| `sage2016` | Sage RF (2016) A portrait of the C4 photosynthetic family on the 50th anniversary of its discovery: species number, evolutionary lineages, and Hall of Fame. *J Exp Bot* 67:4039–4056. Tables S1, S2 | [10.1093/jxb/erw156](https://doi.org/10.1093/jxb/erw156) | all 418 C4 genera and the 61 C4 lineages; the basis of the C3 default | © all rights reserved; facts transcribed |
+| `osborne2014` | Osborne CP, Salomaa A, Kluyver TA, Visser V, Kellogg EA, Morrone O, Vorontsova MS, Clayton WD, Simpson DA (2014) A global database of C4 photosynthesis in grasses. *New Phytol* 204:441–446. Tables S3, S4 | [10.1111/nph.12942](https://doi.org/10.1111/nph.12942) | every grass genus; *Panicum* s.l. species | Wiley supplement; facts derived |
+| `lundgren2017` | Lundgren MR, Christin PA (2017) Despite phylogenetic effects, C3–C4 lineages bridge the ecological gap to C4 photosynthesis. *J Exp Bot* 68:241–254. Table S2 | [10.1093/jxb/erw451](https://doi.org/10.1093/jxb/erw451) | C3–C4 intermediates and their C3 and C4 sister species | CC BY 4.0 |
+| `schussler2017` | Schüssler C, Freitag H, Koteyeva N, Schmidt D, Edwards G, Voznesenskaya E, Kadereit G (2017) Molecular phylogeny and forms of photosynthesis in tribe Salsoleae (Chenopodiaceae). *J Exp Bot* 68:207–223. Tables 1, 2 | [10.1093/jxb/erw432](https://doi.org/10.1093/jxb/erw432) | Salsoleae species (C3, C3–C4, C4) | CC BY 4.0 |
+| `gilman2023` | Gilman IS, Smith JAC, Holtum JAM, Sage RF, Silvera K, Winter K, Edwards EJ (2023) The CAM lineages of planet Earth. *Ann Bot* 132:627–654. Table S3 ([github.com/isgilman/CAM-diversity](https://github.com/isgilman/CAM-diversity)) | [10.1093/aob/mcad135](https://doi.org/10.1093/aob/mcad135) | CAM genera, by Gilman's bins | MIT (data repository) |
+| `crayn2015` | Crayn DM, Winter K, Schulte K, Smith JAC (2015) Photosynthetic pathways in Bromeliaceae: phylogenetic and ecological significance of CAM and C3 based on carbon isotope ratios for 1893 species. *Bot J Linn Soc* 178:169–221. Data: [doi:10.5061/dryad.t2m46](https://doi.org/10.5061/dryad.t2m46) | [10.1111/boj.12275](https://doi.org/10.1111/boj.12275) | bromeliad species, C3 or CAM | CC0 (data) |
+| `bruhl2007` | Bruhl JJ, Wilson KL (2007) Towards a comprehensive survey of C3 and C4 photosynthetic pathways in Cyperaceae. *Aliso* 23:99–148. Appendix 1 | [10.5642/aliso.20072301.11](https://doi.org/10.5642/aliso.20072301.11) | sedge species | open access |
+| `frohlich2022` | Frohlich MW, Sage RF, Craven LA, Schuster S, Gigot G, Hilger HH, Akhani H, Mahdavi P, Luebert F, Weigend M, Thulin M, Doyle JJ, Doyle JL, Vogan P, Forrest A, Fulcher TK, Devey DS, Chase MW (2022) Molecular phylogenetics of *Euploca* (Boraginaceae): homoplasy in many characters, including the C4 photosynthetic pathway. *Bot J Linn Soc* 199:497–537. Table S1 | [10.1093/botlinnean/boab082](https://doi.org/10.1093/botlinnean/boab082) | *Euploca* and *Heliotropium* species, from δ13C | CC BY |
+| `horn2014` | Horn JW, Xi Z, Riina R, Peirson JA, Yang Y, Dorsey BL, Berry PE, Davis CC, Wurdack KJ (2014) Evolutionary bursts in *Euphorbia* (Euphorbiaceae) are linked with photosynthetic pathway. *Evolution* 68:3485–3504. Table S3 | [10.1111/evo.12534](https://doi.org/10.1111/evo.12534) | *Euphorbia* species (C3-like or CAM), from δ13C | Wiley supplement; facts derived |
+| `schutze2003` | Schütze P, Freitag H, Weising K (2003) An integrated molecular and morphological study of the subfamily Suaedoideae Ulbr. (Chenopodiaceae). *Plant Syst Evol* 239:257–286. Table 1 and text | [10.1007/s00606-003-0013-2](https://doi.org/10.1007/s00606-003-0013-2) | *Suaeda* species, by section | Springer; facts transcribed |
+| `kadereit2010` | Kadereit G, Mavrodiev EV, Zacharias EH, Sukhorukov AP (2010) Molecular phylogeny of Atripliceae (Chenopodioideae, Chenopodiaceae): implications for systematics, biogeography, flower and fruit evolution, and the origin of C4 photosynthesis. *Am J Bot* 97:1664–1687 | [10.3732/ajb.1000169](https://doi.org/10.3732/ajb.1000169) | the 7 *Atriplex* species the text names as C3 or C4 | facts transcribed |
+| `mckown2005` | McKown AD, Moncalvo JM, Dengler NG (2005) Phylogeny of *Flaveria* (Asteraceae) and inference of C4 photosynthesis evolution. *Am J Bot* 92:1911–1928 | [10.3732/ajb.92.11.1911](https://doi.org/10.3732/ajb.92.11.1911) | the C4-like *Flaveria* species (labelled C3–C4) | cited in `curated.tsv` |
+
+**Validation only.** These were used to cross-check the labels; neither feeds any output.
+- Kattge J, Bönisch G, Günther A, Wright I, Zanne A, Wirth C, Reich PB & TRY Consortium (2012).
+  TRY Categorical Traits Look-up Table, [doi:10.17871/TRY.3](https://doi.org/10.17871/TRY.3).
+  Licence CC BY 3.0.
+- Parto S, Lartillot N (2018). Molecular adaptation in Rubisco: discriminating between
+  convergent evolution and positive selection using mechanistic and classical codon models.
+  *PLOS ONE* 13:e0192697, table S3,
+  [doi:10.1371/journal.pone.0192697](https://doi.org/10.1371/journal.pone.0192697).
+
+### Software
+
+Versions are pinned in `environment.yml`:
+
+| tool (version) | citation |
+|---|---|
+| augur (34.1.4) | Huddleston J et al. (2021) *J Open Source Softw* 6:2906, [doi:10.21105/joss.02906](https://doi.org/10.21105/joss.02906) |
+| TreeTime (0.12.1) | Sagulenko P, Puller V, Neher RA (2018) *Virus Evol* 4:vex042, [doi:10.1093/ve/vex042](https://doi.org/10.1093/ve/vex042) |
+| FAMSA (2.4.1) | Deorowicz S, Debudaj-Grabysz A, Gudyś A (2016) *Sci Rep* 6:33964, [doi:10.1038/srep33964](https://doi.org/10.1038/srep33964) |
+| VeryFastTree (4.0.5) | Piñeiro C, Abuín JM, Pichel JC (2020) *Bioinformatics* 36:4658–4659, [doi:10.1093/bioinformatics/btaa582](https://doi.org/10.1093/bioinformatics/btaa582) |
+| Snakemake (9.27.0) | Mölder F et al. (2021) *F1000Research* 10:33, [doi:10.12688/f1000research.29032.2](https://doi.org/10.12688/f1000research.29032.2) |
+| Biopython (1.88) | Cock PJA et al. (2009) *Bioinformatics* 25:1422–1423, [doi:10.1093/bioinformatics/btp163](https://doi.org/10.1093/bioinformatics/btp163) |
+
 ## Related repositories
 
 - **[bac120](https://github.com/pegasus-research/bac120)**: this repo began as a copy of bac120
