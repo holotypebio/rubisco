@@ -33,12 +33,12 @@ Each workflow has its own README with the full method, decisions and outputs:
 | NCBI records matching the query | 332,600 |
 | records archived (40 records over 2 Mb skipped: nuclear chromosomes and scaffolds) | 332,560 |
 | rbcL CDS candidates | 326,483 |
-| complete (`core`) / `near_complete` / `partial` / `excluded` | 72,443 / 39,449 / 198,310 / 16,281 |
-| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 62,318 |
-| codon alignment | 500 codons (1,500 nt) |
-| internal nodes the substitutions pipeline cannot score | 0.15% (54 of 36,478) |
-| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 62,335) | 57,573 / 1,772 / 1,096 / 36 / 1,858 |
-| C4 origins on the tree (51 Sage lineages sampled) | 62, with 18 C4→C3 reversals |
+| complete (`core`) / `near_complete` / `partial` / `excluded` | 72,443 / 39,450 / 198,310 / 16,280 |
+| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 61,399 |
+| codon alignment | 492 codons (1,476 nt) |
+| internal nodes the substitutions pipeline cannot score | 0.13% (46 of 36,293) |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,416) | 56,736 / 1,763 / 1,071 / 35 / 1,811 |
+| C4 origins on the tree (51 Sage lineages sampled) | 61, with 18 C4→C3 reversals |
 
 ## Quick start
 
@@ -80,9 +80,9 @@ delete it to "refresh" the data: a new snapshot belongs in a new working directo
 
 ## Using the output
 
-- **Coordinates.** Positions are in the 1,500-nt codon alignment. `phylogenetic/results/rbcL/column_map.tsv`
-  maps each codon to spinach rbcL (`NP_054944.1`) residue numbers: residue 309 is nt 946–948 and
-  residue 328 is nt 1003–1005.
+- **Coordinates.** Positions are in the 1,476-nt codon alignment, whose codon 1 is spinach Met1. `phylogenetic/results/rbcL/column_map.tsv`
+  maps each codon to spinach rbcL (`NP_054944.1`) residue numbers: residue 309 is nt 925–927 and
+  residue 328 is nt 982–984.
 - **Divergence units.** `div` is in **nucleotide** substitutions per site; the median root-to-tip
   is about 3.1. The bac120 datasets used amino-acid units, so divergence thresholds tuned on them
   (e.g. `max_divergence: 1.0` in the substitutions pipeline) need recalibrating.

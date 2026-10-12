@@ -10,10 +10,12 @@ direct parent/child sequence diff, for two reasons found in the pilot:
    not a codon; downstream drops it, but it is still a frame defect in the dataset. Here
    every internal-node codon containing a gap becomes a whole-codon gap ("gap wins").
    That loses data and never invents a base.
-2. Tip mutations are computed against each tip's ALIGNED row, so tips rebuild exactly
-   (overhang gaps included) whether or not TreeTime was run with --keep-overhangs. Tip
-   positions holding N or another ambiguity code produce no token, matching TreeTime's
-   own report_ambiguous=False, so the tip keeps its parent's base there.
+2. Tip mutations are computed against each tip's row of the ASR input (mask_overhangs),
+   where a partial end is N and an end past an annotated start or stop is a real gap.
+   N and other ambiguity codes produce no token (TreeTime's report_ambiguous=False), so a
+   tip carries its parent's reconstructed bases where it was not sequenced: the maximum-
+   likelihood state of an unobserved base, and a full-length CDS for downstream models
+   rather than a truncated one. Observed bases and real gaps rebuild exactly.
 
 Tokens are <parent><1-based position><child> over A/C/G/T/-. Writes the node-data JSON
 (annotations.nuc, nodes.<name>.muts, reference.nuc) and the harmonised internal-node
@@ -21,7 +23,7 @@ sequences, which the validator compares against.
 
 Usage:
     python sequences_to_node_data.py --tree tree.nwk \
-        --ancestral treetime/ancestral_sequences.fasta --alignment aligned.fasta \
+        --ancestral treetime/ancestral_sequences.fasta --alignment aligned_for_asr.fasta \
         --output nt_muts.json --harmonised ancestral_harmonised.fasta --stats stats.json
 """
 

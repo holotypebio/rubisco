@@ -9,9 +9,9 @@ under ~150 lines: invariants, traps and measured constants only.
 | layer | state (2026-10-12) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
-| ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 62,335 tips |
-| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 57,573 C3 / 1,772 C4 / 1,096 CAM / 36 C3-C4 / 1,858 blank (24 suspect) of 62,335 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 62,318 tips (17 excluded), `validate.ok`; `pathway` on every node, 62 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
+| ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,416 tips |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,736 C3 / 1,763 C4 / 1,071 CAM / 35 C3-C4 / 1,811 blank (24 suspect) of 61,416 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,399 tips (17 excluded), 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 61 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -84,8 +84,9 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 - A comments-only `config.yaml` loads as null and Snakemake rejects it. Keep `{}` in it.
 
 **Annotations**
-- Some annotators start rbcL at an upstream ATG (e.g. `MSCREGL…`), giving N-terminal
-  extensions: 8.4% occupancy in alignment codons 1–7.
+- Plastome annotators often start rbcL at an upstream ATG (`MSCREGL…`); untrimmed it toggled
+  across the tree (10% of ancestors, residue numbers +7). Extraction trims to the Met aligned
+  with spinach Met1 (`n_term_trimmed`: 14,679 of 14,709; no Met in the other 30).
 - The C-terminal length varies naturally: 475–486+ aa.
 
 **Tools**
@@ -114,10 +115,10 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   Prasinodermophyta and unassigned tips are neutral. The rule fails above
   `max_misplaced_frac`; there is no silent midpoint fallback.
 - **Terminal gaps** (`ancestral.overhangs: completeness`): N only at ends ingest marks
-  partial; a real gap past an annotated start or stop.
-  - All-gap (bac120 `--keep-overhangs`) lost 39–77% of terminal codons at internal nodes.
-  - All-missing imputed tails, and codon-blind ASR stitched stops into 11% of internal nodes.
-  - Now 0.15% unscoreable, and codons across spinach's whole span are ~100% scoreable.
+  partial; a real gap past an annotated start or stop. Tips are diffed against that ASR
+  input, so their unobserved ends take the parent's bases (full-length CDS for models).
+  - All-gap lost 39–77% of terminal codons at internal nodes; all-missing imputed tails and
+    stitched stops into 11% of internal nodes. Now ~0.15% unscoreable.
 - **Codon harmonisation:** any internal-node codon that is part gap becomes `---`. Data is
   lost, never invented.
 - **Floor:** 0.1% occupancy (2% would delete insertions private to clades under 1,247 tips).

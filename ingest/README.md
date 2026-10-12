@@ -155,6 +155,14 @@ boundaries across Viridiplantae.
 
 - **`reasons`** lists every gate a candidate failed (`;`-joined), so a threshold can be
   revisited from the metadata alone, without re-reading the archive.
+- **N-terminal extensions are trimmed.** Plastome annotators often start rbcL at an upstream
+  ATG (`MSCREGL…` before `MSPQTETK…`). When the reference alignment reports an extension and
+  the residue aligned to spinach Met1 is Met, the analysis CDS starts there.
+  - `n_term_trimmed` gives the codons removed: 14,679 candidates, 7 codons in 96% of them.
+  - `n_term_extension` and the other alignment metrics still describe the record as
+    annotated.
+  - Left in, the extension toggled on and off across the reconstruction and put a 7-residue
+    prefix into 10% of ancestors.
 - **`flags`** are informational and never change a tier: `alternative_start`,
   `transl_table_default`, `n_terminal_extension`, `c_terminal_extension`,
   `length_outside_screen` (outside 1,350–1,500 nt), `no_annotated_translation`,

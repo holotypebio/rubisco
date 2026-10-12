@@ -321,3 +321,32 @@ def test_refseq_comment_identical_to_wording():
 def test_unverified_title():
     text = plus_record(definition="UNVERIFIED: Foo bar rbcL gene, complete cds.")
     assert rbcl_cds.record_info(parse_genbank(text))["unverified"] is True
+
+
+def test_upstream_start_extension_is_trimmed_to_the_canonical_start():
+    """MSCREGL... is an annotator's upstream start: the analysis CDS starts at Met1 instead."""
+    extension = "ATGTCATGCAGAGAAGGTCTT"                       # M S C R E G L
+    analysis = extension + SPINACH_CDS[:-3]
+    seqs = {"analysis": analysis, "protein": "MSCREGL" + SPINACH_PROTEIN}
+    row = {"five_prime_complete": True, **ALIGNER.align(seqs["protein"])}
+    rbcl_cds.trim_n_terminal_extension(row, seqs)
+    assert row["n_term_trimmed"] == 7
+    assert seqs["analysis"] == SPINACH_CDS[:-3] and seqs["protein"] == SPINACH_PROTEIN
+    assert row["analysis_length"] == len(SPINACH_CDS) - 3
+    assert row["start_codon"] == "ATG" and row["seq_hash"] == rbcl_cds.seq_hash(SPINACH_CDS[:-3])
+    assert row["n_term_extension"] == 7                       # metrics still describe the record
+
+
+def test_extension_without_met_at_the_reference_start_is_kept():
+    seqs = {"analysis": "ATGTCATGC" + "CTG" + SPINACH_CDS[3:-3],
+            "protein": "MSC" + "L" + SPINACH_PROTEIN[1:]}
+    row = {"five_prime_complete": True, "n_term_extension": 3}
+    rbcl_cds.trim_n_terminal_extension(row, seqs)
+    assert row["n_term_trimmed"] == 0 and seqs["protein"].startswith("MSCL")
+
+
+def test_no_extension_trims_nothing():
+    seqs = {"analysis": SPINACH_CDS[:-3], "protein": SPINACH_PROTEIN}
+    row = {"n_term_extension": 0}
+    rbcl_cds.trim_n_terminal_extension(row, seqs)
+    assert row["n_term_trimmed"] == 0 and seqs["protein"] == SPINACH_PROTEIN

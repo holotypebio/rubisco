@@ -86,7 +86,7 @@ METADATA_COLUMNS = [
     "internal_stops", "translation_check", "translation_differences",
     "translation_first_difference", "ref_identity", "ref_aligned_aa", "ref_aa_start",
     "ref_aa_end", "qry_aa_start", "qry_aa_end", "ref_coverage", "n_term_extension",
-    "c_term_extension",
+    "c_term_extension", "n_term_trimmed",
     # outcome
     "tier", "reasons", "flags", "seq_hash", "technical_duplicate_of", "species_key",
     "representative_id", "is_representative", "collapse_reason", "n_in_group", "n_identical",

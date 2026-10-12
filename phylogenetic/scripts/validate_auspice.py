@@ -13,8 +13,9 @@ Reconstruction round-trip
   4. Every node is rebuilt from root_sequence.nuc plus cumulative branch mutations, and
      each token's ref base must equal the parent's base.
   5. Internal nodes must equal TreeTime's ancestral_sequences.fasta byte for byte.
-  6. Tips must equal their row of the input alignment at every position where the row
-     is not N or another ambiguity code (those carry no reported mutation), gaps included.
+  6. Tips must equal their row of the ASR input alignment at every position where the row
+     is not N or another ambiguity code, gaps included. N marks a partial end (or an
+     ambiguous base): there the tip carries its parent's reconstructed base instead.
 Downstream usability
   7. Each internal node, as the parent of its branches, is scored the way the
      substitutions pipeline does (parent_orf_and_map): only all-ACGT codons count, one
@@ -32,7 +33,7 @@ Reconstructed traits (--traits with --tip-metadata)
 Usage:
     python validate_auspice.py --auspice auspice/rubisco-nt-full_rbcL.json \
         --ancestral results/rbcL/treetime/ancestral_sequences.fasta \
-        --alignment results/rbcL/aligned.fasta --gene rbcL \
+        --alignment results/rbcL/aligned_for_asr.fasta --gene rbcL \
         --traits pathway --tip-metadata results/rbcL/tip_metadata.tsv \
         --output results/rbcL/qc/validate.json --ok results/rbcL/validate.ok
 """

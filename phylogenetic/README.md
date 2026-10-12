@@ -97,9 +97,8 @@ that agreement.
 - **Strict back-translation.** A mismatch between protein and CDS is fatal; odb padded with N
   and skipped missing IDs.
 - **Terminal gaps by end completeness.** bac120 ran `--keep-overhangs`, making every
-  terminal gap a gap state, because tips rebuilt from root + mutations inherited ancestral
-  bases in their unobserved ends. Here tip mutations are computed against each tip's aligned
-  row, so tips rebuild exactly in any mode, and the choice only affects internal nodes:
+  terminal gap a gap state. Here the choice only affects internal nodes; tips are handled
+  separately (below):
   - **all gaps (bac120):** only 23–61% of terminal codons were scoreable at internal nodes
     in the 2,000-tip pilot;
   - **all missing:** imputed C-terminal tails and upstream-start extensions into ancestors.
@@ -108,6 +107,14 @@ that agreement.
 
   The default (`ancestral.overhangs: completeness`) writes N only at ends that ingest marks
   partial. At ends where the CDS starts or stops, the gap is real (the protein is absent).
+- **Tips' unobserved ends are imputed.** Tip mutations are computed against each tip's row of
+  that ASR input (`aligned_for_asr.fasta`), so N produces no token. Where a tip was not
+  sequenced, it carries its parent's reconstructed bases: the maximum-likelihood state, and a
+  full-length CDS for protein models rather than an apparently truncated one.
+  - Real gaps past an annotated start or stop still rebuild exactly.
+  - Before this, unobserved ends were written as gaps: 849,799 codon-level "changes to gap"
+    on tip branches, which `build_substitutions` dropped as indels but Auspice displayed.
+  - The validator checks tips against the same ASR input.
 - **Codon-harmonised node data.** TreeTime treats a gap as a fifth state independently in
   each column. In the pilot, the root came out with codons such as `GG-` next to the gene
   ends. Any internal-node codon that is part gap becomes `---` (data is lost, never invented),

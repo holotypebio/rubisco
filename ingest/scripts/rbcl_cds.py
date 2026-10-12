@@ -222,6 +222,36 @@ def align_to_reference(aligner, reference: str, protein: str) -> dict:
     }
 
 
+def trim_n_terminal_extension(row: dict, seqs: dict):
+    """Cut an annotator's upstream-start extension back to the canonical start, in place.
+
+    Plastome annotators often start rbcL at an upstream ATG (MSCREGL... before MSPQTETK...).
+    That is not rbcL protein, and left in the alignment it toggled on and off across the tree,
+    putting a 7-residue prefix into ~10% of reconstructed ancestors. When the reference alignment
+    reports an N-terminal extension of k residues and residue k+1 (the one aligned to the
+    reference's Met1) is Met, the analysis CDS and protein start there. Otherwise nothing is
+    trimmed. Alignment metrics and the translation check keep describing the record as
+    annotated; n_term_trimmed records the codons removed.
+    """
+    k = row.get("n_term_extension") or 0
+    row["n_term_trimmed"] = 0
+    if not seqs or not k or seqs["protein"][k:k + 1] != "M":
+        return
+    analysis = seqs["analysis"][3 * k:]
+    seqs["analysis"] = analysis
+    seqs["protein"] = seqs["protein"][k:]
+    row.update({
+        "analysis_length": len(analysis),
+        "n_ambiguous": sum(base not in "ACGT" for base in analysis),
+        "internal_stops": seqs["protein"].count("*"),
+        "seq_hash": seq_hash(analysis),
+        "n_term_trimmed": k,
+    })
+    if row.get("five_prime_complete"):
+        row["start_codon"] = analysis[:3]
+        row["start_codon_valid"] = True
+
+
 class ReferenceAligner:
     """Caches alignments: identical proteins are very common among rbcL records."""
 

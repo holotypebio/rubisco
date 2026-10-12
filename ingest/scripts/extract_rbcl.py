@@ -51,7 +51,8 @@ CDS_FIELDS = [
     "start_codon_valid", "has_terminal_stop", "internal_stops", "n_ambiguous",
     "translation_check", "translation_differences", "translation_first_difference",
     "ref_identity", "ref_aligned_aa", "ref_aa_start", "ref_aa_end", "qry_aa_start",
-    "qry_aa_end", "ref_coverage", "n_term_extension", "c_term_extension", "seq_hash",
+    "qry_aa_end", "ref_coverage", "n_term_extension", "c_term_extension", "n_term_trimmed",
+    "seq_hash",
 ]
 CANDIDATE_COLUMNS = ["candidate_id", "batch"] + [f for f in RECORD_FIELDS] + \
     [f for f in CDS_FIELDS if f != "candidate_id"]
@@ -115,6 +116,7 @@ def process_record(record, batch, candidates, records, no_candidates, sequences)
         row["n_candidates_in_record"] = len(found)
         row.update(_ALIGNER.align(seqs["protein"]) if seqs else
                    rbcl_cds.align_to_reference(None, "", ""))
+        rbcl_cds.trim_n_terminal_extension(row, seqs)
         candidates.append(row)
         if seqs:
             sequences.append((row["candidate_id"], seqs))

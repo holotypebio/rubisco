@@ -10,6 +10,8 @@ across Viridiplantae (land plants and green algae).
 - **Excluded:** RefSeq copies of GenBank records, and partial barcodes.
 - **Deduplication:** identical sequences from the same species are collapsed to one tip. A
   near-complete sequence contained in a longer sequence of the same species is folded into it.
+- **N-terminal extensions** that plastome annotators add by starting rbcL at an upstream ATG
+  (`MSCREGL…`) are trimmed back to the Met aligned with spinach Met1.
 - **Taxonomy** comes from the NCBI taxdump archived with the snapshot.
 
 **Methods.**
@@ -24,8 +26,10 @@ across Viridiplantae (land plants and green algae).
    sequence's terminal gaps count as missing data only at ends where the CDS is partial; past an
    annotated start or stop codon they are real gaps.
 5. Internal-node codons are made whole gaps or whole bases.
-6. Branch mutations are taken from parent/child sequence differences. A tip's unobserved ends
-   appear as gaps, never as inherited bases.
+6. Branch mutations are taken from parent/child sequence differences. Where a tip was not
+   sequenced (a partial end), it carries its parent's reconstructed bases, the most likely
+   state given the tree, so every tip reads as a full-length CDS. Past an annotated start or
+   stop the gap is real and stays a gap.
 7. Amino-acid mutations are derived from the nucleotide reconstruction.
 
 **Coordinates.** Positions are in the final codon alignment. `column_map.tsv` in the build outputs

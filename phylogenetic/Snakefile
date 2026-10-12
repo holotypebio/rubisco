@@ -328,7 +328,9 @@ rule mask_overhangs:
         alignment = f"{OUT}/aligned.fasta",
         metadata = f"{OUT}/input/metadata.tsv",
     output:
-        alignment = temp(f"{OUT}/aligned_for_asr.fasta"),
+        # not temp(): node_data and validate also read it, and a curation-only rerun of
+        # validate must not regenerate it (that would rerun ancestral and everything after)
+        alignment = f"{OUT}/aligned_for_asr.fasta",
         stats = f"{OUT}/qc/mask_overhangs.json",
     params:
         mode = config["ancestral"]["overhangs"],
@@ -384,11 +386,13 @@ rule ancestral:
 
 
 rule node_data:
-    """Codon-harmonise internal nodes; mutations from parent/child sequence differences."""
+    """Codon-harmonise internal nodes; mutations from parent/child sequence differences.
+    Tips are diffed against the ASR input, so their unobserved (N) ends take the parent's
+    reconstructed bases."""
     input:
         tree = f"{OUT}/tree.nwk",
         sequences = f"{OUT}/treetime/ancestral_sequences.fasta",
-        alignment = f"{OUT}/aligned.fasta",
+        alignment = f"{OUT}/aligned_for_asr.fasta",
     output:
         node_data = f"{OUT}/nt_muts.json",
         harmonised = f"{OUT}/ancestral_harmonised.fasta",
@@ -578,7 +582,7 @@ rule validate:
     input:
         auspice = AUSPICE,
         sequences = f"{OUT}/ancestral_harmonised.fasta",
-        alignment = f"{OUT}/aligned.fasta",
+        alignment = f"{OUT}/aligned_for_asr.fasta",
         tip_metadata = f"{OUT}/tip_metadata.tsv",
     output:
         report = f"{OUT}/qc/validate.json",

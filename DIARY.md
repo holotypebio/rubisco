@@ -5,6 +5,65 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-12: N-terminal extensions trimmed; tips' unobserved ends imputed
+
+**Question.** Codon 4 toggled between R and `-` across the angiosperms. Was missing data being
+scored as gaps? In the previous build (62,318 tips, 36,478 internal nodes):
+- **Alignment codons 1–7** were the `MSCREGL` extension that plastome annotators add by
+  starting at an upstream ATG. 5,332 tips carried it (97% plastome records) and 3,806
+  ancestors inherited it, so 10,923 branches had a parent with the extension. It also shifted
+  residue numbers by +7.
+- **Tips' unobserved ends** were diffed against their aligned rows, gaps included. That gave
+  849,799 amino-acid gap tokens on terminal branches (30,471 tips; ~2.6 M nucleotide
+  tokens). The substitutions pipeline drops indel tokens, so substitution counts were not
+  inflated, but each partial tip read as a truncated protein.
+- **The C-terminal tail** (alignment codons past spinach 475) is real biology: present in 39%
+  of ancestors, with 2,805 substitutions. Kept.
+
+**Changes.**
+- ingest `extract` trims an extension back to the Met aligned with spinach Met1
+  (`n_term_trimmed`): 14,679 of 14,709 candidates with an extension, 7 codons for 14,063. The
+  other 30 have no Met there and stay as annotated.
+- phylogenetic `node_data` and `validate` diff tips against `aligned_for_asr.fasta`, the
+  `mask_overhangs` output (no longer `temp()`). N at a partial end produces no token, so the
+  tip carries its parent's reconstructed bases. Real gaps past an annotated start or stop stay
+  gaps.
+
+**Result** (61,399 tips, 36,293 internal nodes):
+- **Tiers:** 72,443 core / 39,450 near-complete / 198,310 partial / 16,280 excluded.
+  - One candidate moved out of `excluded`: *Melanophylla modestei* MT385074, whose extension
+    starts at an ambiguous `ATR`. Trimmed, it starts at ATG and is now a tip.
+  - Tree input fell from 62,335 to 61,416 tips. Of 920 lost tips, 916 became identical to,
+    or contained in, a same-species sequence once one side was trimmed; the other 4 are
+    technical duplicates. One tip was added (*M. modestei*).
+- **Alignment:** 500 → 492 codons (1,476 nt), and codon 1 is now spinach Met1.
+  - The 7 extension columns are gone.
+  - One far-tail column fell under the floor, leaving 16 tail columns instead of 17.
+  - Residue 309 is nt 925–927, and residue 328 is nt 982–984.
+- **Tip gap tokens:** 849,799 → 26,303, on 1,663 tips. 24,392 of them sit inside spinach
+  31–445: FAMSA-sprawl blocks that the floor drops, now visible as internal gaps.
+- **Internal gap events:** gains fell from 6,731 to 2,606 and losses from 5,044 to 3,709.
+  Amino-acid substitutions held steady: 48,128 → 48,035 internal and 46,757 → 46,934 terminal.
+- **Mutation tokens:** nucleotide 2,954,517 → 439,264, and amino acid 968,851 → 130,495.
+- **Scoreability:**
+  - unscoreable internal nodes 0.15% (54) → 0.13% (46);
+  - scoreable terminal codons (30 at each end), angiosperms 0.63 → 0.75. The remainder is the
+    real C-terminal tail.
+- **JSON size:** 88.3 MB raw / 6.07 MB gzipped → 60.8 / 5.08 MB.
+- **Pathway:** 61 C4 origins (was 62), 18 reversals, 211 transitions (was 214).
+- **Pilot:** the rice pilot tip `AP006728.1_cds92` folded into `AY522329.1_cds80`, so the pilot
+  list now uses the latter.
+- **Downstream:** substitutions' `defaults/rubisco.yaml` `seq_length: 1500` should become 1476.
+
+**Still open:**
+- **The KC16/KF16 grass batch:** 104 records (62 tips) end with two single-base deletions in TT
+  runs in the last ~20 nt, so the read ends out of frame (`EISKQLQ` instead of `EIIKAAC`,
+  spinach ~443–449). They pull *Panicum bisulcatum* and *Isachne globosa* together. Next: a
+  reviewed mask list in ingest, then a rebuild.
+- **MZ902xxx *Ulva*** shows a similar 3′ pattern.
+- **Swapped plastome labels:** OQ799910 "*Euploca strigosa*" sits 0.5% from *Heliotropium
+  europaeum*. OQ756159 "*H. longiflorum*" sits 0.3% from Frohlich's *E. strigosa*. Not blanked.
+
 ## 2026-10-12: withholding pathway labels the sequences contradict
 
 **Question.** Several single-tip "reversions" looked odd: *Nematopoa longipes*, *Phragmites* sp.
