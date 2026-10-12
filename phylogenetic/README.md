@@ -176,6 +176,10 @@ rebuild had no misplaced tips. A second pass flagged two land plants just over t
 *Pogonatum japonicum* at 0.517 and *Selaginella chuweimingii* at 0.501. Both were kept:
 re-applying the rule after every rebuild only nudges more borderline tips across it.
 
+Tips found by hand in review are appended with their reason. One is a chimeric read: *Sporobolus
+aculeatus* MF114360 is *Sporobolus* for its first ~580 nt and identical to *Avena* after that.
+`--write-exclude` rewrites the whole file, so carry hand-added entries over.
+
 ## Reviewing pathway labels between curation rounds
 
 Some single-tip pathway "transitions" are data artifacts, not biology: a sequence from another

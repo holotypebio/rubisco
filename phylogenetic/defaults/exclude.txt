@@ -21,3 +21,6 @@ KC336419.1_cds2  # angiosperms, Senegalia modesta, terminal branch 0.6084
 KM361035.1_cds2  # angiosperms, Festuca bromoides, terminal branch 0.5641
 AB673210.1_cds2  # liverworts, Vandiemenia ratkowskiana, terminal branch 0.5184
 U87085.1_cds2  # liverworts, Pellia epiphylla, terminal branch 0.5053
+
+# chimeric read, found by hand in review (2026-10-12)
+MF114360.1_cds2  # angiosperms, Sporobolus aculeatus, nt 13-~580 Sporobolus, nt ~600-1380 identical to Avena
