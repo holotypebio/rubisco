@@ -1,0 +1,106 @@
+taxon	rank	family	pathway	lineage	source	detail
+Viridiplantae	kingdom		C3		sage2016	default: outside every listed C4 and CAM lineage
+Poaceae	family		mixed		osborne2014	every grass genus needs an explicit rule
+BOP clade	clade	Poaceae	C3		osborne2014	BEP/BOP clade wholly C3 (Osborne 2014)
+PACMAD clade	clade	Poaceae	mixed		sage2016	all grass C4 lineages are in PACMAD; genera need explicit rules
+Andropogoneae	tribe	Poaceae	C4	Andropogoneae	sage2016	wholly C4 tribe (Sage 2016 grass lineage 7)
+Chloridoideae	subfamily	Poaceae	C4	Chloridoideae	sage2016	C4 subfamily (Sage 2016 grass lineage 3); C3 exceptions listed by genus or species
+Anthenantia	genus	Poaceae	C4	Anthaenantia	sage2016	NCBI spelling of Anthaenantia (Sage 2016 grass lineage 11)
+Eragrostis	genus	Poaceae	C4	Chloridoideae	osborne2014;sage2016	C4 except E. walteri, a misplaced C3 species (Osborne 2014)
+Eragrostis walteri	species	Poaceae	C3		osborne2014	misplaced in Eragrostis; belongs to a C3 lineage (Osborne 2014)
+Aristida	genus	Poaceae	C4	Aristida	osborne2014;sage2016	C4 except A. longifolia (Osborne 2014)
+Aristida longifolia	species	Poaceae	C3		osborne2014	non-Kranz leaf anatomy (Osborne 2014)
+Alloteropsis	genus	Poaceae	C4	Alloteropsis	osborne2014;sage2016	C4 except A. semialata, which varies (Osborne 2014; Lundgren & Christin 2017)
+Alloteropsis semialata	species	Poaceae	variable	Alloteropsis	lundgren2017	C3, C3-C4 and C4 populations
+Alloteropsis semialata subsp. eckloniana	subspecies	Poaceae	C3		lundgren2017	C3 subspecies
+Alloteropsis semialata subsp. semialata	subspecies	Poaceae	C4	Alloteropsis	lundgren2017	C4 subspecies
+Streptostachys	genus	Poaceae	mixed		osborne2014;sage2016	Osborne 2014: C4 (& C3-C4?) & C3; Sage 2016 lists it as C4
+Holcolemma	genus	Poaceae	mixed		osborne2014;sage2016	sources disagree: Osborne 2014 C3, Sage 2016 C4
+Aakia	genus	Poaceae	mixed		osborne2014	Panicum s.l. segregate in NCBI; only species in Osborne 2014 Table S4 are labelled
+Batochloa	genus	Poaceae	mixed		osborne2014	Panicum s.l. segregate in NCBI; only species in Osborne 2014 Table S4 are labelled
+Cyphonanthus	genus	Poaceae	mixed		osborne2014	Panicum s.l. segregate in NCBI; only species in Osborne 2014 Table S4 are labelled
+Janochloa	genus	Poaceae	mixed		osborne2014	Panicum s.l. segregate in NCBI; only species in Osborne 2014 Table S4 are labelled
+Osvaldoa	genus	Poaceae	mixed		osborne2014	Panicum s.l. segregate in NCBI; only species in Osborne 2014 Table S4 are labelled
+C4 Cyperus	clade	Cyperaceae	C4	Cyperus	sage2016	NCBI clade of C4 Cyperus s.l., incl. Kyllinga, Pycreus, Ascolepis, Lipocarpha
+C3 Cyperus	clade	Cyperaceae	C3		sage2016	NCBI clade of the C3 Cyperus grade
+Abildgaardia	genus	Cyperaceae	mixed	Fimbristylis	bruhl2007;sage2016	C4 species and C3 A. hygrophila (Bruhl & Wilson 2007); Sage 2016 counts it in the Fimbristylis lineage
+Eleocharis vivipara	species	Cyperaceae	C4	Eleocharis vivipara	sage2016	C4 on land, C3 when submerged (Sage 2016 lineage 38)
+Eleocharis acicularis	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007	C3-C4 (Lundgren & Christin 2017, after Roalson 2010); C3 in Bruhl & Wilson 2007
+Eleocharis atropurpurea	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007	C3-C4 (Lundgren & Christin 2017, after Roalson 2010); C3 in Bruhl & Wilson 2007
+Eleocharis nigrescens	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007	C3-C4 (Lundgren & Christin 2017, after Roalson 2010); C3 in Bruhl & Wilson 2007
+Cyperus subparadoxus	species	Cyperaceae	variable		bruhl2007	Bruhl & Wilson 2007 give C4, and C3 for its NCBI synonym Alinula paradoxa
+Gynandropsis	genus	Cleomaceae	C4	Cleome gynandra	sage2016	Cleome gynandra lineage (Sage 2016); NCBI genus Gynandropsis
+Cleome angustifolia	species	Cleomaceae	C4	Cleome angustifolia	sage2016;lundgren2017	single-species C4 lineage (Sage 2016)
+Cleome oxalidea	species	Cleomaceae	C4	Cleome oxalidea	sage2016	single-species C4 lineage (Sage 2016); NCBI Areocleome oxalidea
+Areocleome	genus	Cleomaceae	C4	Cleome oxalidea	sage2016	NCBI genus for Cleome oxalidea
+Coalisina	genus	Cleomaceae	mixed		lundgren2017	includes C3-C4 Cleome paradoxa
+Tetraena	genus	Zygophyllaceae	C3		sage2016	C3 except T. simplex (Sage 2016)
+Tetraena simplex	species	Zygophyllaceae	C4	Tetraena simplex	sage2016	= Zygophyllum simplex (Sage 2016)
+Suaeda aralocaspica	species	Amaranthaceae	C4	Suaeda sect. Borszczowia	sage2016	single-cell C4 (Sage 2016)
+Salsola	genus	Amaranthaceae	mixed		schussler2017;sage2016	NCBI Salsola s.l. holds C3, C3-C4 and C4 species (Schüssler 2017)
+Soda	genus	Amaranthaceae	mixed		schussler2017	only species listed by Schüssler 2017 are labelled
+Afrosalsola	genus	Amaranthaceae	mixed		schussler2017	includes C3-C4 species (Schüssler 2017)
+Agathophora	genus	Amaranthaceae	mixed		schussler2017	only species listed by Schüssler 2017 are labelled
+Rhaphidophyton	genus	Amaranthaceae	C3-C4	Salsola	schussler2017	monotypic: Rhaphidophyton regelii
+Rhaphidophyton regelii	species	Amaranthaceae	C3-C4	Salsola	schussler2017	C3-C4 by CO2 compensation point (Schüssler 2017 Table 2); Lundgren & Christin 2017 list it as C3
+Bassia	genus	Amaranthaceae	mixed	Camphorosmeae	sage2016;lundgren2017	Sage 2016 lists Bassia as C4; Lundgren & Christin 2017 list C3 Bassia species
+Sedobassia	genus	Amaranthaceae	C3-C4	Sedobassia	lundgren2017	monotypic: Sedobassia sedoides
+Euphorbia sect. Anisophyllum	section	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	sage2016	the C4 Chamaesyce clade (Sage 2016 lineage 25; Yang & Berry 2011)
+Euphorbia astyla	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia celastroides	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia hirta	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia humifusa	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia maculata	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia mesembryanthemifolia	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia tomentulosa	species	Euphorbiaceae	C4	Euphorbia sect. Chamaesyce	horn2014;sage2016	CO2-concentrating d13C (Horn 2014) inside the C4 sect. Anisophyllum
+Euphorbia acuta	species	Euphorbiaceae	C3-C4	Euphorbia sect. Chamaesyce	lundgren2017;horn2014	C3-C4 (Lundgren & Christin 2017); C3-like d13C (Horn 2014) cannot exclude C2
+Portulaca	genus	Portulacaceae	C4	Portulaca	sage2016;gilman2023	C4 with facultative CAM (Gilman 2023 bin All); P. cryptopetala C3-C4
+Hypertelis	genus	Molluginaceae	mixed		lundgren2017	includes C4 H. cerviana and C3-C4 H. spergulacea
+Hypertelis cerviana	species	Molluginaceae	C4	Mollugo	sage2016;lundgren2017	= Mollugo cerviana (Sage 2016 Mollugo lineage)
+Paramollugo	genus	Molluginaceae	mixed		lundgren2017	includes C3-C4 P. nudicaulis
+Gisekia pharnaceoides	species	Gisekiaceae	variable	Gisekia	sage2016	polymorphic C4 species (Sage 2016)
+Heliotropium	genus	Heliotropiaceae	mixed		lundgren2017	includes C3, C3-C4 and C4 species (Lundgren & Christin 2017)
+Euploca lagoensis	species	Heliotropiaceae	C3-C4	Euploca	lundgren2017;frohlich2022	C3-C4 (Lundgren & Christin 2017); C3-like d13C (Frohlich 2022) cannot exclude C2
+Euploca convolvulacea	species	Heliotropiaceae	C3-C4	Euploca	lundgren2017;frohlich2022	C3-C4 (Lundgren & Christin 2017); C3-like d13C (Frohlich 2022) cannot exclude C2
+Heliotropium greggii	species	Heliotropiaceae	C3-C4	Euploca	lundgren2017;frohlich2022	C3-C4 (Lundgren & Christin 2017); C3-like d13C (Frohlich 2022) cannot exclude C2; Euploca greggii
+Parthenium	genus	Asteraceae	mixed		lundgren2017	includes C3-C4 P. hysterophorus
+Flaveria chlorifolia	species	Asteraceae	C3-C4	Flaveria	lundgren2017	listed as F. chloraefolia
+Flaveria brownii	species	Asteraceae	C3-C4	Flaveria	mckown2005;lundgren2017	C4-like
+Flaveria palmeri	species	Asteraceae	C3-C4	Flaveria	mckown2005;lundgren2017	C4-like
+Flaveria vaginata	species	Asteraceae	C3-C4	Flaveria	mckown2005;lundgren2017	C4-like
+Brassica	genus	Brassicaceae	C3		lundgren2017	C3 except B. gravinae (C3-C4)
+Diplotaxis	genus	Brassicaceae	mixed		lundgren2017	C3 and C3-C4 species
+Moricandia	genus	Brassicaceae	mixed		lundgren2017	C3 and C3-C4 species
+Bromeliaceae	family		mixed		crayn2015;gilman2023	C3 and CAM; species from Crayn 2015, genera from Gilman 2023; others missing
+Aechmea spectabilis	species	Bromeliaceae	CAM		crayn2015	Crayn 2015 also lists Guzmania spectabilis (C3), an NCBI synonym; the accepted name's value is used
+Leptadenia	genus	Apocynaceae	mixed		gilman2023	NCBI includes Orthanthera (Gilman 2023 bin Most)
+Parakeelya	genus	Montiaceae	mixed		gilman2023	NCBI name for Rumicastrum (Gilman 2023 bin Most)
+Blutoparon	genus	Amaranthaceae	absent		sage2016	not in NCBI
+Guilleminia	genus	Amaranthaceae	absent		sage2016	not in NCBI
+Eryngiophyllum	genus	Asteraceae	absent		sage2016	not in NCBI
+Guerreroia	genus	Asteraceae	absent		sage2016	not in NCBI
+Neuractis	genus	Asteraceae	absent		sage2016	not in NCBI
+Nelmesia	genus	Cyperaceae	absent		sage2016	not in NCBI
+Horaninowia	genus	Amaranthaceae	absent		sage2016	spelling of Horaninovia, which has its own row
+Kali	genus	Amaranthaceae	absent		sage2016	NCBI synonym of Salsola; species resolve individually
+Alinula	genus	Cyperaceae	absent		sage2016	NCBI synonym of Cyperus; covered by the C4 Cyperus clade
+Queenslandiella	genus	Cyperaceae	absent		sage2016	NCBI synonym of Cyperus; covered by the C4 Cyperus clade
+Remirea	genus	Cyperaceae	absent		sage2016	NCBI synonym of Cyperus; covered by the C4 Cyperus clade
+Sphaerocyperus	genus	Cyperaceae	absent		sage2016	NCBI synonym of Cyperus; covered by the C4 Cyperus clade
+Ascolepis	genus	Cyperaceae	absent		sage2016	NCBI section inside the C4 Cyperus clade
+Kyllinga	genus	Cyperaceae	absent		sage2016	NCBI clade inside the C4 Cyperus clade
+Lipocarpha	genus	Cyperaceae	absent		sage2016	NCBI section inside the C4 Cyperus clade
+Pycreus	genus	Cyperaceae	absent		sage2016	NCBI clade inside the C4 Cyperus clade
+Hammada ramosissima	species	Amaranthaceae	absent		lundgren2017	not in NCBI
+Flaveria chloraefolia	species	Asteraceae	absent		lundgren2017	NCBI spelling Flaveria chlorifolia, curated above
+Orthanthera	genus	Apocynaceae	absent		gilman2023	NCBI synonym of Leptadenia, curated above
+Aporocactus	genus	Cactaceae	absent		gilman2023	NCBI synonym of Disocactus, which Gilman also lists (bin All)
+Isolatocereus	genus	Cactaceae	absent		gilman2023	NCBI synonym of Stenocereus, which Gilman also lists (bin All)
+Rumicastrum	genus	Montiaceae	absent		gilman2023	NCBI synonym of Parakeelya, curated above
+Chichimecactus	genus	Cactaceae	absent		gilman2023	not in NCBI
+Mirabella	genus	Cactaceae	absent		gilman2023	not in NCBI
+Setiechinopsis	genus	Cactaceae	absent		gilman2023	not in NCBI
+Vatricania	genus	Cactaceae	absent		gilman2023	not in NCBI
+Afrovivella	genus	Crassulaceae	absent		gilman2023	not in NCBI
+Chiastophyllum	genus	Crassulaceae	absent		gilman2023	not in NCBI
+Perrierosedum	genus	Crassulaceae	absent		gilman2023	not in NCBI
