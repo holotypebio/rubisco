@@ -22,5 +22,17 @@ KM361035.1_cds2  # angiosperms, Festuca bromoides, terminal branch 0.5641
 AB673210.1_cds2  # liverworts, Vandiemenia ratkowskiana, terminal branch 0.5184
 U87085.1_cds2  # liverworts, Pellia epiphylla, terminal branch 0.5053
 
-# chimeric read, found by hand in review (2026-10-12)
+# chimeric reads: halves near-identical to different families (review, 2026-10-12)
 MF114360.1_cds2  # angiosperms, Sporobolus aculeatus, nt 13-~580 Sporobolus, nt ~600-1380 identical to Avena
+AM261696.1_cds2  # angiosperms, Podalyria cordata, 5' ~Podalyria 1/701, 3' ~Celtis 1/704, whole best 37/1331
+AM261698.1_cds2  # angiosperms, Podalyria hirsuta, 5' ~Podalyria 0/701, 3' ~Pimelea 0/627, whole best 37/1348
+DQ182337.1_cds2  # angiosperms, Nelumbo lutea, 5' ~Nelumbo 0/694, 3' ~Ocotea 0/682, whole best 27/1376
+JX091935.1_cds2  # angiosperms, Moringa rivae, 5' ~Moringa 1/675, 3' ~Vasconcellea 0/670, whole best 15/1345
+KF997348.1_cds2  # angiosperms, Phleum pratense, 5' ~Phleum 0/651, 3' ~Vicia 0/639, whole best 83/1263
+KF997362.1_cds2  # angiosperms, Alchemilla mollis, 5' ~Alchemilla 0/654, 3' ~Pseudo-fumaria 0/627, whole best 59/1290
+KF997452.1_cds2  # angiosperms, Potentilla argentea, 5' ~Traversia 1/610, 3' ~Soleirolia 0/602, whole best 29/1066
+KF997508.1_cds2  # angiosperms, Rhododendron ponticum, 5' ~Epilobium 0/669, 3' ~Rhododendron 2/630, whole best 56/1299
+KM360860.1_cds2  # angiosperms, Gagea serotina, 5' ~Gagea 3/699, 3' ~Bomarea 0/702, whole best 46/1407
+MG437766.1_cds2  # angiosperms, Musa rosea, 5' ~Musa 1/678, 3' ~Canna 0/639, whole best 14/1316
+MT304145.1_cds2  # angiosperms, Jatropha sp. HUEFS235395, 5' ~Jatropha 3/693, 3' ~Aspidosperma 2/663, whole best 47/1308
+PV927337.1_cds2  # angiosperms, Alphonsea tsangyanensis, 5' ~Mallotus 3/649, 3' ~Huberantha 2/650, whole best 37/1109

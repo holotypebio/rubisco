@@ -135,3 +135,4 @@ FN870950.1	accession		suspect		flagpathway	Triodia bynoei labelled C4: sequence 
 MW620255.1	accession		suspect		flagpathway	Campyloneurum tenuipes labelled C3: sequence sits with another genus; p=0.0 to CAM Niphidium albopunctatissimum, p=0.0321 to own genus, 0 diffs in 30 nt
 EF655985.1	accession		suspect		flagpathway	Zygophyllum sp. Kolberg 1573 labelled C3: sequence sits with another genus; p=0.0007 to C4 Tetraena simplex, p=0.011 to own genus, 1 diffs in 30 nt
 LT608213.1	accession		suspect		flagpathway	Panicum monticola labelled C3 (Osborne 2014 Table S4): rbcL identical to C4 Megathyrsus maximus and Urochloa deflexa; reviewed by hand
+MF998253.1	accession		suspect		flagpathway	Panicum rudgei labelled C4 (Osborne 2014 Table S4): rbcL identical to C3 Rugoloa pilosa AM849330 (French Guiana) and Panicum sp. ELS-2011; 17/1353 nt from the nearest C4 Panicum; reviewed by hand
