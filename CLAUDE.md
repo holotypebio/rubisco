@@ -10,8 +10,8 @@ under ~150 lines: invariants, traps and measured constants only.
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
-| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,755 C3 / 1,830 C4 / 1,071 CAM / 35 C3-C4 / 1,724 blank (25 suspect) of 61,415 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,750 C3 / 1,832 C4 / 1,071 CAM / 35 C3-C4 / 1,727 blank (31 suspect) of 61,415 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -66,10 +66,9 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   returns a duplicated ID twice, and reports errors as letter-spaced text
   (`F a i l e d  t o  u n d e r s t a n d`). Completeness only comes from parsing the records
   and reconciling VERSIONs against the request.
-- **ESummary returns 9,999 records when asked for 10,000** (XML v2; JSON caps at 500). Page at
-  5,000 and treat a short page as a failure.
-- **WGS master records** have LOCUS lines like `14 rc` and no sequence. Accept them; they yield
-  no candidate.
+- **ESummary returns 9,999 records when asked for 10,000** (XML v2; JSON caps at 500): page at
+  5,000; a short page is a failure.
+- **WGS master records** have LOCUS lines like `14 rc` and no sequence; they yield no candidate.
 - **NCBI asks for large jobs off-peak:** weekends, or 9 pm–5 am ET.
 
 **Snakemake and YAML**
@@ -108,8 +107,9 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   resolve them. Spelling variants look like absences (*Guilleminia*/*Guilleminea*): fuzzy-check NCBI
   before acknowledging a source row as `absent`.
 - δ13C cannot separate C2 from C3: isotope tables give C3-like; Lundgren & Christin C3-C4 overrides.
-- Single-tip transitions are often bad data (misidentified, contaminated, bad read ends). After a
-  build run `flag_pathway_tips.py`; reviewed `blank` rows become `suspect` accessions in `curated.tsv`.
+- Single-tip transitions are often bad data (misidentified, contaminated, swapped plastome labels,
+  bad read ends): after a build run `flag_pathway_tips.py`; reviewed `blank` rows become `suspect`
+  accessions in `curated.tsv`. Read a source's evidence, not just its pathway column.
 
 ## Phylogenetic semantics (each measured; detail in DIARY.md)
 

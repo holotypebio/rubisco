@@ -139,5 +139,14 @@ reviews every small pathway transition and proposes `suspect` accession rules (s
   nearly identical to *Melilotus*, and bad read ends.
 - It also withheld the default C3 for four CAM-lineage genera that are missing from Gilman's
   table: *Weingartia*, *Jovibarba*, × *Astroworthia* and *Nothodoritis*.
+- The 2026-10-13 review, on the constrained tree, withheld 9 more:
+  - plastomes far from every other specimen of their species: *Cyperus papyrus* MZ895088,
+    *C. surinamensis* PV608506;
+  - two plastomes from one submitter that each sit where the other's name belongs (*Euploca
+    strigosa* OQ799910, *Heliotropium longiflorum* OQ756159);
+  - *Cyperus lecontei* KJ773428 (C3 from one anatomy record, rbcL identical to C4 *C. rotundus*);
+  - *Xylosalsola arbuscula* ON149843 (identical to C3 *Oreosalsola*, 10 nt from its conspecifics);
+  - *Cyperus distichus* (*Volkiella*, 2 tips) is `variable`: Bruhl & Wilson give C3 from anatomy
+    but list a C4 δ13C (−13.6‰), and it is nested in C4 *Lipocarpha* (Bauters 2014).
 - Labels that rbcL merely cannot separate from close relatives of another state stay as
   sourced.

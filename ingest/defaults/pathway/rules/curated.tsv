@@ -30,6 +30,7 @@ Eleocharis acicularis	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007
 Eleocharis atropurpurea	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007	C3-C4 (Lundgren & Christin 2017, after Roalson 2010); C3 in Bruhl & Wilson 2007
 Eleocharis nigrescens	species	Cyperaceae	C3-C4	Eleocharis	lundgren2017;bruhl2007	C3-C4 (Lundgren & Christin 2017, after Roalson 2010); C3 in Bruhl & Wilson 2007
 Cyperus subparadoxus	species	Cyperaceae	variable		bruhl2007	Bruhl & Wilson 2007 give C4, and C3 for its NCBI synonym Alinula paradoxa
+Cyperus distichus	species	Cyperaceae	variable		bruhl2007;bauters2014	Bruhl & Wilson 2007 give C3 for its NCBI synonym Volkiella disticha from anatomy (Lerman & Raynal 1972; Mueller 493), but list d13C -13.6 permil (Volk 1815), a C4 value; nested in C4 Lipocarpha (Bauters 2014); both rbcL reads 1-2 nt from C4 relatives
 Gynandropsis	genus	Cleomaceae	C4	Cleome gynandra	sage2016	Cleome gynandra lineage (Sage 2016); NCBI genus Gynandropsis
 Cleome angustifolia	species	Cleomaceae	C4	Cleome angustifolia	sage2016;lundgren2017	single-species C4 lineage (Sage 2016)
 Cleome oxalidea	species	Cleomaceae	C4	Cleome oxalidea	sage2016	single-species C4 lineage (Sage 2016); NCBI Areocleome oxalidea
@@ -37,6 +38,8 @@ Areocleome	genus	Cleomaceae	C4	Cleome oxalidea	sage2016	NCBI genus for Cleome ox
 Coalisina	genus	Cleomaceae	mixed		lundgren2017	includes C3-C4 Cleome paradoxa
 Tetraena	genus	Zygophyllaceae	C3		sage2016	C3 except T. simplex (Sage 2016)
 Tetraena simplex	species	Zygophyllaceae	C4	Tetraena simplex	sage2016	= Zygophyllum simplex (Sage 2016)
+Tribulus terrestris	species	Zygophyllaceae	C4	Tribuloideae	rudov2020;wang2007	measured: d13C -13.9 (Rudov 2020 App. Table 1); -11.71 (Wang 2007 Table 1)
+Tribulus macropterus	species	Zygophyllaceae	C4	Tribuloideae	rudov2020	measured: d13C -13.56, -14.78, -12.53 (unpublished, Rudov 2020 App. Table 1); s.l., incl. T. ochroleucus and T. mollis
 Suaeda aralocaspica	species	Amaranthaceae	C4	Suaeda sect. Borszczowia	sage2016	single-cell C4 (Sage 2016)
 Blutaparon	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Blutoparon (Sage 2016 Gomphrenoids lineage)
 Guilleminea	genus	Amaranthaceae	C4	Gomphrenoids	sage2016	NCBI spelling of Guilleminia (Sage 2016 Gomphrenoids lineage)
@@ -137,6 +140,12 @@ MW620255.1	accession		suspect		flagpathway	Campyloneurum tenuipes labelled C3: s
 EF655985.1	accession		suspect		flagpathway	Zygophyllum sp. Kolberg 1573 labelled C3: sequence sits with another genus; p=0.0007 to C4 Tetraena simplex, p=0.011 to own genus, 1 diffs in 30 nt
 LT608213.1	accession		suspect		flagpathway	Panicum monticola labelled C3 (Osborne 2014 Table S4): rbcL identical to C4 Megathyrsus maximus and Urochloa deflexa; reviewed by hand
 MF998253.1	accession		suspect		flagpathway	Panicum rudgei labelled C4 (Osborne 2014 Table S4): rbcL identical to C3 Rugoloa pilosa AM849330 (French Guiana) and Panicum sp. ELS-2011; 17/1353 nt from the nearest C4 Panicum; reviewed by hand
+MZ895088.1	accession		suspect		flagpathway	Cyperus papyrus labelled C4: sequence far from every other specimen of its species; p=0.0023 to C3 Cyperus tenuispica, p=0.0023 to own genus, p=0.0213 to own species, 2 diffs in 30 nt
+PV608506.1	accession		suspect		flagpathway	Cyperus surinamensis labelled C3: sequence far from every other specimen of its species; p=0.0008 to C4 Cyperus exaltatus, p=0.0008 to own genus, p=0.0121 to own species, 1 diffs in 30 nt; KJ773434 sits with C3 Cyperus
+KJ773428.1	accession		suspect		flagpathway	Cyperus lecontei labelled C3 (Bruhl & Wilson 2007, one anatomy record, Curtiss 5714): rbcL identical to 8 C4 Cyperus (C. rotundus, C. esculentus) and 13/1323 nt from the nearest C3 Cyperus; reviewed by hand
+OQ799910.1	accession		suspect		flagpathway	Euploca strigosa labelled C4: sequence far from every other specimen of its species; p=0.0052 to C3 Heliotropium europaeum, p=0.0287 to own genus, p=0.0363 to own species, 2 diffs in 30 nt; same submitter as OQ756159, labels probably swapped
+OQ756159.1	accession		suspect		flagpathway	Heliotropium longiflorum labelled C3 (Frohlich 2022 d13C): rbcL 4/1323 nt from C4 Euploca strigosa MZ611789 and 36 or more from Heliotropium outside Euploca; same submitter as OQ799910 'Euploca strigosa', which sits with Heliotropium: labels probably swapped; reviewed by hand
+ON149843.1	accession		suspect		flagpathway	Xylosalsola arbuscula labelled C4 (genus): rbcL identical to C3 Oreosalsola abrotanoides MW123092 and 10-11 nt from both other X. arbuscula (HM131778, ON929861), which match X. richteri; reviewed by hand
 Salsola affinis	species	Amaranthaceae	C4	Caroxyloneae	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Akhani 1997; = Pyankovia affinis (COL); HM131753 is this accession
 Salsola chinghaiensis	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; HM131780 is this accession; lineage from Wen 2010 cpDNA placement
 Salsola collina	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020;wang2007	measured: d13C -11.62 (Akhani 1997, Rudov 2020 App. Table 1); -11.98 (Wang 2007 Table 1); = Kali collinum

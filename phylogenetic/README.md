@@ -110,13 +110,19 @@ The literature is divided on this node too:
 Analyses of C3→C4 transitions should treat the Andropogonodae and Paspaleae origins as
 uncertain: small changes to the tree or the tip set flip them.
 
-**Four origins still merge Sage lineages** (2026-10-13 build). Each involves free tips, or a pair
-of clades that no split separates:
+**Three origins still merge Sage lineages** (2026-10-13 build). Each involves free tips, or a
+pair of clades that no split separates:
 - free *Panicum* s.s. (MPC) sits beside Anthephorinae (70 tips);
-- free NCBI *Salsola* (mostly *Kali*) and *Xylosalsola* sit beside Caroxyloneae, at
-  confidence 0.54 (57 tips); free *Ofaiston* (Caroxyloneae) joins *Noaea* and *Salsola rosacea*
-  (3 tips);
+- free *Ofaiston* (Caroxyloneae) joins *Noaea* and *Salsola rosacea* (3 tips);
 - *Oncorachis* sits inside the *Coleataenia* clade (5 tips).
+
+**Seven C4→C3 reversals remain, each a single tip:**
+- *Euploca nigricans*: Frohlich et al. 2022 call it "a clear candidate for reversion" (its sister
+  group and the next outgroup are C4);
+- the C3 *Alloteropsis semialata* population;
+- *Kelleronia*, *Nematopoa*, *Porophyllum*, *Acritochaete* and *Urochloa comorense* (C3 in
+  Osborne 2014 as *Panicum comorense*). These are C3 tips that rbcL places inside or beside C4
+  relatives.
 
 ## Departures from the bac120 nt-full recipe
 
@@ -282,6 +288,8 @@ alignment and by NCBI lineage.
 - the sequence sits with another genus: within 0.3% of a conflicting relative, yet at least
   1% and 3× farther from each of at least 3 congeners;
 - it is within 0.3% of a different subfamily, family or order;
+- it is within 0.6% of a conflicting relative, yet at least 1% and 3× farther from every other
+  tip of its own species (two specimens that far apart cannot both be right);
 - it is at least 5% from each of at least 3 congeners;
 - 6 or more of its differences from its closest relative fall in one 30-nt window, holding at
   least half of all its differences.
@@ -292,7 +300,9 @@ Those labels stay as sourced.
 
 Paste reviewed `blank` rows into `../ingest/defaults/pathway/rules/curated.tsv` and rerun both
 workflows; the tree is not rebuilt. The 2026-10-12 review examined 256 tips: 24 blank,
-105 review, 127 keep.
+105 review, 127 keep. On the 2026-10-13 tree it examined 214: 3 blank (all by the species test),
+88 review, 123 keep. Six more labels were withheld by hand, and *Volkiella* (*Cyperus distichus*)
+became `variable` (its source's own records conflict); after that, 209 tips, 0 blank.
 
 The bac120 investigation history behind this recipe (`DEFECTS_ABC.md`,
 `NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`) is in the bac120 repo, under

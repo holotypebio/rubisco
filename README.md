@@ -38,8 +38,8 @@ Each workflow has its own README with the full method, decisions and outputs:
 | tree tips: core + near-complete, one per distinct sequence per species, 222 excluded after review | 61,193 |
 | codon alignment | 492 codons (1,476 nt) |
 | internal nodes the substitutions pipeline cannot score | 0.06% (23 of 37,704) |
-| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,755 / 1,830 / 1,071 / 35 / 1,724 |
-| C4 origins on the tree (51 Sage lineages sampled) | 65, with 13 C4→C3 reversals |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,750 / 1,832 / 1,071 / 35 / 1,727 |
+| C4 origins on the tree (51 Sage lineages sampled) | 65, with 7 C4→C3 reversals |
 
 ## Quick start
 
@@ -142,7 +142,8 @@ These sources supply the `pathway` columns, through the rule tables in
 | `koteyeva2011` | Koteyeva NK, Voznesenskaya EV, Berry JO, Chuong SDX, Franceschi VR, Edwards GE (2011) Development of structural and biochemical characteristics of C4 photosynthesis in two types of Kranz anatomy in genus *Suaeda* (family Chenopodiaceae). *J Exp Bot* 62:3197–3212 | [10.1093/jxb/err021](https://doi.org/10.1093/jxb/err021) | C4 *Suaeda taxifolia* | facts transcribed |
 | `brignone2019` | Brignone NF, Pozner RE, Denham SS (2019) Origin and evolution of *Atriplex* (Amaranthaceae s.l.) in the Americas: unexpected insights from South American species. *Taxon* 68:1021–1036 | [10.1002/tax.12133](https://doi.org/10.1002/tax.12133) | American *Atriplex*: one C4 lineage, C3 only *A. chilensis* | facts transcribed |
 | `bohnert2018` | Böhnert T, Luebert F, Weigend M (2018) *Atriplex retusa*, the correct name for *A. deserticola* (Chenopodiaceae; Amaranthaceae sensu APG). *Phytotaxa* 373(1) | [10.11646/phytotaxa.373.1.6](https://doi.org/10.11646/phytotaxa.373.1.6) | a name | facts transcribed |
-| `flagpathway` | this repository: `phylogenetic/scripts/flag_pathway_tips.py`, a review of the 2026-10-12 build | — | labels withheld where the sequence evidence contradicts them (`suspect` accessions), and CAM-lineage genera missing from Gilman 2023 | — |
+| `bauters2014` | Bauters K, Larridon I, Reynders M, Asselman P, Vrijdaghs A, Muasya AM, Simpson DA, Goetghebeur P (2014) A new classification for *Lipocarpha* and *Volkiella* as infrageneric taxa of *Cyperus* s.l. (Cypereae, Cyperoideae, Cyperaceae). *Phytotaxa* 166:1–32 | [10.11646/phytotaxa.166.1.1](https://doi.org/10.11646/phytotaxa.166.1.1) | placement of *Volkiella* (*Cyperus distichus*) in C4 *Cyperus* | facts transcribed |
+| `flagpathway` | this repository: `phylogenetic/scripts/flag_pathway_tips.py`, a review of the 2026-10-12 and 2026-10-13 builds | — | labels withheld where the sequence evidence contradicts them (`suspect` accessions), and CAM-lineage genera missing from Gilman 2023 | — |
 
 **Validation only.** These were used to cross-check the labels; neither feeds any output.
 - Kattge J, Bönisch G, Günther A, Wright I, Zanne A, Wirth C, Reich PB & TRY Consortium (2012).

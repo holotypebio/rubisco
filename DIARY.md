@@ -5,6 +5,62 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-13: label pass on the final tree
+
+**Question.** With the topology accepted as final, the remaining one-tip transitions were
+reviewed. The user flagged *Cyperus lecontei*, *C. surinamensis* and *C. distichus* (C3 inside
+C4 *Cyperus*), and *Euploca nigricans* and *Heliotropium longiflorum* (C3 inside C4 *Euploca*).
+
+**A new check: specimens far from their own species.** `flag_pathway_tips.py` gained
+`misidentified_species`. A tip in a transition is blanked when it is within 0.6% of a relative
+of the other state, yet at least 1% and 3× farther from every other tip of its species. On 214
+tips it flagged 3, the same 3 found by hand, and nothing else:
+- *Cyperus papyrus* MZ895088 (plastome): 3 nt from C3 *C. tenuispica*, 29–30 nt from both other
+  *C. papyrus*.
+- *Cyperus surinamensis* PV608506 (plastome): 1 nt from C4 *C. exaltatus*, 16 nt from KJ773434.
+  KJ773434 sits with C3 *Cyperus*, as Bruhl & Wilson (anatomy and δ13C −28.3‰) say it should.
+  Both misplaced *Cyperus* plastomes come from one lab (Niu, Yulin).
+- *Euploca strigosa* OQ799910 (plastome): 7 nt from C3 *Heliotropium europaeum*, 48 nt from
+  Frohlich's own *E. strigosa*.
+
+**Withheld by hand** (`suspect` rows, "reviewed by hand"):
+- *Heliotropium longiflorum* OQ756159 (plastome) is 4 nt from C4 *E. strigosa* and 36 nt or more
+  from *Heliotropium* outside *Euploca*. It has the same submitter as OQ799910 (Alawfi, 6 days
+  apart), and each sits where the other's name belongs: the labels are probably swapped. Just
+  over the 0.3% genus test (4/1323 nt), and it has no conspecific.
+- *Cyperus lecontei* KJ773428: identical to 8 C4 *Cyperus* (*C. rotundus*, *C. esculentus*) and
+  13 nt from the nearest C3 *Cyperus*. Its C3 label rests on one anatomy record (Curtiss 5714),
+  and its FLAS barcode batch also held the misidentified *Tridens* KJ773957.
+- *Xylosalsola arbuscula* ON149843: identical to C3 *Oreosalsola abrotanoides* MW123092, and
+  10–11 nt from both other *X. arbuscula*, which match *X. richteri*. It was not in a transition
+  itself, but it made *Oreosalsola* and *Caroxylon genistoides* one-tip reversals. Withholding it
+  also split the 57-tip Caroxyloneae + Salsoleae origin (confidence 0.54) into separate origins.
+
+***Volkiella* is `variable`.** NCBI's *Cyperus distichus* is *Volkiella disticha*, the name under
+which AM999881 was submitted. Bruhl & Wilson 2007 call it C3 from anatomy (Lerman & Raynal 1972;
+Mueller 493), but the same row lists a δ13C of −13.6‰ (Volk 1815), a C4 value. Bauters et al.
+2014 nest *Volkiella* inside core *Lipocarpha* in C4 *Cyperus*, and both rbcL reads (AM999881 is
+from Mueller & Giess 493, apparently the collection Bruhl examined) are 1–2 nt from C4 relatives. The importer reads only the pathway
+column, so a source's evidence columns can contradict a label it emits.
+
+***Euploca nigricans* is kept.** Frohlich et al. 2022 (its δ13C −29.1‰, n = 4, is theirs) find
+its sister group and the next outgroup C4, reject the alternatives by AU test, and call it
+"a clear candidate for reversion".
+
+***Tribulus* labelled.** *T. terrestris* (4 tips) and *T. macropterus* were blank because Sage
+marks *Tribulus* mixed. Rudov 2020 (δ13C −13.9‰; −12.5 to −14.8‰) and Wang 2007 (−11.71‰) make
+them C4. NCBI's *Tribulopis pentandra* R.Br. is not Rudov's *Tribulus pentandrus* Forssk., so it
+stays blank. The 6-tip Zygophyllaceae reversal shrank to *Kelleronia* alone.
+
+**Result** (ingest 30 s, phylogenetic 3 min 40 s; no tree steps):
+- labels: C3 56,750 / C4 1,832 / CAM 1,071 / C3-C4 35 / blank 1,727 of 61,415 tips (31
+  suspect, 17 variable);
+- 65 C4 origins; C4→C3 reversals 13 → 7, all single tips; origins merging lineages 4 → 3;
+- `flag_pathway_tips.py` afterwards: 209 tips, 0 blank, 84 review.
+- Left as sourced: *Urochloa comorense* LT593962 (C3 in Osborne 2014 as *Panicum comorense*), 6 nt
+  from both C3 *Acroceras* and C4 *Brachiaria*; and the four lone C4 *Atriplex* among C3
+  congeners, where rbcL barely varies.
+
 ## 2026-10-13: constrained IQ-TREE backbones replace VeryFastTree; three builds
 
 **Question.** After the outlier exclusions (next entry), the VeryFastTree rebuild still nested C3
