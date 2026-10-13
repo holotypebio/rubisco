@@ -20,6 +20,12 @@ taxonomy:
 - misidentified_lineage: within --identity of a conflicting relative whose lowest shared NCBI
   rank is a family or above (another subfamily, family or order). rbcL is rarely that close
   across subfamilies unless the sample is misidentified or contaminated.
+- misidentified_species: within --species-identity of a conflicting relative, yet at least
+  --genus-gap away (and 3x farther) from every other tip of its own species. Two specimens of
+  one species that far apart cannot both be right, and the one in the transition is the odd
+  one out (a 'Cyperus papyrus' plastome 3 nt from C3 C. tenuispica and 29 nt from both other
+  C. papyrus). The relative may be twice as far as for the genus test because the conspecific
+  gap is itself a contradiction.
 - divergent_from_genus: at least --far from each of at least --min-congeners congeners: not a
   credible rbcL for its
   genus (wrong organism, pseudogene).
@@ -52,7 +58,7 @@ import numpy as np
 COLUMNS = ["candidate_id", "action", "evidence", "organism", "genus", "family", "label",
            "basis", "parent_state", "transition_tips", "terminal_branch", "nearest_conflict",
            "nearest_conflict_organism", "conflict_distance", "conflict_lca", "congeners",
-           "congener_distance", "window_diffs"]
+           "congener_distance", "conspecifics", "conspecific_distance", "window_diffs"]
 LCA_ORDER = ["species", "genus", "subtribe", "tribe", "subfamily", "family", "order"]
 DISTANT_LCA = {"family", "order", "higher"}
 CODE = np.full(256, 4, dtype=np.uint8)
@@ -147,12 +153,14 @@ def tips_below(node):
 
 def flag(dataset, transitions, meta, index, matrix, tax, max_transition_tips=5,
          neighbourhood=200, identity=0.003, genus_gap=0.01, min_congeners=3, far=0.05,
-         window=30, min_window_diffs=6):
+         window=30, min_window_diffs=6, species_identity=0.006):
     parent, nodes = tree_index(dataset)
-    by_genus = {}
+    by_genus, by_species = {}, {}
     for cid, row in meta.items():
         if cid in index:
             by_genus.setdefault((row["family"], row["genus"]), []).append(cid)
+            if row.get("species"):
+                by_species.setdefault(row["species"], []).append(cid)
     rows = []
     for t in transitions:
         if int(t["n_tips"]) > max_transition_tips:
@@ -173,8 +181,11 @@ def flag(dataset, transitions, meta, index, matrix, tax, max_transition_tips=5,
             congeners = [x for x in by_genus.get((m["family"], m["genus"]), [])
                          if x not in subtree and m["genus"]]
             d_cong = distances(matrix, i, [index[x] for x in congeners])
+            conspecifics = [x for x in by_species.get(m.get("species"), []) if x not in subtree]
+            d_spec = distances(matrix, i, [index[x] for x in conspecifics])
             conf_d = float(d_conf[k]) if k is not None else None
             cong_d = float(d_cong.min()) if len(d_cong) else None
+            spec_d = float(d_spec.min()) if len(d_spec) else None
             closest = None
             if cong_d is not None and (conf_d is None or cong_d <= conf_d):
                 closest = index[congeners[int(np.argmin(d_cong))]]
@@ -190,6 +201,9 @@ def flag(dataset, transitions, meta, index, matrix, tax, max_transition_tips=5,
                     evidence.append("misidentified_genus")
                 if lca in DISTANT_LCA:
                     evidence.append("misidentified_lineage")
+            if (conf_d is not None and conf_d <= species_identity and spec_d is not None
+                    and spec_d >= max(genus_gap, 3 * conf_d)):
+                evidence.append("misidentified_species")
             if len(congeners) >= min_congeners and cong_d >= far:
                 evidence.append("divergent_from_genus")
             if wdiff >= min_window_diffs and 2 * wdiff >= total:
@@ -211,6 +225,8 @@ def flag(dataset, transitions, meta, index, matrix, tax, max_transition_tips=5,
                 "conflict_distance": "" if conf_d is None else round(conf_d, 4),
                 "conflict_lca": lca, "congeners": len(congeners),
                 "congener_distance": "" if cong_d is None else round(cong_d, 4),
+                "conspecifics": len(conspecifics),
+                "conspecific_distance": "" if spec_d is None else round(spec_d, 4),
                 "window_diffs": wdiff,
             })
     order = {"blank": 0, "review": 1, "keep": 2}
@@ -222,12 +238,14 @@ def suspect_rule(row):
     accession = row["candidate_id"].rsplit("_cds", 1)[0]
     reason = {"misidentified_genus": "sequence sits with another genus",
               "misidentified_lineage": "sequence nearly identical to another subfamily or family",
+              "misidentified_species": "sequence far from every other specimen of its species",
               "divergent_from_genus": "sequence far from every congener",
               "corrupted_sequence": "clustered errors misplace it"}
     because = "; ".join(reason[e] for e in row["evidence"].split(";"))
     detail = (f"{row['organism']} labelled {row['label']}: {because}; "
               f"p={row['conflict_distance']} to {row['parent_state']} "
               f"{row['nearest_conflict_organism']}, p={row['congener_distance'] or 'n/a'} to own genus, "
+              f"p={row.get('conspecific_distance') or 'n/a'} to own species, "
               f"{row['window_diffs']} diffs in 30 nt")
     return [accession, "accession", "", "suspect", "", "flagpathway", detail]
 
@@ -247,6 +265,7 @@ def main():
     p.add_argument("--far", type=float, default=0.05)
     p.add_argument("--window-nt", type=int, default=30)
     p.add_argument("--window-diffs", type=int, default=6)
+    p.add_argument("--species-identity", type=float, default=0.006)
     p.add_argument("--output", required=True)
     p.add_argument("--write-curated", help="also write curated.tsv rows for the 'blank' tips")
     args = p.parse_args()
@@ -260,7 +279,8 @@ def main():
     index, matrix = read_alignment(args.alignment)
     rows = flag(dataset, transitions, meta, index, matrix, load_taxonomy(args.taxdump),
                 args.max_transition_tips, args.neighbourhood, args.identity, args.genus_gap,
-                args.min_congeners, args.far, args.window_nt, args.window_diffs)
+                args.min_congeners, args.far, args.window_nt, args.window_diffs,
+                args.species_identity)
     with open(args.output, "w") as handle:
         handle.write("\t".join(COLUMNS) + "\n")
         for row in rows:

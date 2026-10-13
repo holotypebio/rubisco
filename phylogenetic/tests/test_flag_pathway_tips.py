@@ -2,8 +2,8 @@
 Tests for flag_pathway_tips.py, the review that proposes 'suspect' pathway labels.
 
 Guards against: blanking a correct label only because rbcL cannot separate close relatives,
-missing a sequence that sits with another genus, mistaking divergence spread along the gene for
-a corrupted read, and missing a clustered bad read end.
+missing a sequence that sits with another genus or far from the rest of its species, mistaking
+divergence spread along the gene for a corrupted read, and missing a clustered bad read end.
 """
 
 import numpy as np
@@ -87,3 +87,30 @@ def test_suspect_rule_is_a_curated_accession_row():
     rule = fpt.suspect_rule(r)
     assert rule[:4] == ["AJ746274.1", "accession", "", "suspect"]
     assert "Neyraudia reynaudiana" in rule[6] and "\t" not in rule[6] and '"' not in rule[6]
+
+
+def test_a_specimen_far_from_the_rest_of_its_species_is_blanked():
+    c3 = BASE
+    seqs = {
+        "ten": c3, "hasp": mutate(c3, [4]),
+        "pap": mutate(c3, [7]),                                  # 1 diff from C3 congeners
+        "pap2": mutate(c3, range(0, 120, 8)), "pap3": mutate(c3, range(1, 120, 8)),  # its species: far
+        "lon": mutate(c3, [9]),                                  # close C3 relative, and
+        "lon2": mutate(c3, [9, 11]),                             # its own species close too
+    }
+    meta = {"ten": row("Cyperus", "C3"), "hasp": row("Cyperus", "C3"),
+            "pap": dict(row("Cyperus", "C4"), species="Cyperus papyrus"),
+            "pap2": dict(row("Cyperus", "C4"), species="Cyperus papyrus"),
+            "pap3": dict(row("Cyperus", "C4"), species="Cyperus papyrus"),
+            "lon": dict(row("Cyperus", "C4"), species="Cyperus longus"),
+            "lon2": dict(row("Cyperus", "C4"), species="Cyperus longus")}
+    tree = inner("root", "C3", [tip("ten", "C3"), tip("hasp", "C3"), tip("pap", "C4"),
+                                tip("lon", "C4"),
+                                inner("P", "C4", [tip("pap2", "C4"), tip("pap3", "C4"),
+                                                  tip("lon2", "C4")])])
+    transitions = [{"node": n, "from": "C3", "to": "C4", "n_tips": "1"} for n in ("pap", "lon")]
+    out = run(seqs, meta, transitions, tree, species_identity=0.02)
+    assert out["pap"]["action"] == "blank" and out["pap"]["evidence"] == "misidentified_species"
+    assert out["pap"]["conspecifics"] == 2
+    assert out["lon"]["action"] == "review" and out["lon"]["evidence"] == ""
+    assert "own species" in fpt.suspect_rule(out["pap"])[6]
