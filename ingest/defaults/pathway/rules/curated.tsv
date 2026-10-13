@@ -6,6 +6,7 @@ PACMAD clade	clade	Poaceae	mixed		sage2016	all grass C4 lineages are in PACMAD; 
 Andropogoneae	tribe	Poaceae	C4	Andropogoneae	sage2016	wholly C4 tribe (Sage 2016 grass lineage 7)
 Chloridoideae	subfamily	Poaceae	C4	Chloridoideae	sage2016	C4 subfamily (Sage 2016 grass lineage 3); C3 exceptions listed by genus or species
 Anthenantia	genus	Poaceae	C4	Anthaenantia	sage2016	NCBI spelling of Anthaenantia (Sage 2016 grass lineage 11)
+Thelepogon	genus	Poaceae	C4	Andropogoneae	sage2016;osborne2014	Sage 2016 lists it under Chloridoideae; NCBI and its rbcL (2-8 nt from Andropogoneae) place it in Andropogoneae
 Eragrostis	genus	Poaceae	C4	Chloridoideae	osborne2014;sage2016	C4 except E. walteri, a misplaced C3 species (Osborne 2014)
 Eragrostis walteri	species	Poaceae	C3		osborne2014	misplaced in Eragrostis; belongs to a C3 lineage (Osborne 2014)
 Aristida	genus	Poaceae	C4	Aristida	osborne2014;sage2016	C4 except A. longifolia (Osborne 2014)
@@ -136,3 +137,72 @@ MW620255.1	accession		suspect		flagpathway	Campyloneurum tenuipes labelled C3: s
 EF655985.1	accession		suspect		flagpathway	Zygophyllum sp. Kolberg 1573 labelled C3: sequence sits with another genus; p=0.0007 to C4 Tetraena simplex, p=0.011 to own genus, 1 diffs in 30 nt
 LT608213.1	accession		suspect		flagpathway	Panicum monticola labelled C3 (Osborne 2014 Table S4): rbcL identical to C4 Megathyrsus maximus and Urochloa deflexa; reviewed by hand
 MF998253.1	accession		suspect		flagpathway	Panicum rudgei labelled C4 (Osborne 2014 Table S4): rbcL identical to C3 Rugoloa pilosa AM849330 (French Guiana) and Panicum sp. ELS-2011; 17/1353 nt from the nearest C4 Panicum; reviewed by hand
+Salsola affinis	species	Amaranthaceae	C4	Caroxyloneae	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Akhani 1997; = Pyankovia affinis (COL); HM131753 is this accession
+Salsola chinghaiensis	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; HM131780 is this accession; lineage from Wen 2010 cpDNA placement
+Salsola collina	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020;wang2007	measured: d13C -11.62 (Akhani 1997, Rudov 2020 App. Table 1); -11.98 (Wang 2007 Table 1); = Kali collinum
+Salsola heptapotamica	species	Amaranthaceae	C4	Caroxyloneae	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; COL treats as Climacoptera obtusifolia; lineage from Wen 2010 cpDNA placement
+Salsola kali	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Akhani 1997 and Kadereit 2003; AY270129 is this accession
+Salsola komarovii	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; Kali clade
+Salsola paulsenii	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020;kapralov2012	measured: d13C -12.32 (Akhani 1997, Rudov 2020 App. Table 1); = Kali paulsenii
+Salsola pellucida	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020;kapralov2012	measured: d13C -11.3 (Winter 1981, Rudov 2020 App. Table 1); = Kali pellucidum; Kapralov 2012 C4
+Salsola praecox	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020;kapralov2012	measured: d13C -13.7 (Akhani 1997, Rudov 2020 App. Table 1); = Kali praecox; Kapralov 2012 C4
+Salsola rosacea	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; lineage from Wen 2010 cpDNA placement
+Salsola ruthenica	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; = S. tragus / S. kali subsp. ruthenica (COL, WFO)
+Salsola tragus	species	Amaranthaceae	C4	Salsoleae s.s.	rudov2020	measured: d13C -11.14 (Akhani 1997, Rudov 2020 App. Table 1); = Kali tragus
+Salsola zaidamica	species	Amaranthaceae	C4	Salsoleae s.s.	kapralov2012	compiled: Kapralov 2012 Table S1 C4 after Wen et al. 2010; HM131797 is this accession; lineage from Wen 2010 cpDNA placement
+Bassia hyssopifolia	species	Amaranthaceae	C4	Camphorosmeae	rudov2020	measured: d13C -12.9 (Akhani 1997, Rudov 2020 App. Table 1); kochioid, NADP-ME
+Bassia pilosa	species	Amaranthaceae	C4	Camphorosmeae	rudov2020	measured: d13C -12.88 (Akhani 1997, Rudov 2020 App. Table 1); kochioid
+Bassia prostrata	species	Amaranthaceae	C4	Camphorosmeae	rudov2020;kapralov2012	measured: d13C -13.44 (Akhani 1997, Rudov 2020 App. Table 1); kochioid, NADP-ME; Kapralov 2012 C4
+Bassia scoparia	species	Amaranthaceae	C4	Camphorosmeae	rudov2020;wang2007	measured: d13C -13.4 (Akhani 1997, Rudov 2020); -11.42 as Kochia sieversiana (Wang 2007), a synonym
+Bassia stellaris	species	Amaranthaceae	C4	Camphorosmeae	rudov2020	measured: d13C -13.43 (unpublished Ziegler data, Rudov 2020 App. Table 1); incl. B. odontoptera
+Suaeda glauca	species	Amaranthaceae	C3		wang2007;schutze2003	measured: d13C -27.01 (Wang 2007 Table 1); Schanginia-type C3 leaf (Schütze 2003 text)
+Suaeda linearis	species	Amaranthaceae	C3		rosnow2015;schutze2003	measured: d13C -28.9 and C3 PEPC kinetics (Rosnow 2015 Table S3, Table 3); sect. Brezia (Schütze 2003)
+Suaeda taxifolia	species	Amaranthaceae	C4	Suaeda sect. Salsina	koteyeva2011;schutze2003	measured: Kranz, NAD-ME, C4 d13C (Koteyeva 2011 abstract); sect. Salsina (Schütze 2003 synopsis)
+Suaeda calceoliformis	species	Amaranthaceae	C3		schutze2003	inferred from section: sect. Brezia, Brezia-type C3 anatomy (Schütze 2003 synopsis)
+Suaeda occidentalis	species	Amaranthaceae	C3		schutze2003	inferred from section: sect. Brezia, Brezia-type C3 anatomy (Schütze 2003 synopsis)
+Suaeda japonica	species	Amaranthaceae	C3		schutze2003	inferred from section: sect. Brezia, Brezia-type C3 anatomy (Schütze 2003 synopsis)
+Atriplex canescens	species	Amaranthaceae	C4	Atriplex	rudov2020;kadereit2010	measured: d13C -15.6 (Winter 1981, Rudov 2020); C4 clade (Kadereit 2010 Fig. 3)
+Atriplex coriacea	species	Amaranthaceae	C4	Atriplex	rudov2020;kapralov2012	measured: d13C -15.6 (Akhani 1997, Rudov 2020 App. Table 1); Kapralov 2012 C4
+Atriplex glauca	species	Amaranthaceae	C4	Atriplex	rudov2020;kadereit2010	measured: d13C -12.9 (Akhani 1997, Rudov 2020); C4 clade (Kadereit 2010 Fig. 3)
+Atriplex halimus	species	Amaranthaceae	C4	Atriplex	rudov2020;kadereit2010	measured: d13C -14.3 (Akhani 1997, Rudov 2020); C4 clade (Kadereit 2010 Fig. 3)
+Atriplex rosea	species	Amaranthaceae	C4	Atriplex	rudov2020;kapralov2012	measured: d13C -13.40 (Akhani 1997, Rudov 2020 App. Table 1); Kapralov 2012 C4
+Atriplex centralasiatica	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, Eurasian subclade (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex sibirica	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: C4 clade, Eurasian subclade with A. centralasiatica (Kadereit 2010 Fig. 3)
+Atriplex herzogii	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: C4 clade, American lineage (Kadereit 2010 Fig. 3)
+Atriplex imbricata	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: C4 clade, South American lineage (Kadereit 2010 Fig. 3)
+Atriplex lampa	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, South American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex undulata	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, South American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex retusa	species	Amaranthaceae	C4	Atriplex	kadereit2010;bohnert2018	inferred from clade: as A. deserticola in C4 South American lineage (Kadereit 2010 Fig. 3); name per Böhnert 2018
+Atriplex lentiformis	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, North American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex leucophylla	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: C4 clade, North American lineage (Kadereit 2010 Fig. 3)
+Atriplex parryi	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, North American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex phyllostegia	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade (Kadereit 2010 Fig. 3); once thought variable, rejected by Zacharias & Baldwin 2010
+Atriplex powellii	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, North American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex serenana	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: C4 clade, North American lineage (Kadereit 2010 Fig. 3); Kapralov 2012 C4
+Atriplex semibaccata	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: Australian clade 2 within the C4 clade (Kadereit 2010 Fig. 3)
+Atriplex spongiosa	species	Amaranthaceae	C4	Atriplex	kadereit2010;kapralov2012	inferred from clade: Australian clade 2 within the C4 clade (Kadereit 2010 Fig. 3, as Senniella); Kapralov 2012 C4
+Atriplex suberecta	species	Amaranthaceae	C4	Atriplex	kadereit2010	inferred from clade: Australian clade 2 within the C4 clade (Kadereit 2010 Fig. 3)
+Atriplex australasica	species	Amaranthaceae	C3		kadereit2010;kapralov2012	inferred from clade: sect. Teutliopsis C3 clade (Kadereit 2010 Fig. 3); Kapralov 2012 C3; Australian C3 species
+Atriplex gmelinii	species	Amaranthaceae	C3		kadereit2010	inferred from clade: sect. Teutliopsis, annual C3 clade (Kadereit 2010 Fig. 3 and text)
+Atriplex littoralis	species	Amaranthaceae	C3		kadereit2010	inferred from clade: sect. Teutliopsis, annual C3 clade (Kadereit 2010 Fig. 3 and text)
+Atriplex patula	species	Amaranthaceae	C3		kadereit2010;kapralov2012	inferred from clade: sect. Teutliopsis C3 clade (Kadereit 2010 Fig. 3); Kapralov 2012 C3 after Akhani 1997
+Atriplex prostrata	species	Amaranthaceae	C3		kadereit2010	inferred from clade: sect. Teutliopsis, annual C3 clade (Kadereit 2010 Fig. 3 and text)
+Atriplex lanfrancoi	species	Amaranthaceae	C3		kadereit2010	inferred from clade: Cremnophyton, nested among C3 Atriplex (Kadereit 2010 text and Fig. 3)
+Atriplex pedunculata	species	Amaranthaceae	C3		kadereit2010;kapralov2012	inferred from clade: Halimione, outside the C4 clade (Kadereit 2010 Fig. 3); Kapralov 2012 C3 after Kadereit 2003
+Atriplex verrucifera	species	Amaranthaceae	C3		kadereit2010;kapralov2012	inferred from clade: Halimione, outside the C4 clade (Kadereit 2010 Fig. 3); Kapralov 2012 C3
+Atriplex portulacoides	species	Amaranthaceae	C3		kadereit2010	inferred from clade: Halimione, outside the C4 clade (Kadereit 2010 Fig. 3)
+Atriplex chilensis	species	Amaranthaceae	C3		brignone2019	Brignone 2019 abstract: the only C3 American Atriplex, a separate colonisation from Eurasia; tree not seen
+Atriplex argentina	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex atacamensis	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex chizae	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex clivicola	species	Amaranthaceae	C4	Atriplex	brignone2019	measured: d13C -13.7 to -14.8 (Ehleringer et al. 1998 Rev Chil Hist Nat 71:79); in the C4 American lineage (Brignone 2019)
+Atriplex coquimbana	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex glaucescens	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex hystrix	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex leuca	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex lithophila	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex madariagae	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex oreophila	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex repanda	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex taltalensis	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
+Atriplex vallenarensis	species	Amaranthaceae	C4	Atriplex	brignone2019	inferred: American Atriplex are one C4 lineage apart from C3 A. chilensis (Brignone 2019 abstract); species placement not seen
