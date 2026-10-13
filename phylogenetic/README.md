@@ -114,8 +114,10 @@ Paspaleae reversals, as uncertain.
   the pathway reconstruction then needed a C4 backbone with C4->C3 reversals of 170 and 47 tips.
   `defaults/constraints.tsv` lists backbone splits from published phylogenies, plastid where
   possible, and IQ-TREE searches within them:
-  - **23 in Panicoideae:** Saarela et al. 2018, Washburn et al. 2015, Besnard et al. 2013,
-    Welker et al. 2020, Bianconi et al. 2020, Teisher et al. 2017;
+  - **26 in Panicoideae:** Saarela et al. 2018, Washburn et al. 2015, Besnard et al. 2013,
+    Welker et al. 2020, Bianconi et al. 2020, Teisher et al. 2017. Within Paspaleae: Scataglini
+    et al. 2014, Acosta et al. 2014, and the GPWG III 2024 plastome tree. NCBI's Paspalinae
+    *Anthenantia* is in Otachyriinae, and its *Baptorhachis* is in Anthephorinae (free);
   - **7 in Chenopodiaceae:** Kadereit et al. 2012, Schüssler et al. 2017, Wen et al. 2010.
     The rbcL tree nested Camphorosmoideae inside Salsoloideae, merging four C4 lineages into one
     origin followed by C3 reversals;

@@ -22,7 +22,7 @@ across Viridiplantae (land plants and green algae).
 2. Columns occupied by fewer than max(15, 0.1% of sequences) sequences are dropped, whole codons
    at a time.
 3. The tree is inferred from the codon alignment by maximum likelihood with IQ-TREE (GTR+F+Γ4),
-   searched within 33 backbone splits from published phylogenies (Panicoideae, Chenopodiaceae and
+   searched within 36 backbone splits from published phylogenies (Panicoideae, Chenopodiaceae and
    Cyperaceae tribe Abildgaardieae), starting from a VeryFastTree tree. Branches at IQ-TREE's
    1e-6 floor are collapsed except constraint splits, and the tree is rooted on
    the edge that best separates Chlorophyta from Streptophyta.

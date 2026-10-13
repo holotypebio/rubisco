@@ -18,6 +18,10 @@
 #   christin2008  Christin et al. 2008, Mol Biol Evol 25:2361, doi:10.1093/molbev/msn178
 #   muasya2009    Muasya et al. 2009, Bot Rev 75:2, doi:10.1007/s12229-008-9019-3
 #   larridon2021  Larridon et al. 2021, J Syst Evol 59:852, doi:10.1111/jse.12757 (nuclear)
+#   gpwg2024      Grass Phylogeny Working Group III 2024, New Phytol 245:818, doi:10.1111/nph.20263;
+#                 plastome tree in doi:10.5281/zenodo.10996136
+#   acosta2014    Acosta et al. 2014, Plant Syst Evol 300:2155, doi:10.1007/s00606-014-1034-8 (ndhF)
+#   scataglini2014 Scataglini et al. 2014, Plant Syst Evol 300:1051, doi:10.1007/s00606-013-0944-1
 # A genus named in a row is placed even where NCBI gives it no tribe or subtribe.
 split	scope	members	source	note
 core_panicoids	Panicoideae	Paniceae;Paspaleae;Andropogoneae;Arundinelleae;Chandrasekharania	saarela2018;besnard2013;welker2020	Lecomtella and Tristachyideae fall outside
@@ -36,9 +40,9 @@ anthephorinae	Paniceae	Anthephorinae	saarela2018
 boivinellinae	Paniceae	Boivinellinae	washburn2015
 melinidinae	Paniceae	Melinidinae	saarela2018
 cenchrinae	Paniceae	Cenchrinae	saarela2018
-arthropogoninae_otachyriinae	Paspaleae	Arthropogoninae;Otachyriinae	saarela2018
-paspalinae	Paspaleae	Paspalinae	saarela2018
-otachyriinae	Paspaleae	Otachyriinae	saarela2018
+arthropogoninae_otachyriinae	Paspaleae	Arthropogoninae;Otachyriinae;Anthenantia	saarela2018;acosta2014	Anthenantia (NCBI Paspalinae) is in Otachyriinae
+paspalinae	Paspaleae	Paspalinae;-Anthenantia	saarela2018;acosta2014	Anthenantia moves to Otachyriinae; Baptorhachis (NCBI Paspalinae, in Anthephorinae) is free
+otachyriinae	Paspaleae	Otachyriinae;Anthenantia	saarela2018;acosta2014;gpwg2024	Anthenantia sister to the rest (ndhF PP 0.99, BS 92; nuclear 1.0)
 tristachyideae_cct	Panicoideae	Tristachyideae;Thysanolaeneae;Centotheceae;Cyperochloeae	saarela2018	Tristachyideae sister to Thysanolaeneae + Centotheceae; Cyperochloeae grouped with Centotheceae as in the unconstrained tree
 jansenelleae	Panicoideae	Jansenella;Chandrasekharania	welker2020;bianconi2020;soreng2022	Jansenelleae (NCBI: Jansenella in Arundinelleae, Chandrasekharania incertae sedis)
 paspaleae_after_reynaudia	Paspaleae	Arthropogoninae;Otachyriinae;Paspalinae;-Reynaudia	bianconi2020;welker2020;soreng2022	Reynaudia (NCBI: no subtribe) sister to the rest of the tribe; one plastome
@@ -53,3 +57,6 @@ bassia_camphorosma	Camphorosmoideae	Bassia;Camphorosma;Sedobassia	kadereit2011;k
 abildgaardieae	Cyperoideae	Abildgaardieae	christin2008;larridon2021	
 bulbostylis	Abildgaardieae	Bulbostylis;Nemum	muasya2009;larridon2021	Nemum is nested in Bulbostylis
 fimbristylis_clade	Abildgaardieae	Fimbristylis;Abildgaardia;Zulustylis;Actinoschoenus;Trachystylis	christin2008;larridon2021	C3 genera between the two C4 groups (Bulbostylis; Fimbristylis + Abildgaardia); Arthrostylis, weakly placed, is free
+paspalum_clade	Paspalinae	Paspalum;Hopia;Anthaenantiopsis;Osvaldoa;Aakia;Thrasya;Spheneria	scataglini2014;gpwg2024	the C4 Paspalum clade (plastid jackknife 99; plastome BS 100)
+axonopus_streptostachys	Paspalinae	Axonopus;Streptostachys	scataglini2014;gpwg2024	C4 Axonopus with C3 Streptostachys (plastome BS 100)
+mesosetum_homolepis	Arthropogoninae	Altoparadisium;Arthropogon;Homolepis;Keratochlaena;Mesosetum;Tatianyx;Achlaena	gpwg2024	the Mesosetum group, C3 Homolepis included (plastome BS 100)
