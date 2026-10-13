@@ -86,6 +86,21 @@ lineages. Ideally each lineage gives one origin. Origins are also split by how t
 labelled, because labels at lineage and default level follow NCBI clades and partly build in
 that agreement.
 
+**Andropogonodae reconstructs as C4, and that is left as is.** On the constrained tree the core
+panicoids and Paniceae are C3, and MPC, Anthephorinae and Neurachninae are separate C4
+origins. Andropogonodae (Paspaleae + Andropogoneae + Arundinelleae) is one C4 origin, with C3
+reversals in Paspaleae: Otachyriinae with the C3 Arthropogoninae genera, and the *Ichnanthus*
+group. The literature is divided on this node:
+- **Morrone et al. 2012** (*Cladistics* 28:333): the clade optimises to C4 with *Reynaudia*
+  included and to C3 without it.
+- **Sage 2016** counts *Paspalum*, *Axonopus*, *Anthaenantia* and three Arthropogoninae clades as
+  separate origins. Here they merge with Andropogoneae into one origin.
+- **Huang et al. 2022** (*Mol Plant* 15:755, nuclear genes) reportedly infer a C4 ancestor for
+  Paspaleae, with a C3 reversion in *Ichnanthus*.
+
+Analyses of C3→C4 transitions should therefore treat the Andropogonodae origin, and the
+Paspaleae reversals, as uncertain.
+
 ## Departures from the bac120 nt-full recipe
 
 - **The tree comes from codons, not proteins.** rbcL is far less divergent than the bac120
@@ -197,12 +212,17 @@ rebuild had no misplaced tips. A second pass flagged two land plants just over t
 *Pogonatum japonicum* at 0.517 and *Selaginella chuweimingii* at 0.501. Both were kept:
 re-applying the rule after every rebuild only nudges more borderline tips across it.
 
-A 2026-10-12 review appended two more sections, each entry carrying its evidence:
+A 2026-10-12 review appended three more sections, each entry carrying its evidence:
 - **13 chimeric reads:** the 5′ and 3′ halves each match different families almost exactly,
   while nothing comes within 1% of the whole read. For example, *Sporobolus aculeatus*
   MF114360 is *Sporobolus* for its first ~580 nt and identical to *Avena* after that.
 - **149 misidentified or contaminated specimens:** the whole read is within 0.4% of another
   family, while the specimen's own genus sits elsewhere, ≥ 1.2% and ≥ 3× farther.
+- **30 more by the same rule, one rank down:** within 0–3 nt of another subfamily of their own
+  family, 16–68 nt from their own genus. Examples: *Ctenium* (Chloridoideae) OR161887 is
+  identical to *Mesosetum* (Panicoideae); *Isachne globosa* KF163802 is identical to
+  *Panicum bisulcatum*. Two pairs look like swapped labels: *Suaeda* and
+  *Halogeton*, *Zantedeschia* and *Epipremnum*.
 
 The review flagged tips whose local clade (≥ 6 other tips) holds nothing from their family or
 genus, then compared each tip's whole read and halves with every tip. `--write-exclude`
