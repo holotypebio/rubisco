@@ -188,3 +188,36 @@ PV006741.1_cds2  # lycophytes, Palhinhaea cernua, matches Polypodium echinolepis
 PV007028.1_cds2  # lycophytes, Selaginella stellata, matches Diplazium lindbergii (Athyriaceae) 0/1279, own genus 236/1290
 LC493829.1_cds2  # mosses, Bonnosukea serrulata, matches Macrothamnium macrocarpum (Hylocomiaceae) 2/1332, own genus 40/1332
 AB332260.1_cds2  # mosses, Stereodon callichrous subsp. japonicus, matches Calliergonellopsis dieckii (Pylaisiaceae) 0/1425, own genus 21/1425
+
+# misidentified or contaminated specimens: whole read near-identical to another subfamily of
+# its family, own genus elsewhere in the tree (review, 2026-10-12)
+PQ213263.1_cds100  # angiosperms, Rosa henryi, matches Spiraea japonica (Amygdaloideae) 0/1425, own genus 51/1425
+OR161887.1_cds92  # angiosperms, Ctenium cirrosum, matches Mesosetum chaseae (Panicoideae) 0/1341, own genus 56/1428
+KF163802.1_cds2  # angiosperms, Isachne globosa, matches Panicum bisulcatum (Panicoideae) 0/1272, own genus 26/1272
+AM235065.1_cds2  # angiosperms, Merxmuellera sp. Forest 775, matches Ellisochloa papposa (Chloridoideae) 1/1332, own genus 26/1338
+AJ746274.1_cds2  # angiosperms, Phragmites sp. TH-203, matches Neyraudia reynaudiana (Chloridoideae) 2/1428, own genus 39/1353
+EF125097.1_cds2  # angiosperms, Cleistogenes serotina, matches Poa palustris (Pooideae) 0/1410, own genus 48/1362
+MT089577.1_cds104  # angiosperms, Elymus antiquus, matches Bambusa tulda (Bambusoideae) 0/1311, own genus 30/1431
+KC123349.1_cds2  # angiosperms, Bambusa tulda, matches Agrostis stolonifera (Pooideae) 0/1311, own genus 47/1302
+JF792787.1_cds2  # angiosperms, Salsola zaidamica, matches Corispermum patelliforme (Corispermoideae) 0/1341, own genus 42/1341
+PP234587.1_cds100  # angiosperms, Suaeda corniculata, matches Salsola sinkiangensis (Salsoloideae) 0/1425, own genus 33/1341
+PP234594.1_cds100  # angiosperms, Halogeton glomeratus, matches Suaeda corniculata (Suaedoideae) 0/1425, own genus 52/1425
+AY395534.1_cds2  # angiosperms, Cirsium arvense, matches Crepis rigescens (Cichorioideae) 1/1300, own genus 32/1300
+PV495202.1_cds66  # angiosperms, Saussurea salicifolia, matches Vernonia gigantea (Vernonioideae) 0/1323, own genus 28/1425
+MW196738.1_cds99  # angiosperms, Saussurea medusa, matches Ajania khartensis (Asteroideae) 0/1455, own genus 44/1377
+MT982395.1_cds101  # angiosperms, Inula racemosa, matches Dolomiaea costus (Carduoideae) 0/1425, own genus 29/1425
+DQ673291.1_cds2  # angiosperms, Symphyotrichum cordifolium, matches Echinops exaltatus (Carduoideae) 0/1425, own genus 28/1358
+AM234825.1_cds2  # angiosperms, Sanicula elata, matches Torilis arvensis (Apioideae) 1/1395, own genus 50/1359
+L01915.2_cds2  # angiosperms, Epacris sp., matches Rhododendron hippophaeoides (Ericoideae) 0/1395, own genus 57/1375
+JQ670555.1_cds2  # angiosperms, Orthrosanthus chimboracensis, matches Aristea ensifolia (Aristeoideae) 0/1341, own genus 40/1359
+MK451846.1_cds2  # angiosperms, Goodyera schlechtendaliana, matches Cephalantheropsis halconensis (Epidendroideae) 3/1311, own genus 39/1311
+KR779936.2_cds98  # angiosperms, Anoectochilus roxburghii, matches Dendrobium strongylanthum (Epidendroideae) 0/1440, own genus 45/1311
+MW888235.1_cds2  # angiosperms, Gastrochilus obliquus, matches Habenaria aitchisonii (Orchidoideae) 0/1293, own genus 45/1293
+AY012473.1_cds2  # angiosperms, Mauritia flexuosa, matches Dictyocaryum lamarckianum (Arecoideae) 0/1434, own genus 20/1407
+AM110207.1_cds2  # angiosperms, Podococcus barteri, matches Bismarckia nobilis (Coryphoideae) 3/1303, own genus 16/1303
+MN719161.1_cds2  # angiosperms, Cryptanthus fosterianus, matches Tillandsia tenuifolia var. tenuifolia (Tillandsioideae) 0/1437, own genus 21/1437
+KY792991.1_cds101  # angiosperms, Zantedeschia aethiopica, matches Epipremnum aureum (Pothoideae) 0/1440, own genus 42/1359
+KR872391.2_cds101  # angiosperms, Epipremnum aureum, matches Zantedeschia rehmannii (Philodendroideae) 0/1437, own genus 43/1321
+KU716148.1_cds2  # angiosperms, Artabotrys macrophyllus, matches Piptostigma pilosum (Malmeoideae) 1/1373, own genus 40/1370
+EU482974.1_cds2  # ferns, Polypodium maculosum, matches Tricholepidium normale (Microsoroideae) 0/1303, own genus 46/1316
+EF463261.1_cds2  # ferns, Loxogramme lanceolata, matches Selliguea feei (Drynarioideae) 2/1305, own genus 68/1245
