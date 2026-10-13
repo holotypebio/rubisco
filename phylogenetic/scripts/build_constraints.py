@@ -65,6 +65,11 @@ def read_free(path):
     return free
 
 
+def unmatched_free(free, tips):
+    """Free-list entries naming no tip or genus: a stale id (a CDS renumbered) frees nothing."""
+    return sorted(free - set(tips) - {genus for _, genus in tips.values()})
+
+
 def resolve(tax, name):
     hits = [taxid for taxid, _ in tax.lookup(name, ["scientific name"])]
     if len(hits) != 1:
@@ -168,8 +173,12 @@ def main():
         for tip, values in alignment.items():
             handle.write(f">{tip}\n{values}\n")
     used = sum(c["used"] for c in counts.values())
+    unmatched = unmatched_free(read_free(args.free), tips)
+    for entry in unmatched:
+        print(f"warning: free-list entry {entry!r} matches no tip or genus", file=sys.stderr)
     summary = {"splits": len(rows), "splits_used": used, "constrained_tips": len(alignment),
-               "constraint_tree_tips": tree.count(",") + 1 if tree else 0, "per_split": counts}
+               "constraint_tree_tips": tree.count(",") + 1 if tree else 0,
+               "free_unmatched": unmatched, "per_split": counts}
     with open(args.summary, "w") as handle:
         json.dump(summary, handle, indent=2)
     print(f"{used} of {len(rows)} splits used, over {len(alignment)} tips", file=sys.stderr)

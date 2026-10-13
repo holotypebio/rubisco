@@ -1,7 +1,7 @@
 """
 Tests for the backbone constraints: members are 1, others in scope 0, tips outside scope free, a
 tip lacking the members' rank under their parent free, an excluded member genus on the other
-side, free genera and tips free, a split with
+side, free genera and tips free (and stale free entries reported), a split with
 nothing to split dropped (pilot subsamples), and the IQ-TREE -g constraint tree nesting clades.
 """
 
@@ -74,6 +74,10 @@ def test_free_genera_and_tips():
     assert "set1" not in aln and "pas2" not in aln
     assert aln["uro1"] == "1" and aln["pas1"] == "0" and aln["poa1"] == "0"
     assert counts["paniceae"]["-"] == 3
+
+
+def test_free_entries_matching_nothing_are_reported():
+    assert bc.unmatched_free({"Setaria", "pas2", "OLD.1_cds2", "Zea"}, TIPS) == ["OLD.1_cds2", "Zea"]
 
 
 def test_split_with_nothing_to_split_is_dropped():

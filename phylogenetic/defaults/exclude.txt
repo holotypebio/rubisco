@@ -221,3 +221,17 @@ KR872391.2_cds101  # angiosperms, Epipremnum aureum, matches Zantedeschia rehman
 KU716148.1_cds2  # angiosperms, Artabotrys macrophyllus, matches Piptostigma pilosum (Malmeoideae) 1/1373, own genus 40/1370
 EU482974.1_cds2  # ferns, Polypodium maculosum, matches Tricholepidium normale (Microsoroideae) 0/1303, own genus 46/1316
 EF463261.1_cds2  # ferns, Loxogramme lanceolata, matches Selliguea feei (Drynarioideae) 2/1305, own genus 68/1245
+
+# misidentified or contaminated, found behind merged C4 origins and reversals: near-identical to
+# another tribe, subfamily or family, far from their own species or genus (review, 2026-10-13)
+KJ773957.1_cds2  # angiosperms, Tridens flavus (Chloridoideae), matches Panicum miliaceum (Panicoideae) 1/1305, own genus 37/1305
+MT447083.1_cds102  # angiosperms, Coelachyrum piercei (Chloridoideae), matches Cenchrus brownii (Panicoideae) 0/1425, nearest Chloridoideae 20/1305
+KC164307.1_cds2  # angiosperms, Echinochloa crus-galli (Boivinellinae), matches Panicum miliaceum (Panicinae) 0/1272, own genus 22/1272
+EF125140.1_cds2  # angiosperms, Urochloa sp. Hodkinson 213 (Paniceae), matches Paspalum inaequivalve (Paspaleae) 1/1407, own genus 28/1347
+AF074175.1_cds2  # angiosperms, Govenia sp. Chase O-146 (Epidendroideae), matches Erythrorchis cassythoides (Vanilloideae) 0/1356, own subfamily 65/1305
+MZ230595.1_cds101  # angiosperms, Salsola heptapotamica (Salsoloideae), matches Grubovia dasyphylla (Camphorosmoideae) 0/1425, own species 37/1425
+ON149855.1_cds100  # angiosperms, Salsola collina (Salsoloideae), matches Grubovia dasyphylla (Camphorosmoideae) 5/1425, own species 34/1425
+ON964523.1_cds100  # angiosperms, Salsola affinis (Caroxyloneae), matches Oreosalsola abrotanoides (Salsoleae) 0/1425, own species 17/1425
+# chimeric: halves match different subfamilies
+HM131759.1_cds2  # angiosperms, Climacoptera subcrassa, 5' half matches Salicornia 0/670 (own genus 24), 3' half own genus 4/671
+AY270135.1_cds2  # angiosperms, Suaeda altissima, 5' half own genus 4/675, 3' half nearer Akhania (Salsoloideae) 7/639 than own species 16/666

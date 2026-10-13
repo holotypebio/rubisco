@@ -5,6 +5,5 @@
 Panicum
 
 # Placed outside their NCBI tribe in the unconstrained tree; identity or NCBI placement in doubt
-OZ205788.1_cds2  # Baptorhachis foliacea: NCBI Paspalinae, but sits with Digitaria (Anthephorinae)
-EF125140.1_cds2  # Urochloa sp. Hodkinson 213: sits outside Paniceae
+Baptorhachis  # NCBI Paspalinae, but its plastome rbcL is identical to Digitaria (Anthephorinae)
 KF163801.1_cds2  # Sacciolepis indica: KC16/KF16 batch read, sits outside Paniceae
