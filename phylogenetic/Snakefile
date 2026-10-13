@@ -9,8 +9,11 @@ This workflow:
 3. Back-translates strictly to a codon alignment whose gaps are whole codons (backtranslate)
 4. Drops sparsely occupied columns, whole codons at a time (floor), and maps the remaining
    codons to spinach rbcL residue numbers (column_map)
-5. Infers a VeryFastTree GTR+G tree from the codon alignment (tree), collapses near-zero
-   branches and roots between Chlorophyta and Streptophyta (root), names nodes (refine)
+5. Builds literature backbone constraints from NCBI taxonomy (constraints), infers an
+   unconstrained VeryFastTree GTR+G tree (unconstrained_tree), edits it into a start tree that
+   satisfies the constraints (start_tree), searches with IQ-TREE GTR+F+G4 within them (tree),
+   checks every split (check_constraints), collapses branches at IQ-TREE's 1e-6 floor except
+   constraint splits and roots between Chlorophyta and Streptophyta (root), names nodes (refine)
 6. Marks each tip's terminal gaps as missing data only at ends where its CDS is partial
    (mask_overhangs), reconstructs ancestral sequences with TreeTime (ancestral), sets any
    internal-node codon that is part gap to a whole-codon gap, and derives branch mutations
@@ -26,7 +29,7 @@ sidecar) reruns only steps 7-8, never the alignment or tree. A core ingest chang
 rebuilds, because ingest's export always rewrites sequences.fasta too; tip_metadata fails
 if the tree's metadata has drifted from ingest.
 
-Usage (inside the rubisco conda env, which has famsa, VeryFastTree, augur and treetime):
+Usage (inside the rubisco conda env, which has famsa, VeryFastTree, IQ-TREE, augur and treetime):
     # Pilot on a clade-stratified subsample, in its own working directory
     snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 
@@ -36,8 +39,10 @@ Usage (inside the rubisco conda env, which has famsa, VeryFastTree, augur and tr
 Outputs (the protein and unfloored codon alignments are temp(): together ~8 GB at 62k tips,
 because FAMSA spreads a few sequences over tens of thousands of sparse columns):
 - results/rbcL/            floored alignment, trees, node data, column_map.tsv
-- results/rbcL/qc/         floor_by_clade.tsv, rooting.json, misplaced_tips.tsv, validate.json,
-                           pathway_transitions.tsv, pathway_summary.json
+- results/rbcL/iqtree/     IQ-TREE's report (model parameters, likelihood) and log
+- results/rbcL/qc/         floor_by_clade.tsv, constraints.json, start_tree.json,
+                           constraint_check.json, rooting.json, misplaced_tips.tsv,
+                           validate.json, pathway_transitions.tsv, pathway_summary.json
 - auspice/{dataset}.json   the final dataset (rubisco-nt-full_rbcL.json by default)
 """
 
@@ -237,19 +242,54 @@ rule column_map:
         """
 
 
-rule tree:
-    """VeryFastTree GTR+G on the codon alignment, in double precision."""
+rule constraints:
+    """Literature backbone splits from NCBI taxonomy: a multifurcating constraint tree for
+    IQ-TREE -g, and each tip's 1/0/- status per split for review.
+
+    rbcL alone nested C3 Paniceae inside the C4 MPC clade, which forced a C4 panicoid backbone
+    with large C4->C3 reversals that published plastid phylogenies rule out.
+    """
+    input:
+        metadata = f"{OUT}/input/metadata.tsv",
+        taxdump = ancient(resolve(config["inputs"]["taxdump"])),
+        constraints = resolve(config["tree"]["constraints"]),
+        free = resolve(config["tree"]["constraint_free"]),
+    output:
+        alignment = f"{OUT}/constraints.fasta",
+        tree = f"{OUT}/constraints.nwk",
+        summary = f"{OUT}/qc/constraints.json",
+    log:
+        f"logs/{MARKER}/constraints.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/build_constraints.py \
+            --metadata {input.metadata:q} \
+            --id-column {ID} \
+            --taxdump {input.taxdump:q} \
+            --constraints {input.constraints:q} \
+            --free {input.free:q} \
+            --output {output.alignment:q} \
+            --tree {output.tree:q} \
+            --summary {output.summary:q}
+        """
+
+
+rule unconstrained_tree:
+    """VeryFastTree GTR+G on the codon alignment, in double precision: IQ-TREE's starting point.
+    (VeryFastTree 4.0.5 accepts -constraints but silently ignores them.)"""
     input:
         alignment = f"{OUT}/aligned.fasta",
     output:
-        tree = f"{OUT}/tree_raw.nwk",
+        tree = f"{OUT}/tree_unconstrained.nwk",
     params:
-        timeout = config["tree"]["timeout"],
-    threads: config["tree"]["threads"]
+        timeout = config["start_tree"]["timeout"],
+    threads: config["start_tree"]["threads"]
     log:
-        f"logs/{MARKER}/tree.txt"
+        f"logs/{MARKER}/unconstrained_tree.txt"
     benchmark:
-        f"benchmarks/{MARKER}/tree.txt"
+        f"benchmarks/{MARKER}/unconstrained_tree.txt"
     shell:
         r"""
         exec &> >(tee {log:q})
@@ -261,10 +301,97 @@ rule tree:
         """
 
 
-rule root:
-    """Collapse near-zero branches; root between Chlorophyta and Streptophyta."""
+rule start_tree:
+    """Edit the unconstrained tree into a bifurcating tree that contains every constraint split
+    (contract conflicting edges, insert the clades, resolve polytomies at random): IQ-TREE -g
+    needs one, and its own constrained parsimony start stalls at 61k tips."""
+    input:
+        tree = f"{OUT}/tree_unconstrained.nwk",
+        constraints = f"{OUT}/constraints.nwk",
+    output:
+        tree = f"{OUT}/tree_start.nwk",
+        report = f"{OUT}/qc/start_tree.json",
+    params:
+        seed = config["tree"]["seed"],
+    log:
+        f"logs/{MARKER}/start_tree.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/constrain_tree.py \
+            --tree {input.tree:q} \
+            --constraint-tree {input.constraints:q} \
+            --seed {params.seed} \
+            --output {output.tree:q} \
+            --report {output.report:q}
+        """
+
+
+rule tree:
+    """IQ-TREE GTR+F+G4 on the codon alignment, searched (-fast: NNI) within the literature
+    backbone (-g). Its report and log stay in iqtree/."""
+    input:
+        alignment = f"{OUT}/aligned.fasta",
+        start = f"{OUT}/tree_start.nwk",
+        constraints = f"{OUT}/constraints.nwk",
+    output:
+        tree = f"{OUT}/tree_raw.nwk",
+    params:
+        prefix = f"{OUT}/iqtree/tree",
+        seed = config["tree"]["seed"],
+        timeout = config["tree"]["timeout"],
+    threads: config["tree"]["threads"]
+    log:
+        f"logs/{MARKER}/tree.txt"
+    benchmark:
+        f"benchmarks/{MARKER}/tree.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        mkdir -p "$(dirname {params.prefix:q})"
+        constraint=()           # empty when no split is usable (a pilot subsample)
+        if [ -s {input.constraints:q} ]; then constraint=(-g {input.constraints:q}); fi
+        {TIMEOUT} {params.timeout} iqtree3 -s {input.alignment:q} -m GTR+F+G4 -fast \
+            "${{constraint[@]}}" \
+            -t {input.start:q} \
+            -T {threads} \
+            -seed {params.seed} \
+            --prefix {params.prefix:q} \
+            -redo
+        cp {params.prefix:q}.treefile {output.tree:q}
+        """
+
+
+rule check_constraints:
+    """Fail unless the IQ-TREE tree contains every constraint split (kept separate from tree,
+    so a failure doesn't delete four hours of search)."""
     input:
         tree = f"{OUT}/tree_raw.nwk",
+        constraints = f"{OUT}/constraints.nwk",
+    output:
+        report = f"{OUT}/qc/constraint_check.json",
+    log:
+        f"logs/{MARKER}/check_constraints.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/constrain_tree.py --check \
+            --tree {input.tree:q} \
+            --constraint-tree {input.constraints:q} \
+            --report {output.report:q}
+        """
+
+
+rule root:
+    """Collapse branches at IQ-TREE's 1e-6 floor (not constraint splits); root between
+    Chlorophyta and Streptophyta."""
+    input:
+        tree = f"{OUT}/tree_raw.nwk",
+        constraints = f"{OUT}/constraints.nwk",
+        constraint_check = f"{OUT}/qc/constraint_check.json",
         metadata = f"{OUT}/input/metadata.tsv",
     output:
         tree = f"{OUT}/tree_rooted.nwk",
@@ -292,6 +419,7 @@ rule root:
             --outgroup {params.outgroup} \
             --ingroup {params.ingroup} \
             --collapse-max-bl {params.collapse} \
+            --keep-splits {input.constraints:q} \
             --max-misplaced-frac {params.max_misplaced} \
             --output {output.tree:q} \
             --report {output.report:q} \

@@ -1,0 +1,31 @@
+# Literature backbone splits for the IQ-TREE -g constraint tree (scripts/build_constraints.py).
+# Each row is one split: tips inside `scope` under a `members` taxon are on one side, the other
+# tips in scope on the other, tips outside scope free. Taxa are NCBI scientific names; a
+# `-Taxon` member moves that taxon's tips to the other side.
+# Sources (plastid phylogenies, matching a plastid gene):
+#   saarela2018   Saarela et al. 2018, PeerJ 6:e4299, doi:10.7717/peerj.4299 (250 plastomes)
+#   washburn2015  Washburn et al. 2015, Am J Bot 102:1493, doi:10.3732/ajb.1500222
+#   besnard2013   Besnard et al. 2013, Ann Bot 112:1057, doi:10.1093/aob/mct174
+#   welker2020    Welker et al. 2020, J Syst Evol 58:1003, doi:10.1111/jse.12691
+#   soreng2022    Soreng et al. 2022, J Syst Evol 60:476, doi:10.1111/jse.12847
+split	scope	members	source	note
+core_panicoids	Panicoideae	Paniceae;Paspaleae;Andropogoneae;Arundinelleae	saarela2018;besnard2013	Lecomtella and Tristachyideae fall outside
+andropogonodae	Panicoideae	Paspaleae;Andropogoneae;Arundinelleae	saarela2018	Paniceae sister to Paspaleae + (Andropogoneae + Arundinelleae)
+andropogoneae_arundinelleae	Panicoideae	Andropogoneae;Arundinelleae;-Jansenella	saarela2018;welker2020;soreng2022	Jansenella (NCBI Arundinelleae) is Jansenelleae, outside Andropogoneae + Arundinelleae with Chandrasekharania
+paniceae	Panicoideae	Paniceae	saarela2018
+paspaleae	Panicoideae	Paspaleae	saarela2018
+andropogoneae	Panicoideae	Andropogoneae	saarela2018
+arundinelleae	Panicoideae	Arundinelleae;-Jansenella	saarela2018;soreng2022	Arundinella and Garnotia only
+paniceae_after_anthephorinae	Paniceae	Boivinellinae;Dichantheliinae;Neurachninae;Panicinae;Melinidinae;Cenchrinae	saarela2018;washburn2015	Anthephorinae sister to the rest of the tribe
+paniceae_after_boivinellinae	Paniceae	Dichantheliinae;Neurachninae;Panicinae;Melinidinae;Cenchrinae	washburn2015	plastid tree: Boivinellinae next
+dichantheliinae_neurachninae	Paniceae	Dichantheliinae;Neurachninae	saarela2018
+mpc	Paniceae	Panicinae;Melinidinae;Cenchrinae	saarela2018
+cenchrinae_melinidinae	Paniceae	Cenchrinae;Melinidinae	saarela2018
+anthephorinae	Paniceae	Anthephorinae	saarela2018
+boivinellinae	Paniceae	Boivinellinae	washburn2015
+melinidinae	Paniceae	Melinidinae	saarela2018
+cenchrinae	Paniceae	Cenchrinae	saarela2018
+arthropogoninae_otachyriinae	Paspaleae	Arthropogoninae;Otachyriinae	saarela2018
+paspalinae	Paspaleae	Paspalinae	saarela2018
+otachyriinae	Paspaleae	Otachyriinae	saarela2018
+tristachyideae_cct	Panicoideae	Tristachyideae;Thysanolaeneae;Centotheceae;Cyperochloeae	saarela2018	Tristachyideae sister to Thysanolaeneae + Centotheceae; Cyperochloeae grouped with Centotheceae as in the unconstrained tree

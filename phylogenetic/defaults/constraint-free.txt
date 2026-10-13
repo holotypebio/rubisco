@@ -1,0 +1,10 @@
+# Tips or genera left unconstrained by defaults/constraints.tsv, one per line.
+
+# NCBI places every Panicum species in Panicinae, but the genus is polyphyletic: C3 Panicum s.l.
+# species belong to other subtribes and tribes, so their classification can't anchor a split.
+Panicum
+
+# Placed outside their NCBI tribe in the unconstrained tree; identity or NCBI placement in doubt
+OZ205788.1_cds2  # Baptorhachis foliacea: NCBI Paspalinae, but sits with Digitaria (Anthephorinae)
+EF125140.1_cds2  # Urochloa sp. Hodkinson 213: sits outside Paniceae
+KF163801.1_cds2  # Sacciolepis indica: KC16/KF16 batch read, sits outside Paniceae

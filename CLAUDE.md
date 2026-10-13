@@ -15,10 +15,8 @@ under ~150 lines: invariants, traps and measured constants only.
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
-Origin: a copy of the bac120 repo (baseline commit `9ab8e23`). bac120's history and its
-nt-full investigation (`DEFECTS_ABC.md`, `NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`)
-live in `~/Documents/src/bac120`. Read them there for depth, but don't treat bac120
-operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
+Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes live in
+`~/Documents/src/bac120`. Its operational notes (S3, Nextstrain groups, odb) aren't rubisco state.
 
 ## Running
 
@@ -27,9 +25,9 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 - Pilots: `snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml`.
   ⚠ `--configfile` takes several values, so put any explicit target **before** it.
 - Tests: `pytest` from the repo root runs both suites.
-- ⚠ **Background launches: pass absolute paths** (`snakemake --snakefile /abs/Snakefile
-  --directory /abs/dir`). Twice a background command beginning `cd <dir> && snakemake …` ran
-  from the repo root and failed with "No Snakefile found". Check the log's first line.
+- ⚠ **Launch as `env -u BASH_ENV snakemake --snakefile /abs/Snakefile --directory /abs/dir`.**
+  Sessions export `BASH_ENV=~/.bashrc`, putting Homebrew first in rule shells (Biopython 1.87, a
+  broken iqtree3 3.0.1); a background `cd <dir> && snakemake` twice ran from the repo root.
 - Watch long runs with Monitor on the log; poll by PID, never `pgrep -f`/`pkill -f` (they match
   the watcher). No GNU `timeout` on macOS: the Snakefiles use `perl -e 'alarm shift; exec @ARGV'`.
 
@@ -44,13 +42,10 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
   - Accession.version pins the sequence but not the annotation (NCBI edits records without
     bumping the version), so the archived bytes are the authority.
 - **Candidate IDs** are `{accession.version}_cds{feature_index}`, Newick-safe. Never `:`.
-- **Names follow the substitutions repo.**
-  - The dataset file is `rubisco-nt-full_rbcL.json` (config `dataset`). Nextstrain maps `_`
-    to `/`, giving `…/rubisco-nt-full/rbcL`.
-  - Its analysis key downstream is **`rubisco-nt-full-rbcL`**, all hyphens, which namespaces
-    node ids: `node_id = sha256(analysis|name)`.
-  Never rename it. Node names can be identical across rebuilds while sequences change, so
-  invalidate any cache wholesale.
+- **Names follow the substitutions repo.** The dataset file is `rubisco-nt-full_rbcL.json`
+  (Nextstrain `…/rubisco-nt-full/rbcL`); its analysis key downstream is **`rubisco-nt-full-rbcL`**,
+  which namespaces `node_id = sha256(analysis|name)`. Never rename it. Node names recur across
+  rebuilds while sequences change, so invalidate any cache wholesale.
 - **`div` is in nucleotide substitutions/site** (median root-to-tip ≈ 3.1), unlike bac120's
   amino-acid trees. Recalibrate downstream divergence thresholds before reusing bac120 configs.
 - **Annotations ride a sidecar, never the core.** ingest `export` writes core marker metadata
@@ -96,7 +91,13 @@ operational notes (S3, Nextstrain groups, odb rebuilds) as rubisco state.
 - Biopython `root_with_outgroup` mis-sets edge lengths (outgroup a child of the old root);
   `root_tree.py` reroots itself. TreeTime omits `[&mutations]` on some unchanged nodes, so
   mutations come from parent/child sequence diffs, not nexus parsing.
-- Single-precision VeryFastTree floors branch lengths at ~5.6e-4. Always pass `-double-precision`.
+- VeryFastTree: single precision floors branch lengths at ~5.6e-4 (pass `-double-precision`), and
+  4.0.5 **silently ignores `-constraints`** (same lnL either way). FastTree only penalises them.
+- IQ-TREE `-g` (~4 h, ~12 GB at 61k tips) needs a bifurcating start that satisfies the constraints
+  (its parsimony start stalled; `constrain_tree.py` makes one). It writes unresolved branches at
+  its 1e-6 floor, as are 13 of 20 constraint edges (< 3e-6: no rbcL signal), so `root` collapses
+  at the floor but keeps constraint edges. NCBI tribes lag the literature (*Jansenella* is still
+  Arundinelleae): constraint rows move such genera out with `-Genus`.
 
 **Pathway labels**
 - augur traits treats only `?` as missing; a blank or `unknown` becomes a state, and export drops

@@ -22,3 +22,33 @@ HQ534144.1_cds2
 MW279233.1_cds98
 AP014632.1_cds97
 MW206796.1_cds100
+# Panicoideae backbone exemplars (two per constrained group, with maize and sorghum for
+# Andropogoneae and Alloteropsis for Boivinellinae), so the pilot exercises IQ-TREE -g:
+# Arundinelleae, Paspalinae, Arthropogoninae, Otachyriinae, Anthephorinae, Boivinellinae,
+# Dichantheliinae, Cenchrinae, Melinidinae, Panicinae, Tristachyideae/Centotheceae, other
+# Panicoideae, Lecomtella.
+HE573357.1_cds2
+HE575843.1_cds2
+AM849421.1_cds2
+HE573422.1_cds2
+AM849374.1_cds2
+AM849401.1_cds2
+AM849330.1_cds2
+KU291483.1_cds102
+AJ746264.1_cds2
+AM235056.1_cds2
+AM849364.1_cds2
+HE573409.1_cds2
+FR821369.1_cds2
+HE573407.1_cds2
+AM849334.1_cds2
+LT608212.1_cds2
+AM849390.1_cds2
+KU291470.1_cds102
+HE573412.1_cds2
+HE586109.1_cds2
+AJ746288.1_cds2
+EF125092.1_cds2
+AM887874.1_cds2
+EF125093.1_cds2
+HF543599.2_cds111

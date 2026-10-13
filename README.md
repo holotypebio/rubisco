@@ -18,7 +18,7 @@ NCBI Nucleotide: rbcL[Gene Name] AND txid33090[Organism:exp]
     ↓  ingest/        frozen snapshot → rbcL CDS extraction → QC tiers → duplicate mapping
     ↓                 + photosynthetic pathway per tip (literature rule tables, sidecar)
 ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
-    ↓  phylogenetic/  protein-guided codon alignment → VeryFastTree → root → TreeTime → export
+    ↓  phylogenetic/  protein-guided codon alignment → constrained IQ-TREE → root → TreeTime → export
     ↓                 + ancestral pathway (augur traits) and C3→C4 transition report
 phylogenetic/auspice/rubisco-nt-full_rbcL.json
 ```
@@ -52,7 +52,7 @@ cd ingest
 export NCBI_EMAIL=...       # recommended; NCBI_API_KEY optional
 snakemake --cores 10 --rerun-triggers mtime
 
-# 2. Build the phylogeny (~20 min on 10 cores)
+# 2. Build the phylogeny (~4.5 h and ~12 GB RAM on 10 cores, mostly IQ-TREE)
 cd ../phylogenetic
 snakemake --cores 10 --rerun-triggers mtime
 
@@ -156,6 +156,7 @@ Versions are pinned in `environment.yml`:
 | TreeTime (0.12.1) | Sagulenko P, Puller V, Neher RA (2018) *Virus Evol* 4:vex042, [doi:10.1093/ve/vex042](https://doi.org/10.1093/ve/vex042) |
 | FAMSA (2.4.1) | Deorowicz S, Debudaj-Grabysz A, Gudyś A (2016) *Sci Rep* 6:33964, [doi:10.1038/srep33964](https://doi.org/10.1038/srep33964) |
 | VeryFastTree (4.0.5) | Piñeiro C, Abuín JM, Pichel JC (2020) *Bioinformatics* 36:4658–4659, [doi:10.1093/bioinformatics/btaa582](https://doi.org/10.1093/bioinformatics/btaa582) |
+| IQ-TREE (3.1.4) | Wong TKF et al. (2026) *Mol Biol Evol* 43:msag117, [doi:10.1093/molbev/msag117](https://doi.org/10.1093/molbev/msag117) |
 | Snakemake (9.27.0) | Mölder F et al. (2021) *F1000Research* 10:33, [doi:10.12688/f1000research.29032.2](https://doi.org/10.12688/f1000research.29032.2) |
 | Biopython (1.88) | Cock PJA et al. (2009) *Bioinformatics* 25:1422–1423, [doi:10.1093/bioinformatics/btp163](https://doi.org/10.1093/bioinformatics/btp163) |
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Root the rbcL tree between Chlorophyta and Streptophyta, the deepest split in green plants.
 
-VeryFastTree emits an arbitrarily rooted tree. This script:
+The tree builder emits an arbitrarily rooted tree. This script:
 
-1. collapses internal branches shorter than --collapse-max-bl into polytomies. Near-identical
-   sequences get arbitrary binary resolutions with ~1e-9 branches, and the resulting
-   caterpillars make later ladderize/traversal steps scale as tips x depth;
+1. collapses internal branches at or below --collapse-max-bl into polytomies. Near-identical
+   sequences get arbitrary binary resolutions on branches at the builder's floor (IQ-TREE writes
+   1e-6), and the resulting caterpillars make later ladderize/traversal steps scale as tips x
+   depth. A branch carrying a split of the --keep-splits constraint tree is kept whatever its
+   length: rbcL gives several backbone splits no substitutions, but they are still the topology;
 2. counts outgroup (Chlorophyta) and ingroup (Streptophyta) tips under every node, using a
    metadata column (NCBI phylum by default). Tips in neither set (Prasinodermophyta, an
    empty phylum) are neutral: they never affect the choice, and their placement is reported;
@@ -21,7 +23,7 @@ VeryFastTree emits an arbitrarily rooted tree. This script:
 All traversals are iterative, so a deep tree cannot hit Python's recursion limit.
 
 Usage:
-    python root_tree.py --tree tree_raw.nwk --metadata metadata.tsv \
+    python root_tree.py --tree tree_raw.nwk --metadata metadata.tsv --keep-splits constraints.nwk \
         --output tree_rooted.nwk --report rooting.json --misplaced misplaced_tips.tsv
 """
 
@@ -76,12 +78,27 @@ def from_biopython(phylo_tree):
     return tree
 
 
-def collapse_short_branches(tree, max_bl):
-    """Fold internal non-root nodes with bl < max_bl into their parent. Returns the count."""
+def constraint_edges(tree, path):
+    """Nodes whose edge separates a split of a constraint tree (IQ-TREE -g Newick)."""
+    from constrain_tree import constraint_clades, masks
+    names, _, clades = constraint_clades(path)
+    position = {n: i for i, n in enumerate(names)}
+    bit = {v: 1 << position[tree.name[v]] for v in tree.preorder()
+           if tree.is_tip(v) and tree.name[v] in position}
+    every = (1 << len(names)) - 1
+    wanted = {sum(1 << position[n] for n in c) for c in clades}
+    wanted |= {every ^ m for m in wanted}
+    mask = masks(tree, bit)
+    return {v for v in tree.preorder() if v != tree.root and mask[v] in wanted}
+
+
+def collapse_short_branches(tree, max_bl, keep=frozenset()):
+    """Fold internal non-root nodes with bl <= max_bl, except those in keep, into their parent.
+    Returns the count."""
     order = tree.preorder()
     collapsed = [False] * len(tree.parent)
     for v in order[1:]:
-        if tree.children[v] and tree.bl[v] < max_bl:
+        if tree.children[v] and tree.bl[v] <= max_bl and v not in keep:
             collapsed[v] = True
     expanded = {}
     for v in reversed(order):
@@ -206,6 +223,7 @@ def main():
     p.add_argument("--outgroup", nargs="+", default=["Chlorophyta"])
     p.add_argument("--ingroup", nargs="+", default=["Streptophyta"])
     p.add_argument("--collapse-max-bl", type=float, default=1e-6)
+    p.add_argument("--keep-splits", help="constraint tree whose split edges are never collapsed")
     p.add_argument("--max-misplaced-frac", type=float, default=0.05,
                    help="fail if misplaced tips exceed this fraction of the outgroup")
     p.add_argument("--output", required=True)
@@ -223,7 +241,9 @@ def main():
     tree = from_biopython(Phylo.read(args.tree, "newick"))
     n_tips = sum(tree.is_tip(i) for i in tree.preorder())
     depth_before = max_depth(tree)
-    n_collapsed = collapse_short_branches(tree, args.collapse_max_bl)
+    keep = constraint_edges(tree, args.keep_splits) if args.keep_splits else set()
+    n_kept = sum(1 for v in keep if tree.bl[v] <= args.collapse_max_bl)
+    n_collapsed = collapse_short_branches(tree, args.collapse_max_bl, keep)
     out_count, in_count = label_counts(tree, group_of, outgroup, ingroup)
     total_out, total_in = out_count[tree.root], in_count[tree.root]
     if total_out == 0 or total_in == 0:
@@ -269,6 +289,7 @@ def main():
         "neutral_tip_placement": neutral_summary,
         "collapsed_internal_branches": n_collapsed,
         "collapse_max_bl": args.collapse_max_bl,
+        "short_constraint_branches_kept": n_kept,
         "max_depth_before": depth_before, "max_depth_after": max_depth(tree),
     }
     with open(args.report, "w") as handle:

@@ -133,6 +133,18 @@ def test_short_internal_branches_collapse_to_polytomies():
     assert tree.bl[b] == pytest.approx(0.1000001)
 
 
+def test_branches_at_the_floor_collapse_unless_they_carry_a_constraint_split(tmp_path):
+    # IQ-TREE writes unresolved branches at exactly 1e-6; (a,b) is a constraint split
+    tree = parse("(((a:0.1,b:0.1):0.000001,(c:0.1,d:0.1):0.000001):0.2,e:0.3);")
+    (tmp_path / "cons.nwk").write_text("((a,b),c,d,e);")
+    keep = root_tree.constraint_edges(tree, str(tmp_path / "cons.nwk"))
+    assert [sorted(tree.name[t] for t in root_tree.subtree_tips(tree, v)) for v in keep] \
+        == [["a", "b"]]
+    assert root_tree.collapse_short_branches(tree, 1e-6, keep) == 1
+    (abcd,) = [v for v in tree.children[tree.root] if not tree.is_tip(v)]
+    assert sorted(len(root_tree.subtree_tips(tree, c)) for c in tree.children[abcd]) == [1, 1, 2]
+
+
 def test_ties_are_deterministic(tmp_path):
     newick = "((c1:0.1,c2:0.1):0.2,(s1:0.1,s2:0.1):0.2,s3:0.3);"
     outputs = []

@@ -21,9 +21,10 @@ across Viridiplantae (land plants and green algae).
    codon alignment whose gaps are always whole codons.
 2. Columns occupied by fewer than max(15, 0.1% of sequences) sequences are dropped, whole codons
    at a time.
-3. The tree is inferred from the codon alignment with VeryFastTree (GTR+Γ, double precision).
-   Branches shorter than 1e-6 are collapsed, and the tree is rooted on the edge that best
-   separates Chlorophyta from Streptophyta.
+3. The tree is inferred from the codon alignment by maximum likelihood with IQ-TREE (GTR+F+Γ4),
+   searched within 20 Panicoideae backbone splits from published plastid phylogenies, starting
+   from a VeryFastTree tree. Branches shorter than 1e-6 are collapsed, and the tree is rooted on
+   the edge that best separates Chlorophyta from Streptophyta.
 4. Ancestral nucleotide sequences are reconstructed by joint maximum likelihood with TreeTime. A
    sequence's terminal gaps count as missing data only at ends where the CDS is partial; past an
    annotated start or stop codon they are real gaps.

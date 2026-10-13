@@ -8,7 +8,7 @@ reconstruction whose branch mutations stay in frame.
 ## Run
 
 Everything runs in the `rubisco` conda environment (`../environment.yml`), which provides famsa,
-VeryFastTree, augur, treetime and snakemake:
+VeryFastTree, IQ-TREE, augur, treetime and snakemake:
 
 ```bash
 conda activate rubisco
@@ -17,7 +17,7 @@ cd phylogenetic
 # Pilot: a clade-stratified subsample, in its own working directory
 snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 
-# Full build (~20 min for ~62k tips on 10 cores)
+# Full build (~4.5 h and ~12 GB RAM for ~61k tips on 10 cores, mostly IQ-TREE)
 snakemake --cores 10 --rerun-triggers mtime
 
 # Unit tests for both workflows, from the repo root
@@ -34,8 +34,12 @@ cd .. && pytest
 | `backtranslate` | `scripts/fullcds/pal2nal.py`, strict: IDs, lengths and translations must all agree; gaps are whole codons |
 | `floor` | `scripts/fullcds/trim_floor.py`: keeps columns occupied by ≥ max(15, ⌈0.1%·n⌉) sequences, whole codons at a time, and reports losses per clade |
 | `column_map` | `scripts/column_map.py`: maps each final codon column to spinach `NP_054944.1` residue numbers |
-| `tree` | VeryFastTree `-nt -gtr -gamma -double-precision` on the codon alignment |
-| `root` | `scripts/root_tree.py`: collapses internal branches < 1e-6, then roots on the edge that best separates Chlorophyta from Streptophyta |
+| `constraints` | `scripts/build_constraints.py`: literature backbone splits (`defaults/constraints.tsv`) from each tip's NCBI lineage, as an IQ-TREE constraint tree (`constraints.nwk`) and a per-tip 1/0/- table for review |
+| `unconstrained_tree` | VeryFastTree `-nt -gtr -gamma -double-precision` on the codon alignment: the search's starting point |
+| `start_tree` | `scripts/constrain_tree.py`: contracts edges that conflict with a constraint split, inserts the splits, resolves polytomies at random (seeded) |
+| `tree` | IQ-TREE 3 `-m GTR+F+G4 -fast -g constraints.nwk -t tree_start.nwk` on the codon alignment (~4 h, ~12 GB at 61k tips) |
+| `check_constraints` | `scripts/constrain_tree.py --check`: fails unless the tree contains every constraint split |
+| `root` | `scripts/root_tree.py`: collapses internal branches ≤ 1e-6 (IQ-TREE's floor) except constraint splits, then roots on the edge that best separates Chlorophyta from Streptophyta |
 | `refine` | `augur refine --keep-root`: names internal nodes (`NODE_%07d`) and records branch lengths |
 | `mask_overhangs` | `scripts/mask_overhangs.py`: a tip's terminal gaps become missing data (N) only at ends where its CDS is partial; at complete ends they stay real gaps |
 | `ancestral` | `treetime ancestral --keep-overhangs` (joint ML, GTR inferred) on that alignment |
@@ -90,6 +94,23 @@ that agreement.
 - **The tree is rooted deliberately.** bac120 kept whatever root the tree builder produced.
   Here, misplaced tips go to `qc/misplaced_tips.tsv`, and the rule fails if they exceed
   `root.max_misplaced_frac`.
+- **A constrained maximum-likelihood tree.** rbcL alone resolves the Panicoideae backbone
+  against every published plastid phylogeny (C3 Paniceae nested inside the C4 MPC clade), and
+  the pathway reconstruction then needed a C4 backbone with C4->C3 reversals of 170 and 47 tips.
+  `defaults/constraints.tsv` lists 20 backbone splits from Saarela et al. 2018, Washburn et al.
+  2015 and Besnard et al. 2013, and IQ-TREE searches within them.
+  - VeryFastTree 4.0.5 accepts `-constraints` but ignores them (identical likelihood with and
+    without), and FastTree enforces them only as a penalty.
+  - On 2026-10-12 the constrained IQ-TREE tree scored higher under the same fixed GTR+F+G4 model
+    than the unconstrained VeryFastTree tree with its branch lengths re-fitted.
+  - Tips whose NCBI classification can't place them in every split's scope (a Paniceae genus
+    with no subtribe, *Panicum*, which is polyphyletic) are left free.
+  - NCBI still files *Jansenella* in Arundinelleae. Welker et al. 2020 and Soreng et al. 2022
+    place it with *Chandrasekharania* in Jansenelleae, outside Andropogoneae + Arundinelleae, so
+    those two splits list it as `-Jansenella`.
+  - rbcL carries almost no signal for most of these splits: IQ-TREE gives 13 of the 20
+    constraint edges lengths under 3e-6. It writes unresolved branches at its 1e-6 floor;
+    `root` collapses those into polytomies but keeps the constraint edges.
 - **Double precision.** Single-precision VeryFastTree floors branch lengths at about 5.6e-4,
   so near-zero branches can't be told apart from one-substitution branches.
 - **A 0.1% floor instead of 2%.** At 62k tips, 2% would delete every insertion private to a

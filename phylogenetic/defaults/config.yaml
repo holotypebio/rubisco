@@ -1,7 +1,8 @@
 # rbcL nt-full phylogenetic configuration
 #
 # Codon-aware build: translate -> FAMSA protein alignment -> strict back-translation ->
-# column floor -> VeryFastTree GTR+G on the codon alignment -> root between Chlorophyta and
+# column floor -> VeryFastTree GTR+G start tree -> IQ-TREE GTR+F+G4 within literature
+# backbone constraints on the codon alignment -> root between Chlorophyta and
 # Streptophyta -> TreeTime ancestral reconstruction (terminal gaps missing only at partial
 # ends) -> codon-harmonised node data -> augur export ->
 # derived amino-acid mutations -> validation.
@@ -19,6 +20,7 @@ marker: rbcL
 inputs:
   sequences: ../ingest/results/markers/rbcL/sequences.fasta
   metadata: ../ingest/results/markers/rbcL/metadata.tsv
+  taxdump: ../ingest/data/taxonomy/new_taxdump.tar.gz
 id_column: candidate_id
 translation_table: 11
 
@@ -41,17 +43,29 @@ floor:
   min_count: 15
   frac: 0.001
 
-# VeryFastTree -nt -gtr -gamma -double-precision. bac120 saw nondeterminism at -threads 2
-# with an older build; here two -threads 4 runs on the 2,000-tip pilot gave RF 0.
-tree:
+# Unconstrained VeryFastTree -nt -gtr -gamma -double-precision, the start for IQ-TREE.
+# bac120 saw nondeterminism at -threads 2 with an older build; here two -threads 4 runs on the
+# 2,000-tip pilot gave RF 0.
+start_tree:
   threads: 4
   timeout: 28800
+
+# IQ-TREE 3 GTR+F+G4 -fast within literature backbone splits (-g). The splits are built per tip
+# from NCBI taxonomy (scripts/build_constraints.py); constraint_free lists tips and genera left
+# unconstrained. At 61k tips: ~4 h wall-clock and ~12 GB RAM, with ~1.2 of 10 cores busy
+# (2026-10-12). VeryFastTree 4.0.5 accepts -constraints but silently ignores them.
+tree:
+  threads: 10
+  seed: 1
+  timeout: 43200
+  constraints: defaults/constraints.tsv
+  constraint_free: defaults/constraint-free.txt
 
 root:
   column: phylum
   outgroup: [Chlorophyta]
   ingroup: [Streptophyta]
-  collapse_max_bl: 1.0e-6
+  collapse_max_bl: 1.0e-6        # IQ-TREE's floor: branches at or below it become polytomies (not constraint splits)
   max_misplaced_frac: 0.05
 
 # How a tip's leading/trailing gaps enter the reconstruction:

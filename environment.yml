@@ -19,4 +19,5 @@ dependencies:
   - treetime=0.12.1
   - famsa=2.4.1
   - veryfasttree=4.0.5
+  - iqtree=3.1.4
   - pytest
