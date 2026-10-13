@@ -5,6 +5,193 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-10-13: constrained IQ-TREE backbones replace VeryFastTree; three builds
+
+**Question.** After the outlier exclusions (next entry), the VeryFastTree rebuild still nested C3
+Paniceae inside the C4 MPC clade. The equal-weight reconstruction then needed a C4 panicoid
+backbone, with C4→C3 reversals of 170 tips (the *Lecomtella* clade) and 47 tips (*Apochloa*).
+Every published plastid phylogeny puts C3 Paniceae outside MPC. The user rejected editing the
+topology after the fact and tilting `--weights`, and asked for a builder that honours constraints.
+
+**VeryFastTree ignores constraints.** 4.0.5 accepts `-constraints` and returns the same
+log-likelihood with or without them. FastTree only adds a penalty per violated split.
+
+**Constraints** (`defaults/constraints.tsv`, `scripts/build_constraints.py`):
+- The first build used 20 Panicoideae splits from Saarela et al. 2018 (250 plastomes), Washburn
+  et al. 2015 and Besnard et al. 2013. Each split is defined by NCBI taxa and checked against
+  the tip's NCBI lineage.
+- Tips that the classification can't place in every split's scope are left free:
+  - Paniceae genera with no subtribe;
+  - *Panicum*, which NCBI files in Panicinae although the genus is polyphyletic;
+  - tips placed outside their NCBI tribe whose identity is in doubt.
+- The `-g` tree held 1,002 tips.
+
+**IQ-TREE** (`-g constraints.nwk -t tree_start.nwk -m GTR+F+G4 -fast`):
+- `-g` needs a bifurcating start tree that already contains every split. IQ-TREE's own
+  constrained parsimony start had not finished stepwise addition after 30 min.
+- `constrain_tree.py` therefore edits the VeryFastTree tree as little as possible. In the first
+  build it contracted 115 conflicting edges, inserted 18 missing clades and resolved 7,584
+  polytomies at random (seed 1).
+- Cost: 3 h 38 min to 4 h 08 min wall-clock per build, and 11.8 GB of RAM in the first. CPU
+  time was about 1.2× wall-clock, so on average about 1.2 of the 10 threads were busy.
+- **Likelihood.** Both trees were scored under one fixed GTR+F+G4 model:
+  - VeryFastTree topology: −2,023,531.9;
+  - constrained tree (scratch run): −2,020,309.5, which is 3,222 log-units better.
+
+  So the poor backbone came from VeryFastTree's approximate search, not from the data. This was
+  not compared with an unconstrained IQ-TREE search. The pipeline lnL values below come from
+  different tip sets and are not comparable with each other.
+
+**rbcL has almost no signal on the backbone.** IQ-TREE gives 13 of the 20 constraint edges
+lengths under 3e-6 (one substitution is ~7e-4), including the core panicoids, MPC and
+Boivinellinae edges.
+- IQ-TREE also writes 23,441 unresolved branches at its 1e-6 floor. `root` collapsed only
+  branches *below* 1e-6, so the first build kept all 61,235 internal nodes as arbitrary binary
+  resolutions.
+- `root` now collapses at or below the floor, but keeps constraint edges via `--keep-splits`.
+
+**A misfiled genus.** NCBI still files *Jansenella* in Arundinelleae. The constraints therefore
+held it inside Andropogoneae + Arundinelleae, where it formed a 3-tip C3 reversal with free
+*Chandrasekharania*. Welker et al. 2020 (plastomes) and Soreng et al. 2022 place both in
+Jansenelleae, outside that clade, so two rows now list `-Jansenella`.
+
+**First build** (61,236 tips, before the two fixes above):
+- lnL −2,020,300.5; all 20 splits held.
+- Pathway: 52 C4 origins against 51 sampled Sage lineages. The VeryFastTree build had 64.
+- Reversals: 21 C4→C3; the largest in Panicoideae has 19 tips.
+- Panicoideae backbone:
+  - core panicoids C3 (1.00), Paniceae C3, Boivinellinae C3;
+  - MPC is a C4 origin; Anthephorinae and Neurachninae are separate origins;
+  - Andropogonodae is C4, with C3 reversals in Paspaleae: Otachyriinae plus the C3
+    Arthropogoninae genera (19 tips), and the *Ichnanthus* group (10 tips).
+
+**Second build** (61,236 tips, with the *Jansenella* and floor fixes):
+- lnL −2,020,333.2; 23,436 floor branches collapsed, leaving 37,799 internal nodes.
+- **Andropogonodae flipped to C3 (0.97)**, and Andropogoneae + Arundinelleae became its own C4
+  origin.
+- 59 C4 origins, 18 C4→C3 reversals. The three largest reversals (16, 12 and 10 tips) were all
+  Amaranthaceae, and 12 origins merged Sage lineages.
+- **Chenopods.** One origin merged Camphorosmeae, Caroxyloneae, Salsoleae s.s. and *Suaeda*
+  sect. *Salsina*, followed by C3 reversals. Three causes:
+  - 22 *Salsola* tips (mostly C4 *Kali*) and 10 *Bassia* tips were unlabelled (mixed genera);
+  - AY270135 *Suaeda altissima* is a partial chimera (3′ half nearer Salsoloideae);
+  - rbcL nested Camphorosmoideae inside Salsoloideae.
+- **Other merges** came from misidentified reads pulling tips together (e.g. *Tridens* KJ773957,
+  Chloridoideae, 1 nt from *Panicum miliaceum*), and from *Thelepogon*, which Sage lists under
+  Chloridoideae.
+
+**Folded into the third build** (the user chose to hold the rebuild and fold everything in):
+- **13 more exclusions** (222 in all), screened by the same rule as the next entry:
+  - behind merged origins: *Tridens* KJ773957, *Coelachyrum* MT447083, *Echinochloa* KC164307,
+    *Urochloa* sp. EF125140, *Govenia* AF074175, *Salsola* MZ230595 and ON149855, *S. affinis*
+    ON964523;
+  - chimeras: *Climacoptera* HM131759 and *Suaeda altissima* AY270135;
+  - *Haloxylon* ON929840, *Anabasis* OP712667 and *Suaeda linifolia* HM630106.
+- **Curation:**
+  - 69 species rules for *Salsola*, *Bassia*, *Suaeda* and *Atriplex*, from 7 new sources
+    (Rudov 2020, Kapralov 2012, Wang 2007, Rosnow 2015, Koteyeva 2011, Brignone 2019, Böhnert
+    2018). 14 American *Atriplex* are C4 via Brignone 2019.
+  - *Thelepogon* got a genus row with lineage Andropogoneae.
+  - Ingest rerun (30 s): C3 56,755 / C4 1,830 / CAM 1,071 / C3-C4 35 / blank 1,724 of 61,415
+    tips.
+- **Constraints: 36 splits, 2,074 constrained tips:**
+  - Panicoideae (26): Jansenelleae; *Reynaudia* sister to the rest of Paspaleae; *Alloeochaete*
+    + *Dichaetaria*. In Paspaleae, *Anthenantia* moves to Otachyriinae (NCBI has it in
+    Paspalinae), and there are three plastome clades: the *Paspalum* clade, *Axonopus* +
+    *Streptostachys*, and *Mesosetum* + *Homolepis* (Scataglini 2014, Acosta 2014, GPWG III 2024).
+  - Chenopodiaceae (7): Salicornioideae + Suaedoideae, Salsoloideae + Camphorosmoideae,
+    Salsoloideae, Camphorosmoideae, Salsoleae s.s., core Caroxyloneae, *Bassia* + *Camphorosma*
+    (Kadereit 2012, Schüssler 2017, Wen 2010).
+  - Cyperaceae Abildgaardieae (3): the tribe, *Bulbostylis*, and the *Fimbristylis* clade
+    (Christin 2008, Larridon 2021).
+- **Placed genera.** A genus named in any row is never left free for lacking a tribe or
+  subtribe. This is how *Reynaudia*, *Chandrasekharania*, *Alloeochaete* and *Dichaetaria* are
+  held.
+- **Free list.** It now takes genera as well as IDs, and warns on entries that match nothing:
+  `OZ205788.1_cds2` had silently freed nothing after its CDS was renumbered, so *Baptorhachis*
+  is now freed by genus. NCBI's broad *Salsola*, *Akhania*, *Ofaiston* and *Arthrostylis* are
+  free.
+
+**Third build** (61,193 tips; finished 13:55 MDT):
+- Start tree: 112 contracted edges, 23 inserted clades, 7,567 polytomy resolutions.
+- IQ-TREE: 4 h 08 min wall-clock, 4 h 48 min CPU; lnL −2,020,139.6; all 36 splits held.
+  - The laptop slept for ~8 min with the lid closed ("Thermal Emergency Sleep"). macOS suspended
+    IQ-TREE and it resumed.
+- 23,488 floor branches collapsed and 3 constraint edges kept, leaving 37,704 internal nodes.
+  14 of the 38 edges that carry a split are under 3e-6.
+- 23 internal nodes are unscoreable (0.061%).
+- **Pathway:** 65 C4 origins against 51 sampled lineages, and 13 C4→C3 reversals:
+  - the largest has 6 tips (Zygophyllaceae, confidence 0.52) and the next 2; the other 11 are
+    single tips;
+  - origins merging lineages fell from 12 to 4 (see `phylogenetic/README.md`);
+  - lineages split most often: *Atriplex* 5 (one 55-tip origin plus four lone C4 tips among C3
+    congeners), Salsoleae s.s. 5, *Euploca* 4.
+- **Backbone states:**
+  - Panicoideae: core panicoids C3 (1.00), Paniceae C3, MPC C4. Andropogonodae C3 (0.96), with
+    Andropogoneae + Arundinelleae C4 (1.00) and Paspaleae C3 (0.95). The *Paspalum* and
+    *Mesosetum* clades are separate origins, and Paspaleae has no reversal.
+  - Chenopods: Salsoloideae C3 (0.77), core Caroxyloneae C4, *Bassia* + *Camphorosma* C4 (0.99).
+  - Abildgaardieae C3 (0.61), with *Bulbostylis* a separate C4 origin.
+- `flag_pathway_tips.py`: of 214 tips in transitions of ≤ 5 tips, 0 blank, 90 review, 124 keep.
+- One C4 origin has no lineage label: *Eleocharis baldwinii* AM999821. This is a gap in the
+  rules, not in the tree.
+
+**Andropogonodae is left as reconstructed** (the user's decision), and the disagreement is
+documented in `phylogenetic/README.md`. It reconstructed as C4 in the first build and C3 in the
+next two. The literature itself is divided:
+- **Morrone et al. 2012** (*Cladistics* 28:333): with *Reynaudia* included, the ancestor of
+  Paspaleae + Andropogoneae + Arundinelleae optimises to C4; without it, to C3. Here *Reynaudia*
+  is placed and the node is still C3 (0.96).
+- **Sage 2016** counts the Paspaleae C4 groups as separate origins (*Paspalum*, *Axonopus*,
+  *Anthaenantia*, three Arthropogoninae clades). The first build merged them into one 600-tip
+  origin; the third separates them.
+- **Huang et al. 2022** (*Mol Plant* 15:755, nuclear) is reported to infer a C4 ancestor for
+  Paspaleae with a C3 reversion in *Ichnanthus pallens*. Not verified: no open-access full
+  text.
+
+**Environment trap.** Claude Code exports `BASH_ENV=~/.bashrc`. That file puts Homebrew ahead of
+the conda env in every Snakemake rule shell, so:
+- earlier builds ran Homebrew's python 3.12 with Biopython 1.87;
+- the first pilot ran a broken Homebrew iqtree3 3.0.1 (libomp missing).
+
+Launch with `env -u BASH_ENV`.
+
+## 2026-10-12/13: outlier review; 192 specimens excluded
+
+**Screen.** The screen flagged 1,234 tips with no tip of their family (361) or of their genus
+(873) near them in the tree. A distance test then compared each with every tree tip and
+classified it:
+
+| class | tips |
+|---|---:|
+| misidentified, other family | 157 |
+| misidentified, other genus | 184 |
+| taxonomy or placement | 805 |
+| chimera across families | 30 |
+| no close relative | 58 |
+
+**Excluded** (`defaults/exclude.txt`, reasons in `results/rbcL/qc/outlier_review.tsv`):
+- **149 misidentified or contaminated specimens.** Each is within 0.4% of tips of another family,
+  while its own genus sits at least 1.2%, and 3× farther, away. Examples: lycophytes
+  *Palhinhaea* and *Lycopodiella* identical to ferns; the *Acicarpha* plastome NC_084373 equal to
+  *Feroniella* (Rutaceae). 32 come from one PV00xxxx batch.
+- **13 chimeras:**
+  - *Sporobolus aculeatus* MF114360: *S. aculeatus* for ~580 nt, then identical to *Avena*.
+  - 12 more reads whose 5′ and 3′ halves match different families (0–3 nt per ~650), with no
+    tip within 1% of the whole read.
+- **30 more by the same rule, one rank down** (excluded 2026-10-13). Each is 0–3 nt from a tip of
+  another subfamily in its own family, and 16–68 nt from its own genus. Examples: *Ctenium*
+  OR161887 identical to *Mesosetum*; *Isachne* KF163802 identical to *Panicum bisulcatum*. Two
+  pairs look like swapped labels: *Suaeda*/*Halogeton* and *Zantedeschia*/*Epipremnum*.
+- **Held for review:** 15 cases where a whole genus sits elsewhere (likely NCBI taxonomy).
+
+**A withheld label.** *Panicum rudgei* MF998253 is C4 in Osborne 2014. Its rbcL, however, is
+identical to C3 *Rugoloa pilosa*, and it is 17 nt from the nearest C4 *Panicum*. A suspect
+accession rule in `curated.tsv` withholds the label.
+
+Tree tips: 61,398 → 61,236 (the first two constrained builds) → 61,193 (the third, with the 30
+above and 13 more from the entry above; 222 excluded in all).
+
 ## 2026-10-12: frameshifting read errors masked
 
 **Question.** *Panicum bisulcatum* ×2 and *Isachne globosa* formed a C3 cherry inside C4

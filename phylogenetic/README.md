@@ -86,20 +86,37 @@ lineages. Ideally each lineage gives one origin. Origins are also split by how t
 labelled, because labels at lineage and default level follow NCBI clades and partly build in
 that agreement.
 
-**Andropogonodae reconstructs as C4, and that is left as is.** On the constrained tree the core
-panicoids and Paniceae are C3, and MPC, Anthephorinae and Neurachninae are separate C4
-origins. Andropogonodae (Paspaleae + Andropogoneae + Arundinelleae) is one C4 origin, with C3
-reversals in Paspaleae: Otachyriinae with the C3 Arthropogoninae genera, and the *Ichnanthus*
-group. The literature is divided on this node:
+**The Andropogonodae state is fragile, and is left as reconstructed.** On the constrained tree
+the core panicoids and Paniceae are C3, and MPC, Anthephorinae and Neurachninae are separate C4
+origins. The state of Andropogonodae (Paspaleae + Andropogoneae + Arundinelleae) has flipped
+between constrained builds:
+- **First build** (20 splits): C4 (1.00), one origin covering the whole clade, with C3
+  reversals in Paspaleae of 19 tips (Otachyriinae with the C3 Arthropogoninae genera) and 10
+  tips (the *Ichnanthus* group).
+- **After moving *Jansenella* and collapsing the floor branches:** C3 (0.97).
+- **Current build** (36 splits; *Reynaudia* placed as sister to the rest of Paspaleae): C3
+  (0.96). Andropogoneae + Arundinelleae, the *Paspalum* clade, the *Mesosetum* clade,
+  *Axonopus*, *Anthaenantia* and *Reynaudia* are separate origins, and Paspaleae has no C4→C3
+  reversal.
+
+The literature is divided on this node too:
 - **Morrone et al. 2012** (*Cladistics* 28:333): the clade optimises to C4 with *Reynaudia*
   included and to C3 without it.
 - **Sage 2016** counts *Paspalum*, *Axonopus*, *Anthaenantia* and three Arthropogoninae clades as
-  separate origins. Here they merge with Andropogoneae into one origin.
+  separate origins, as the current build does.
 - **Huang et al. 2022** (*Mol Plant* 15:755, nuclear genes) reportedly infer a C4 ancestor for
   Paspaleae, with a C3 reversion in *Ichnanthus*.
 
-Analyses of C3→C4 transitions should therefore treat the Andropogonodae origin, and the
-Paspaleae reversals, as uncertain.
+Analyses of C3→C4 transitions should treat the Andropogonodae and Paspaleae origins as
+uncertain: small changes to the tree or the tip set flip them.
+
+**Four origins still merge Sage lineages** (2026-10-13 build). Each involves free tips, or a pair
+of clades that no split separates:
+- free *Panicum* s.s. (MPC) sits beside Anthephorinae (70 tips);
+- free NCBI *Salsola* (mostly *Kali*) and *Xylosalsola* sit beside Caroxyloneae, at
+  confidence 0.54 (57 tips); free *Ofaiston* (Caroxyloneae) joins *Noaea* and *Salsola rosacea*
+  (3 tips);
+- *Oncorachis* sits inside the *Coleataenia* clade (5 tips).
 
 ## Departures from the bac120 nt-full recipe
 
@@ -138,9 +155,10 @@ Paspaleae reversals, as uncertain.
   - NCBI still files *Jansenella* in Arundinelleae. Welker et al. 2020 and Soreng et al. 2022
     place it with *Chandrasekharania* in Jansenelleae, outside Andropogoneae + Arundinelleae, so
     those two splits list it as `-Jansenella`.
-  - rbcL carries almost no signal for most of the Panicoideae splits: the first build gave 13
-    of its 20 constraint edges lengths under 3e-6. It writes unresolved branches at its 1e-6 floor;
-    `root` collapses those into polytomies but keeps the constraint edges.
+  - rbcL carries almost no signal for many splits. The first build gave 13 of its 20 constraint
+    edges lengths under 3e-6; the 36-split build gave 14 of the 38 edges that carry a split.
+    IQ-TREE writes unresolved branches at its 1e-6 floor; `root` collapses those into
+    polytomies (23,488 in the 2026-10-13 build) but keeps the constraint edges (3).
 - **Double precision.** Single-precision VeryFastTree floors branch lengths at about 5.6e-4,
   so near-zero branches can't be told apart from one-substitution branches.
 - **A 0.1% floor instead of 2%.** At 62k tips, 2% would delete every insertion private to a

@@ -35,11 +35,11 @@ Each workflow has its own README with the full method, decisions and outputs:
 | rbcL CDS candidates | 326,483 |
 | complete (`core`) / `near_complete` / `partial` / `excluded` | 72,439 / 39,454 / 198,310 / 16,280 |
 | codons masked as reviewed read errors (frameshifts) | 1,902 in 239 candidates |
-| tree tips: core + near-complete, one per distinct sequence per species, 17 excluded after review | 61,398 |
+| tree tips: core + near-complete, one per distinct sequence per species, 222 excluded after review | 61,193 |
 | codon alignment | 492 codons (1,476 nt) |
-| internal nodes the substitutions pipeline cannot score | 0.13% (46 of 36,287) |
-| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,739 / 1,758 / 1,071 / 35 / 1,812 |
-| C4 origins on the tree (51 Sage lineages sampled) | 64, with 14 C4→C3 reversals |
+| internal nodes the substitutions pipeline cannot score | 0.06% (23 of 37,704) |
+| tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,755 / 1,830 / 1,071 / 35 / 1,724 |
+| C4 origins on the tree (51 Sage lineages sampled) | 65, with 13 C4→C3 reversals |
 
 ## Quick start
 

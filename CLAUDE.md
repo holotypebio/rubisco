@@ -6,12 +6,12 @@ under ~150 lines: invariants, traps and measured constants only.
 
 ## START HERE
 
-| layer | state (2026-10-12) |
+| layer | state (2026-10-13) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
-| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,739 C3 / 1,758 C4 / 1,071 CAM / 35 C3-C4 / 1,812 blank (24 suspect) of 61,415 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,398 tips (17 excluded), 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 64 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
+| pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,755 C3 / 1,830 C4 / 1,071 CAM / 35 C3-C4 / 1,724 blank (25 suspect) of 61,415 tips |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages (`qc/pathway_summary.json`) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | none. Local git only; never push without asking |
 
@@ -95,7 +95,7 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   4.0.5 **silently ignores `-constraints`** (same lnL either way). FastTree only penalises them.
 - IQ-TREE `-g` (~4 h, ~12 GB at 61k tips) needs a bifurcating start that satisfies the constraints
   (its parsimony start stalled; `constrain_tree.py` makes one). It writes unresolved branches at
-  its 1e-6 floor, as are 13 of 20 constraint edges (< 3e-6: no rbcL signal), so `root` collapses
+  its 1e-6 floor, as are 14 of 38 constraint edges (< 3e-6: no rbcL signal), so `root` collapses
   at the floor but keeps constraint edges. NCBI tribes lag the literature (*Jansenella* is still
   Arundinelleae): constraint rows move such genera out with `-Genus`.
 
@@ -121,7 +121,7 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   partial; a real gap past an annotated start or stop. Tips are diffed against that ASR
   input, so their unobserved ends take the parent's bases (full-length CDS for models).
   - All-gap lost 39–77% of terminal codons at internal nodes; all-missing imputed tails and
-    stitched stops into 11% of internal nodes. Now 0.13% unscoreable.
+    stitched stops into 11% of internal nodes. Now 0.06% unscoreable.
 - **Codon harmonisation:** any internal-node codon that is part gap becomes `---`. Data is
   lost, never invented.
 - **Floor:** 0.1% occupancy (2% would delete insertions private to clades under 1,247 tips).
