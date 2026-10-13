@@ -22,8 +22,9 @@ across Viridiplantae (land plants and green algae).
 2. Columns occupied by fewer than max(15, 0.1% of sequences) sequences are dropped, whole codons
    at a time.
 3. The tree is inferred from the codon alignment by maximum likelihood with IQ-TREE (GTR+F+Γ4),
-   searched within 20 Panicoideae backbone splits from published plastid phylogenies, starting
-   from a VeryFastTree tree. Branches shorter than 1e-6 are collapsed, and the tree is rooted on
+   searched within 33 backbone splits from published phylogenies (Panicoideae, Chenopodiaceae and
+   Cyperaceae tribe Abildgaardieae), starting from a VeryFastTree tree. Branches at IQ-TREE's
+   1e-6 floor are collapsed except constraint splits, and the tree is rooted on
    the edge that best separates Chlorophyta from Streptophyta.
 4. Ancestral nucleotide sequences are reconstructed by joint maximum likelihood with TreeTime. A
    sequence's terminal gaps count as missing data only at ends where the CDS is partial; past an

@@ -13,6 +13,9 @@ For each split (one column of the constraint alignment), a tip inside `scope` is
   -  (unconstrained) if it sits under a member's parent taxon but has no taxon of the member's
      rank (a Paniceae genus without a subtribe), or if it, or its genus, is in the free list;
   0  otherwise.
+A genus named in any row (as a member, or with `-`) is placed by the table: its tips are never
+left free for lacking a rank. This is how genera NCBI files as incertae sedis are constrained
+(Reynaudia, sister to the subtribes of Paspaleae; Chandrasekharania, with Jansenella).
 Tips outside `scope` are unconstrained for that split, and tips outside every scope are left out
 of the alignment. A split with fewer than 2 tips on either side in this tip set (a pilot
 subsample) is dropped.
@@ -79,11 +82,12 @@ def resolve(tax, name):
 
 def build(rows, tips, tax, free):
     """tips: {candidate_id: (taxid, genus)} -> ({candidate_id: '01-...'}, per-split counts)."""
-    splits = []
+    splits, placed = [], set()
     for row in rows:
         names = [m.strip() for m in row["members"].split(";")]
         members = [resolve(tax, m) for m in names if not m.startswith("-")]
         excluded = {resolve(tax, m[1:].strip()) for m in names if m.startswith("-")}
+        placed |= {t for t in members + list(excluded) if tax.rank.get(t) == "genus"}
         splits.append((row["split"], resolve(tax, row["scope"]),
                        [(m, tax.rank.get(m), tax.parent.get(m)) for m in members], excluded))
     lineages = {}
@@ -101,8 +105,9 @@ def build(rows, tips, tax, free):
                 value = "-"
             elif any(m in lineage for m, _, _ in members) and not excluded & lineage:
                 value = "1"
-            elif any(parent in lineage and not any(tax.rank.get(t) == rank for t in lineage)
-                     for _, rank, parent in members):
+            elif not placed & lineage and any(
+                    parent in lineage and not any(tax.rank.get(t) == rank for t in lineage)
+                    for _, rank, parent in members):
                 value = "-"
             else:
                 value = "0"

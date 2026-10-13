@@ -1,7 +1,8 @@
 """
 Tests for the backbone constraints: members are 1, others in scope 0, tips outside scope free, a
 tip lacking the members' rank under their parent free, an excluded member genus on the other
-side, free genera and tips free (and stale free entries reported), a split with
+side, a genus named in a row placed despite lacking a rank, free genera and tips free (and stale
+free entries reported), a split with
 nothing to split dropped (pilot subsamples), and the IQ-TREE -g constraint tree nesting clades.
 """
 
@@ -66,6 +67,15 @@ def test_excluded_member_genus_is_on_the_other_side():
                               FakeTaxonomy(), set())
     assert aln["uro1"] == "1" and aln["set1"] == "0" and aln["pas1"] == "0"
     assert counts["paniceae"]["1"] == 3 and counts["paniceae"]["0"] == 4
+
+
+def test_a_named_genus_is_placed_although_it_lacks_a_subtribe():
+    # Sacciolepis has no subtribe: free in the melinidinae split until another row names it
+    aln, _, tree = bc.build(rows(("melinidinae", "Paniceae", "Melinidinae"),
+                                 ("cenchrinae_sac", "Paniceae", "Cenchrinae;Sacciolepis")),
+                            TIPS, FakeTaxonomy(), set())
+    assert aln["sac1"] == "01"
+    assert tree == "((sac1,set1,set2),(uro1,uro2));"
 
 
 def test_free_genera_and_tips():

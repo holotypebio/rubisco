@@ -7,3 +7,10 @@ Panicum
 # Placed outside their NCBI tribe in the unconstrained tree; identity or NCBI placement in doubt
 Baptorhachis  # NCBI Paspalinae, but its plastome rbcL is identical to Digitaria (Anthephorinae)
 KF163801.1_cds2  # Sacciolepis indica: KC16/KF16 batch read, sits outside Paniceae
+
+# NCBI genera that straddle the constrained Chenopodiaceae groups (Schussler 2017; Wen 2010)
+Salsola  # NCBI Salsola s.l. holds the Kali clade, Salsoleae s.s. and Caroxyloneae species
+Akhania  # NCBI Salsoleae; sister to Caroxylon (Sukhorukov 2022)
+Ofaiston  # NCBI Caroxyloneae; plastid trees place it in Salsoleae s.s. next to Noaea
+MW123092.1_cds100  # Oreosalsola abrotanoides: identical to Kali-clade Xylosalsola, 11/1340 from its own genus
+Arthrostylis  # Abildgaardieae, weakly placed between plastid and nuclear trees (Larridon 2021)

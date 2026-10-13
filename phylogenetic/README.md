@@ -112,19 +112,32 @@ Paspaleae reversals, as uncertain.
 - **A constrained maximum-likelihood tree.** rbcL alone resolves the Panicoideae backbone
   against every published plastid phylogeny (C3 Paniceae nested inside the C4 MPC clade), and
   the pathway reconstruction then needed a C4 backbone with C4->C3 reversals of 170 and 47 tips.
-  `defaults/constraints.tsv` lists 20 backbone splits from Saarela et al. 2018, Washburn et al.
-  2015 and Besnard et al. 2013, and IQ-TREE searches within them.
+  `defaults/constraints.tsv` lists backbone splits from published phylogenies, plastid where
+  possible, and IQ-TREE searches within them:
+  - **23 in Panicoideae:** Saarela et al. 2018, Washburn et al. 2015, Besnard et al. 2013,
+    Welker et al. 2020, Bianconi et al. 2020, Teisher et al. 2017;
+  - **7 in Chenopodiaceae:** Kadereit et al. 2012, Schüssler et al. 2017, Wen et al. 2010.
+    The rbcL tree nested Camphorosmoideae inside Salsoloideae, merging four C4 lineages into one
+    origin followed by C3 reversals;
+  - **3 in Cyperaceae tribe Abildgaardieae:** Christin et al. 2008, Larridon et al. 2021. C3
+    genera separate C4 *Bulbostylis* from C4 *Fimbristylis* + *Abildgaardia*.
   - VeryFastTree 4.0.5 accepts `-constraints` but ignores them (identical likelihood with and
     without), and FastTree enforces them only as a penalty.
   - On 2026-10-12 the constrained IQ-TREE tree scored higher under the same fixed GTR+F+G4 model
     than the unconstrained VeryFastTree tree with its branch lengths re-fitted.
   - Tips whose NCBI classification can't place them in every split's scope (a Paniceae genus
-    with no subtribe, *Panicum*, which is polyphyletic) are left free.
+    with no subtribe) are left free, as are genera that straddle the constrained groups:
+    *Panicum*, NCBI's broad *Salsola* (*Kali*, Salsoleae s.s. and Caroxyloneae species).
+  - A genus named in a row is placed even when NCBI gives it no tribe or subtribe. Examples:
+    *Reynaudia*, sister to the rest of Paspaleae; *Chandrasekharania*, with *Jansenella*; and
+    *Alloeochaete* + *Dichaetaria*, at the base of Panicoideae.
+  - Constraints force misidentified tips into their labelled clade, so suspect reads are
+    excluded or freed first. The 2026-10-13 review found 13 behind merged C4 origins.
   - NCBI still files *Jansenella* in Arundinelleae. Welker et al. 2020 and Soreng et al. 2022
     place it with *Chandrasekharania* in Jansenelleae, outside Andropogoneae + Arundinelleae, so
     those two splits list it as `-Jansenella`.
-  - rbcL carries almost no signal for most of these splits: IQ-TREE gives 13 of the 20
-    constraint edges lengths under 3e-6. It writes unresolved branches at its 1e-6 floor;
+  - rbcL carries almost no signal for most of the Panicoideae splits: the first build gave 13
+    of its 20 constraint edges lengths under 3e-6. It writes unresolved branches at its 1e-6 floor;
     `root` collapses those into polytomies but keeps the constraint edges.
 - **Double precision.** Single-precision VeryFastTree floors branch lengths at about 5.6e-4,
   so near-zero branches can't be told apart from one-substitution branches.

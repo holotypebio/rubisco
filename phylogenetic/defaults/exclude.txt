@@ -235,3 +235,6 @@ ON964523.1_cds100  # angiosperms, Salsola affinis (Caroxyloneae), matches Oreosa
 # chimeric: halves match different subfamilies
 HM131759.1_cds2  # angiosperms, Climacoptera subcrassa, 5' half matches Salicornia 0/670 (own genus 24), 3' half own genus 4/671
 AY270135.1_cds2  # angiosperms, Suaeda altissima, 5' half own genus 4/675, 3' half nearer Akhania (Salsoloideae) 7/639 than own species 16/666
+ON929840.1_cds100  # angiosperms, Haloxylon ammodendron (Salsoloideae), matches Halostachys belangeriana (Salicornioideae) 0/1340, own genus 45/1425
+OP712667.1_cds100  # angiosperms, Anabasis aphylla (Salsoloideae), matches Halostachys belangeriana (Salicornioideae) 0/1340, own genus 42/1425
+HM630106.1_cds2  # angiosperms, Suaeda linifolia, 5' half matches its own species 0/664, 3' half nearer Beta (Betoideae) 4/665 than own genus 20/665

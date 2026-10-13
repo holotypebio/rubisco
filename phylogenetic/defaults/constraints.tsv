@@ -8,9 +8,20 @@
 #   besnard2013   Besnard et al. 2013, Ann Bot 112:1057, doi:10.1093/aob/mct174
 #   welker2020    Welker et al. 2020, J Syst Evol 58:1003, doi:10.1111/jse.12691
 #   soreng2022    Soreng et al. 2022, J Syst Evol 60:476, doi:10.1111/jse.12847
+#   bianconi2020  Bianconi et al. 2020, Syst Biol 69:445, doi:10.1093/sysbio/syz066 (plastomes)
+#   teisher2017   Teisher et al. 2017, Ann Bot 120:725, doi:10.1093/aob/mcx058 (plastomes)
+#   kapralov2006  Kapralov et al. 2006, Syst Bot 31:571, doi:10.1600/036364406778388674
+#   wen2010       Wen et al. 2010, Plant Syst Evol 288:25, doi:10.1007/s00606-010-0310-5 (cpDNA tree)
+#   kadereit2011  Kadereit & Freitag 2011, Taxon 60:51, doi:10.1002/tax.601006
+#   kadereit2012  Kadereit et al. 2012, Proc R Soc B 279:3304, doi:10.1098/rspb.2012.0440
+#   schussler2017 Schussler et al. 2017, J Exp Bot 68:207, doi:10.1093/jxb/erw432
+#   christin2008  Christin et al. 2008, Mol Biol Evol 25:2361, doi:10.1093/molbev/msn178
+#   muasya2009    Muasya et al. 2009, Bot Rev 75:2, doi:10.1007/s12229-008-9019-3
+#   larridon2021  Larridon et al. 2021, J Syst Evol 59:852, doi:10.1111/jse.12757 (nuclear)
+# A genus named in a row is placed even where NCBI gives it no tribe or subtribe.
 split	scope	members	source	note
-core_panicoids	Panicoideae	Paniceae;Paspaleae;Andropogoneae;Arundinelleae	saarela2018;besnard2013	Lecomtella and Tristachyideae fall outside
-andropogonodae	Panicoideae	Paspaleae;Andropogoneae;Arundinelleae	saarela2018	Paniceae sister to Paspaleae + (Andropogoneae + Arundinelleae)
+core_panicoids	Panicoideae	Paniceae;Paspaleae;Andropogoneae;Arundinelleae;Chandrasekharania	saarela2018;besnard2013;welker2020	Lecomtella and Tristachyideae fall outside
+andropogonodae	Panicoideae	Paspaleae;Andropogoneae;Arundinelleae;Chandrasekharania	saarela2018;welker2020	Paniceae sister to Paspaleae + (Andropogoneae + Arundinelleae)
 andropogoneae_arundinelleae	Panicoideae	Andropogoneae;Arundinelleae;-Jansenella	saarela2018;welker2020;soreng2022	Jansenella (NCBI Arundinelleae) is Jansenelleae, outside Andropogoneae + Arundinelleae with Chandrasekharania
 paniceae	Panicoideae	Paniceae	saarela2018
 paspaleae	Panicoideae	Paspaleae	saarela2018
@@ -29,3 +40,16 @@ arthropogoninae_otachyriinae	Paspaleae	Arthropogoninae;Otachyriinae	saarela2018
 paspalinae	Paspaleae	Paspalinae	saarela2018
 otachyriinae	Paspaleae	Otachyriinae	saarela2018
 tristachyideae_cct	Panicoideae	Tristachyideae;Thysanolaeneae;Centotheceae;Cyperochloeae	saarela2018	Tristachyideae sister to Thysanolaeneae + Centotheceae; Cyperochloeae grouped with Centotheceae as in the unconstrained tree
+jansenelleae	Panicoideae	Jansenella;Chandrasekharania	welker2020;bianconi2020;soreng2022	Jansenelleae (NCBI: Jansenella in Arundinelleae, Chandrasekharania incertae sedis)
+paspaleae_after_reynaudia	Paspaleae	Arthropogoninae;Otachyriinae;Paspalinae;-Reynaudia	bianconi2020;welker2020;soreng2022	Reynaudia (NCBI: no subtribe) sister to the rest of the tribe; one plastome
+alloeochaete_dichaetaria	Panicoideae	Alloeochaete;Dichaetaria	teisher2017;soreng2022	a clade at the base of Panicoideae (NCBI: incertae sedis)
+salicornioideae_suaedoideae	Amaranthaceae	Salicornioideae;Suaedoideae	kapralov2006;kadereit2012;schussler2017	Bienertia sits with Salicornioideae in plastid trees, so Suaedoideae itself is not constrained
+salsoloideae_camphorosmoideae	Amaranthaceae	Salsoloideae;Camphorosmoideae	kadereit2012;wen2010;schussler2017	
+salsoloideae	Amaranthaceae	Salsoloideae	schussler2017;wen2010	NCBI Salsola s.l. spans the Kali clade, Salsoleae s.s. and Caroxyloneae: free, with Akhania and Ofaiston
+camphorosmoideae	Amaranthaceae	Camphorosmoideae	kadereit2012;schussler2017;wen2010	
+salsoleae_ss	Salsoloideae	Salsoleae;-Xylosalsola;-Traganopsis	schussler2017;kadereit2012;wen2010	Xylosalsola and Traganopsis (NCBI Salsoleae) are in the Kali clade; the order of the Salsoloideae lineages is contested
+caroxyloneae_core	Salsoloideae	Caroxyloneae;-Nanophyton;-Caroxylon genistoides	schussler2017;kadereit2012	Nanophyton and Caroxylon genistoides (NCBI Caroxyloneae) fall outside
+bassia_camphorosma	Camphorosmoideae	Bassia;Camphorosma;Sedobassia	kadereit2011;kadereit2012;schussler2017	the C4 (and C3-C4 Sedobassia) clade, apart from the C3 Sclerolaena and Chenolea clades
+abildgaardieae	Cyperoideae	Abildgaardieae	christin2008;larridon2021	
+bulbostylis	Abildgaardieae	Bulbostylis;Nemum	muasya2009;larridon2021	Nemum is nested in Bulbostylis
+fimbristylis_clade	Abildgaardieae	Fimbristylis;Abildgaardia;Zulustylis;Actinoschoenus;Trachystylis	christin2008;larridon2021	C3 genera between the two C4 groups (Bulbostylis; Fimbristylis + Abildgaardia); Arthrostylis, weakly placed, is free
