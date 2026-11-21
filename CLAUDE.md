@@ -6,14 +6,15 @@ under ~150 lines: invariants, traps and measured constants only.
 
 ## START HERE
 
-| layer | state (2026-10-13) |
+| layer | state (2026-11-20) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
 | pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,750 C3 / 1,832 C4 / 1,071 CAM / 35 C3-C4 / 1,727 blank (31 suspect) of 61,415 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`) |
+| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`). Tree from 2026-10-13; re-exported 2026-11-20 with new metadata only (tree, root sequence and pathway summary identical) |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
-| remote | none. Local git only; never push without asking |
+| remote | `origin` = github.com/holotypebio/rubisco (private; the pinion manuscript links to it). Never push without asking |
+| published | `nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL`, uploaded 2026-11-20. Republish from `phylogenetic/`: `nextstrain remote upload nextstrain.org/groups/holotypebio/ auspice/rubisco-nt-full_rbcL.json` |
 
 Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes live in
 `~/Documents/src/bac120`. Its operational notes (S3, Nextstrain groups, odb) aren't rubisco state.
@@ -25,6 +26,8 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
 - Pilots: `snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml`.
   ⚠ `--configfile` takes several values, so put any explicit target **before** it.
 - Tests: `pytest` from the repo root runs both suites.
+- Display settings (title, maintainers, `build_url`, colorings, filters) live only in
+  `defaults/auspice_config.json` and `description.md`; editing them reruns export → pathway_qc (~1 min).
 - ⚠ **Launch as `env -u BASH_ENV snakemake --snakefile /abs/Snakefile --directory /abs/dir`.**
   Sessions export `BASH_ENV=~/.bashrc`, putting Homebrew first in rule shells (Biopython 1.87, a
   broken iqtree3 3.0.1); a background `cd <dir> && snakemake` twice ran from the repo root.
@@ -42,10 +45,10 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   - Accession.version pins the sequence but not the annotation (NCBI edits records without
     bumping the version), so the archived bytes are the authority.
 - **Candidate IDs** are `{accession.version}_cds{feature_index}`, Newick-safe. Never `:`.
-- **Names follow the substitutions repo.** The dataset file is `rubisco-nt-full_rbcL.json`
-  (Nextstrain `…/rubisco-nt-full/rbcL`); its analysis key downstream is **`rubisco-nt-full-rbcL`**,
-  which namespaces `node_id = sha256(analysis|name)`. Never rename it. Node names recur across
-  rebuilds while sequences change, so invalidate any cache wholesale.
+- **Names follow the substitutions repo.** File `rubisco-nt-full_rbcL.json` = Nextstrain
+  `groups/holotypebio/rubisco-nt-full/rbcL`; analysis key **`rubisco-nt-full-rbcL`** namespaces
+  `node_id = sha256(analysis|name)` in pinion's corpus, S3 keys and figure data. Rename neither.
+  Node names recur across rebuilds while sequences change, so invalidate any cache wholesale.
 - **`div` is in nucleotide substitutions/site** (median root-to-tip ≈ 3.1), unlike bac120's
   amino-acid trees. Recalibrate downstream divergence thresholds before reusing bac120 configs.
 - **Annotations ride a sidecar, never the core.** ingest `export` writes core marker metadata

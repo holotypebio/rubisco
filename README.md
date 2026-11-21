@@ -5,6 +5,9 @@ across Viridiplantae (land plants and green algae). Ancestral nucleotide sequenc
 on the tree, so every branch carries in-frame substitutions for empirical models of protein
 evolution.
 
+The tree is on Nextstrain at
+[nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL](https://nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL).
+
 rbcL combines strong background conservation with lineage-specific adaptation. Most notably, C4
 photosynthesis evolved independently many times, and published candidate sites such as residues
 309 and 328 change repeatedly in those lineages. That makes rbcL a test case for adaptive rather
@@ -21,6 +24,8 @@ ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
     ↓  phylogenetic/  protein-guided codon alignment → constrained IQ-TREE → root → TreeTime → export
     ↓                 + ancestral pathway (augur traits) and C3→C4 transition report
 phylogenetic/auspice/rubisco-nt-full_rbcL.json
+    ↓  nextstrain remote upload
+nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL
 ```
 
 Each workflow has its own README with the full method, decisions and outputs:
@@ -55,6 +60,9 @@ snakemake --cores 10 --rerun-triggers mtime
 # 2. Build the phylogeny (~4.5 h and ~12 GB RAM on 10 cores, mostly IQ-TREE)
 cd ../phylogenetic
 snakemake --cores 10 --rerun-triggers mtime
+
+# 3. Publish to Nextstrain (needs editor access to the holotypebio group)
+nextstrain remote upload nextstrain.org/groups/holotypebio/ auspice/rubisco-nt-full_rbcL.json
 
 # Tests for both workflows, from the repo root
 cd .. && pytest
@@ -95,7 +103,7 @@ delete it to "refresh" the data: a new snapshot belongs in a new working directo
   - Labels come from literature rule tables in `ingest/defaults/pathway/`, whose README cites
     every source.
 - **Names.** The file is `rubisco-nt-full_rbcL.json`. Underscores map to `/` in Nextstrain dataset
-  paths (`…/rubisco-nt-full/rbcL`), mirroring `bac120-nt-full/{phylum}/{marker}`. Its analysis key
+  paths (`groups/holotypebio/rubisco-nt-full/rbcL`), mirroring `bac120-nt-full/{phylum}/{marker}`. Its analysis key
   in the substitutions repo is `rubisco-nt-full-rbcL`, all hyphens, like
   `bac120-nt-full-cyano-PF00380.20`. That key namespaces node ids, so never rename it.
 
@@ -167,15 +175,3 @@ Versions are pinned in `environment.yml`:
 | IQ-TREE (3.1.4) | Wong TKF et al. (2026) *Mol Biol Evol* 43:msag117, [doi:10.1093/molbev/msag117](https://doi.org/10.1093/molbev/msag117) |
 | Snakemake (9.27.0) | Mölder F et al. (2021) *F1000Research* 10:33, [doi:10.12688/f1000research.29032.2](https://doi.org/10.12688/f1000research.29032.2) |
 | Biopython (1.88) | Cock PJA et al. (2009) *Bioinformatics* 25:1422–1423, [doi:10.1093/bioinformatics/btp163](https://doi.org/10.1093/bioinformatics/btp163) |
-
-## Related repositories
-
-- **[bac120](https://github.com/pegasus-research/bac120)**: this repo began as a copy of bac120
-  (baseline commit `9ab8e23`). Its `CLAUDE.md`, `DIARY.md` and `phylogenetic/docs/` hold the
-  investigation history behind the nt-full recipe used here.
-- **[odb](https://github.com/pegasus-research/odb)**: the full-CDS chain whose back-translation,
-  column floor and annotation scripts were adapted here.
-- **[substitutions](https://github.com/pegasus-research/substitutions)**: turns nt-full datasets
-  into substitution and trajectory training data.
-- **[next-step-prediction](https://github.com/pegasus-research/next-step-prediction)**: the
-  next-substitution modeling work these datasets feed.
