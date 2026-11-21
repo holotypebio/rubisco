@@ -98,9 +98,6 @@ annotations:
   # C4->C3 reversal. Equal weights: 68 origins, 25 reversals, the largest 16 tips.
   weights: defaults/pathway_weights.tsv
 
-export:
-  title: "rbcL nt-full phylogeny (green plants)"
-
 # Internal nodes the substitutions pipeline cannot score (a reconstructed internal stop).
 # bac120 nt-full: 0.46%; 2,000-tip pilot: 0.50%.
 validate:

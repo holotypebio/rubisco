@@ -1,17 +1,13 @@
 {
-  "title": "rbcL nt-full phylogeny (green plants)",
+  "title": "Rubisco rbcL phylogeny across green plants",
+  "maintainers": [
+    {"name": "Trevor Bedford"}
+  ],
+  "build_url": "https://github.com/holotypebio/rubisco",
   "data_provenance": [
     {
-      "name": "NCBI GenBank / RefSeq",
+      "name": "NCBI GenBank",
       "url": "https://www.ncbi.nlm.nih.gov/nuccore/"
-    },
-    {
-      "name": "NCBI Taxonomy",
-      "url": "https://www.ncbi.nlm.nih.gov/taxonomy"
-    },
-    {
-      "name": "Photosynthetic pathway: Sage 2016 and others (ingest/defaults/pathway)",
-      "url": "https://doi.org/10.1093/jxb/erw156"
     }
   ],
   "colorings": [
@@ -57,21 +53,6 @@
       "key": "family",
       "title": "Family",
       "type": "categorical"
-    },
-    {
-      "key": "tier",
-      "title": "CDS tier",
-      "type": "categorical"
-    },
-    {
-      "key": "source_type",
-      "title": "Source record",
-      "type": "categorical"
-    },
-    {
-      "key": "sourcedb",
-      "title": "Source database",
-      "type": "categorical"
     }
   ],
   "display_defaults": {
@@ -82,12 +63,8 @@
   "filters": [
     "clade",
     "pathway",
-    "pathway_basis",
-    "pathway_lineage",
     "order",
-    "family",
-    "tier",
-    "source_type"
+    "family"
   ],
   "metadata_columns": [
     "accession",

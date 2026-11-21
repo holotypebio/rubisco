@@ -657,8 +657,6 @@ rule export:
         description = resolve("defaults/description.md"),
     output:
         auspice = temp(f"{OUT}/auspice_raw.json"),
-    params:
-        title = config["export"]["title"],
     log:
         f"logs/{MARKER}/export.txt"
     benchmark:
@@ -676,7 +674,6 @@ rule export:
             --colors {input.colors:q} \
             --auspice-config {input.auspice_config:q} \
             --description {input.description:q} \
-            --title {params.title:q} \
             --include-root-sequence-inline \
             --skip-validation \
             --minify-json \

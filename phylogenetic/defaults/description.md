@@ -1,5 +1,3 @@
-### rbcL nt-full phylogeny of green plants
-
 This dataset is a codon-aware phylogeny of **rbcL**, the plastid-encoded large subunit of Rubisco,
 across Viridiplantae (land plants and green algae).
 
@@ -55,4 +53,3 @@ intermediates) or **CAM** from published sources, joined on NCBI taxonomy:
 - Ancestral states, including imputed states for unlabelled tips, are reconstructed with
   `augur traits` (TreeTime mugration), with equal equilibrium frequencies. Frequencies fitted
   to the tips (94% C3) placed C4 deep in the grasses, followed by large reversals.
-
