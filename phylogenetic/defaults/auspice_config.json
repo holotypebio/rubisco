@@ -19,29 +19,31 @@
     {
       "key": "clade",
       "title": "Clade",
-      "type": "categorical"
+      "type": "categorical",
+      "scale": [
+        ["chlorophytes", "#7298b5"],
+        ["streptophyte_algae", "#99c7c9"],
+        ["liverworts", "#53af87"],
+        ["mosses", "#a7aa6a"],
+        ["lycophytes", "#ebbc00"],
+        ["ferns", "#b99345"],
+        ["gymnosperms", "#986544"],
+        ["angiosperms", "#8a629d"],
+        ["hornworts", "#a2a4a6"],
+        ["other_green_plants", "#a2a4a6"],
+        ["other_land_plants", "#a2a4a6"],
+        ["unassigned", "#a2a4a6"]
+      ]
     },
     {
       "key": "pathway",
       "title": "Photosynthetic pathway",
       "type": "categorical",
       "scale": [
-        [
-          "C3",
-          "#4A7EBB"
-        ],
-        [
-          "C3-C4",
-          "#D9A93B"
-        ],
-        [
-          "C4",
-          "#D2553C"
-        ],
-        [
-          "CAM",
-          "#4F9D69"
-        ]
+        ["C3", "#8bb0be"],
+        ["C3-C4", "#ebbc00"],
+        ["C4", "#dc2100"],
+        ["CAM", "#53af87"]
       ]
     },
     {
