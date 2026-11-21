@@ -4,8 +4,11 @@ Freeze the record set for one snapshot.
 
 Query mode runs ESearch with the history server, then pages ESummary (XML version 2.0;
 JSON is capped at 500 UIDs per call) over the full result set, 5,000 UIDs per page.
-Accession mode (the pilot) summarizes an explicit accession list instead of running the
-query.
+Accession mode (the pilot, and replays of a committed snapshot list) summarizes an
+explicit accession list instead of running the query. A versioned accession (X.1)
+matches only that version. NCBI still serves superseded versions, with ReplacedBy naming
+the newer one, so a replay gets the snapshot's records rather than today's. An
+unversioned accession resolves to the current version.
 
 Writes:
   search.json          exact query, NCBI's translated query, count, time, versions, config
@@ -189,6 +192,8 @@ def run_accessions(client: EutilsClient, db: str, accessions: list):
 
     rows = []
     for token in accessions:
+        # Captions are unversioned, so only an unversioned token can match one: a versioned
+        # token never falls back to another version of the same accession
         doc = docs_by_version.get(token) or docs_by_caption.get(token)
         if doc is not None:
             row = dict(doc)
@@ -201,14 +206,16 @@ def run_accessions(client: EutilsClient, db: str, accessions: list):
             row["summary_error"] = matching[0] if matching else "not returned by ESummary"
         rows.append(row)
 
+    n_superseded = sum(1 for r in rows if r["summary_status"] == "ok" and r["replacedby"])
     log(f"ESummary: {sum(r['summary_status'] == 'ok' for r in rows)}/{len(rows)} "
-        f"accessions resolved")
+        f"accessions resolved; {n_superseded} have since been replaced by a newer version")
     search_info = {
         "mode": "accessions",
         "query": None,
         "query_translation": None,
         "translation_stack": None,
         "count": len(accessions),
+        "n_superseded": n_superseded,
     }
     return search_info, rows
 
@@ -243,8 +250,8 @@ def main():
     parser.add_argument("--db", default="nuccore")
     parser.add_argument("--query", help="Entrez query (query mode)")
     parser.add_argument("--accessions-file", default="",
-                        help="Accession list or TSV with an 'accession' column (pilot mode); "
-                             "overrides --query")
+                        help="Accession list or TSV with an 'accession' column (pilot or "
+                             "snapshot replay); overrides --query")
     parser.add_argument("--snapshot-id", default="", help="Default: UTC date of the search")
     parser.add_argument("--config-json", default="{}",
                         help="Workflow config, recorded verbatim in search.json")

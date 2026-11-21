@@ -47,6 +47,9 @@ snakemake --cores 10 --directory pilot --configfile defaults/pilot.yaml
 # Full snapshot
 snakemake --cores 10 --rerun-triggers mtime
 
+# Replay the 2026-10-09 snapshot from its committed record list, in its own directory
+snakemake --cores 10 --rerun-triggers mtime --directory replay --configfile defaults/replay.yaml
+
 # Resume after an interruption: already-archived batches are verified and reused
 snakemake --cores 10 --rerun-triggers mtime --rerun-incomplete
 
@@ -81,6 +84,29 @@ derived from it and can be regenerated at any time (`snakemake clean_results`).
     error, never a silent re-download.
 - **A changed batch plan is refused.** The plan (`batches.tsv`) is written once.
 - **There is no rule that deletes `data/`.**
+- **Each snapshot's record list is committed.** The archive is too large to share, so
+  `snapshots/<snapshot_id>/` holds copies of three small files from `data/metadata/`:
+  `record-accessions.txt` (every accession.version the search returned), `search.json` and
+  `unresolved.tsv`. Copy them there after a new snapshot's `fetch` finishes.
+
+### Replaying a snapshot
+
+`defaults/replay.yaml` refetches the 2026-10-09 snapshot from
+`snapshots/2026-10-09/record-accessions.txt`: 332,600 accession.versions, sha256
+`b28f2b63e04bd6be08ff28f652f76abfffe3f4d4cfbeac194453f0317c61c51f`.
+
+- **Versions are exact.** Each accession.version matches only that version. NCBI still
+  serves superseded versions, with `replacedby` naming the newer one, so a replay gets the
+  snapshot's records rather than today's. `search.json` counts them as `n_superseded`.
+- **Measured on 2026-11-20:** a sample of 307 accessions from the list replayed through
+  `search` and `fetch`. Every sequence matched the archive, and 306 of 307 records were
+  byte-identical. The other, MT316632.1, had its lineage updated (*Heveochlorella* →
+  *Jaagichlorella*) without a version change.
+- **What a replay cannot restore:**
+  - annotation and taxonomy edits NCBI makes without bumping the version;
+  - withdrawn records, which become unresolved (`max_unresolved_fraction` allows 0.1%);
+  - the taxdump, which is downloaded fresh.
+  So a replay reproduces the record set, not a byte-identical tree.
 
 ### What an HTTP 200 does not mean
 
@@ -308,7 +334,7 @@ as the coloring trait.
 
 Edit `config.yaml` in the working directory, which overrides `defaults/config.yaml`:
 
-- `query`, `db`, `snapshot_id`, `accessions_file` (pilot)
+- `query`, `db`, `snapshot_id`, `accessions_file` (pilot and replay)
 - `ncbi`: workers, rate, timeouts, retries
 - `batching`: records and bases per batch, oversize limit, unresolved-fraction gate
 - `qc`: tier thresholds

@@ -1,0 +1,8 @@
+# Replay: refetch the exact records of the 2026-10-09 snapshot from its committed list.
+#   snakemake --cores 10 --rerun-triggers mtime --directory replay --configfile defaults/replay.yaml
+# Run it in its own working directory so it never shares paths with the original snapshot.
+# Everything else is the production default, so the same 40 oversize records are skipped.
+# Each accession.version matches only that version; NCBI still serves superseded versions,
+# and search.json records how many have since been replaced (n_superseded).
+snapshot_id: 2026-10-09-replay
+accessions_file: snapshots/2026-10-09/record-accessions.txt

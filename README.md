@@ -85,7 +85,10 @@ pytest.ini        runs ingest/tests and phylogenetic/tests together
 ```
 
 `ingest/data/` holds the frozen snapshot archive (about 6 GB of read-only GenBank batches). Never
-delete it to "refresh" the data: a new snapshot belongs in a new working directory.
+delete it to "refresh" the data: a new snapshot belongs in a new working directory. The archive
+is not shared, but its record list is committed: `ingest/snapshots/2026-10-09/record-accessions.txt`
+names every accession.version, and `ingest/defaults/replay.yaml` refetches exactly those
+versions ([ingest/README.md](ingest/README.md#replaying-a-snapshot)).
 
 ## Using the output
 

@@ -48,6 +48,44 @@ def test_read_accessions_file_tsv_and_plain(tmp_path):
     assert ncbi_search.read_accessions_file(str(plain)) == ["X83639.1", "L13347.1"]
 
 
+REPLAY_ESUMMARY = b"""<?xml version="1.0" encoding="UTF-8" ?>
+<eSummaryResult>
+  <ERROR>Invalid uid AB000002.1 at position= 2</ERROR>
+<DocumentSummarySet status="OK">
+<DocumentSummary uid="101"><Caption>AB000001</Caption><ReplacedBy>AB000001.2</ReplacedBy><AccessionVersion>AB000001.1</AccessionVersion></DocumentSummary>
+<DocumentSummary uid="202"><Caption>AB000002</Caption><AccessionVersion>AB000002.2</AccessionVersion></DocumentSummary>
+<DocumentSummary uid="303"><Caption>AJ400848</Caption><AccessionVersion>AJ400848.1</AccessionVersion></DocumentSummary>
+</DocumentSummarySet>
+</eSummaryResult>
+"""
+
+
+class FakeClient:
+    def __init__(self, body):
+        self.body = body
+
+    def request(self, endpoint, params):
+        return self.body
+
+
+def test_run_accessions_matches_versions_exactly():
+    """A replay pins the snapshot's versions: a superseded version is kept (and counted),
+    and a version NCBI does not serve becomes an error row rather than taking another
+    version of the same accession. Unversioned tokens still resolve by accession."""
+    tokens = ["AB000001.1", "AB000002.1", "AB000002.2", "AJ400848"]
+    info, rows = ncbi_search.run_accessions(FakeClient(REPLAY_ESUMMARY), "nuccore", tokens)
+    by_token = dict(zip(tokens, rows))
+    assert by_token["AB000001.1"]["request_id"] == "AB000001.1"
+    assert by_token["AB000001.1"]["replacedby"] == "AB000001.2"
+    assert by_token["AB000002.1"]["summary_status"] == "error"
+    assert by_token["AB000002.1"]["request_id"] == "AB000002.1"
+    assert "Invalid uid AB000002.1" in by_token["AB000002.1"]["summary_error"]
+    assert by_token["AB000002.2"]["request_id"] == "AB000002.2"
+    assert by_token["AJ400848"]["request_id"] == "AJ400848.1"
+    assert info["n_superseded"] == 1
+    ncbi_search.check_manifest(rows, info["count"])
+
+
 def test_check_manifest_rejects_count_mismatch_and_duplicates():
     rows = [{"uid": "1", "request_id": "A.1"}, {"uid": "2", "request_id": "B.1"}]
     ncbi_search.check_manifest(rows, 2)

@@ -4,8 +4,9 @@ ingest/results/
 phylogenetic/results/
 phylogenetic/auspice/
 
-# Pilot working directories
+# Pilot and replay working directories
 ingest/pilot/
+ingest/replay/
 phylogenetic/pilot/
 
 # Snakemake

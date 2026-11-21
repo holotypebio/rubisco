@@ -1,0 +1,128 @@
+{
+  "snapshot_id": "2026-10-09",
+  "db": "nuccore",
+  "mode": "query",
+  "query": "rbcL[Gene Name] AND txid33090[Organism:exp]",
+  "query_translation": "rbcL[Gene Name] AND txid33090[Organism:exp]",
+  "translation_stack": [
+    {
+      "term": "rbcL[Gene Name]",
+      "field": "Gene Name",
+      "count": "405481",
+      "explode": "N"
+    },
+    {
+      "term": "txid33090[Organism:exp]",
+      "field": "Organism",
+      "count": "104873748",
+      "explode": "Y"
+    },
+    "AND"
+  ],
+  "count": 332600,
+  "n_manifest_rows": 332600,
+  "n_summary_errors": 0,
+  "retrieved_utc": "2026-10-09T03:05:43+00:00",
+  "tool_versions": {
+    "python": "3.12.13",
+    "biopython": "1.87",
+    "requests": "2.34.2"
+  },
+  "api_key_used": false,
+  "email_set": false,
+  "config": {
+    "accessions_file": "",
+    "batching": {
+      "isolate_bases": 500000,
+      "max_bases": 15000000,
+      "max_record_slen": 2000000,
+      "max_records": 500,
+      "max_unresolved_fraction": 0.001
+    },
+    "clades": [
+      {
+        "label": "angiosperms",
+        "name": "Magnoliopsida",
+        "taxid": 3398
+      },
+      {
+        "label": "gymnosperms",
+        "name": "Acrogymnospermae",
+        "taxid": 1437180
+      },
+      {
+        "label": "ferns",
+        "name": "Polypodiopsida",
+        "taxid": 241806
+      },
+      {
+        "label": "lycophytes",
+        "name": "Lycopodiopsida",
+        "taxid": 1521260
+      },
+      {
+        "label": "mosses",
+        "name": "Bryophyta",
+        "taxid": 3208
+      },
+      {
+        "label": "liverworts",
+        "name": "Marchantiophyta",
+        "taxid": 3195
+      },
+      {
+        "label": "hornworts",
+        "name": "Anthocerotophyta",
+        "taxid": 13809
+      },
+      {
+        "label": "other_land_plants",
+        "name": "Embryophyta",
+        "taxid": 3193
+      },
+      {
+        "label": "streptophyte_algae",
+        "name": "Streptophyta",
+        "taxid": 35493
+      },
+      {
+        "label": "chlorophytes",
+        "name": "Chlorophyta",
+        "taxid": 3041
+      },
+      {
+        "label": "other_green_plants",
+        "name": "Viridiplantae",
+        "taxid": 33090
+      }
+    ],
+    "db": "nuccore",
+    "export": {
+      "marker": "rbcL",
+      "tree_tiers": [
+        "core"
+      ]
+    },
+    "ncbi": {
+      "batch_tries": 4,
+      "max_tries": 6,
+      "rate": 0,
+      "timeout": 300,
+      "workers": 0
+    },
+    "qc": {
+      "acgt_only": true,
+      "core_min_coverage": 0.95,
+      "length_flag_max": 1500,
+      "length_flag_min": 1350,
+      "min_aligned_aa": 50,
+      "min_identity": 0.7,
+      "near_complete_min_coverage": 0.9
+    },
+    "query": "rbcL[Gene Name] AND txid33090[Organism:exp]",
+    "reference": {
+      "protein": "defaults/reference/NP_054944.1.faa"
+    },
+    "snapshot_id": ""
+  }
+}

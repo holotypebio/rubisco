@@ -8,7 +8,7 @@ under ~150 lines: invariants, traps and measured constants only.
 
 | layer | state (2026-11-20) |
 |---|---|
-| snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only) |
+| snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only); record list committed in `ingest/snapshots/2026-10-09/`, replayable with `defaults/replay.yaml` |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
 | pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,750 C3 / 1,832 C4 / 1,071 CAM / 35 C3-C4 / 1,727 blank (31 suspect) of 61,415 tips |
 | phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`). Tree from 2026-10-13; re-exported 2026-11-20 with new metadata only (tree, root sequence and pathway summary identical) |
@@ -41,9 +41,11 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   - Batch files in `ingest/data/records/` are read-only, sha256-checked on every resume, and
     deliberately **not** declared Snakemake outputs: Snakemake deletes declared outputs before
     a rerun.
-  - A new snapshot means a new working directory. Never delete `ingest/data/`.
+  - A new snapshot means a new working directory. Never delete `ingest/data/`. Copy its
+    `record-accessions.txt`, `search.json` and `unresolved.tsv` into `ingest/snapshots/<id>/`.
   - Accession.version pins the sequence but not the annotation (NCBI edits records without
-    bumping the version), so the archived bytes are the authority.
+    bumping the version), so the archived bytes are the authority. NCBI still serves
+    superseded versions: a 307-record replay matched every sequence and 306/307 records byte for byte.
 - **Candidate IDs** are `{accession.version}_cds{feature_index}`, Newick-safe. Never `:`.
 - **Names follow the substitutions repo.** File `rubisco-nt-full_rbcL.json` = Nextstrain
   `groups/holotypebio/rubisco-nt-full/rbcL`; analysis key **`rubisco-nt-full-rbcL`** namespaces
