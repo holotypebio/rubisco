@@ -20,9 +20,10 @@ This workflow:
    from parent/child sequence differences (node_data)
 7. Joins the current ingest annotations (photosynthetic pathway) onto the tree's tips and
    reconstructs pathway with augur traits (tip_metadata, traits_pathway)
-8. Exports Auspice v2 with clade and pathway traits and colors, derives amino-acid
-   mutations, and validates the result end to end (traits, colors, export, annotate,
-   validate), then reports pathway transitions (pathway_qc)
+8. Exports Auspice v2 with clade and pathway traits (their color scales are fixed in
+   defaults/auspice_config.json), derives amino-acid mutations, and validates the result
+   end to end (traits, export, annotate, validate), then reports pathway transitions
+   (pathway_qc)
 
 select reads ingest's metadata.tsv as ancient(): curating an annotation (ingest's pathway
 sidecar) reruns only steps 7-8, never the alignment or tree. A core ingest change still
@@ -623,27 +624,6 @@ rule traits_pathway:
         """
 
 
-rule colors:
-    input:
-        ordering = resolve("defaults/color_ordering.tsv"),
-        schemes = resolve("defaults/color_schemes.tsv"),
-        metadata = f"{OUT}/input/metadata.tsv",
-    output:
-        colors = f"{OUT}/colors.tsv",
-    log:
-        f"logs/{MARKER}/colors.txt"
-    shell:
-        r"""
-        exec &> >(tee {log:q})
-
-        python3 {SCRIPTS}/assign-colors.py \
-            --ordering {input.ordering:q} \
-            --color-schemes {input.schemes:q} \
-            --metadata {input.metadata:q} \
-            --output {output.colors:q}
-        """
-
-
 rule export:
     input:
         tree = f"{OUT}/tree.nwk",
@@ -652,7 +632,6 @@ rule export:
         nt_muts = f"{OUT}/nt_muts.json",
         traits = f"{OUT}/traits.json",
         traits_pathway = f"{OUT}/traits_pathway.json",
-        colors = f"{OUT}/colors.tsv",
         auspice_config = resolve("defaults/auspice_config.json"),
         description = resolve("defaults/description.md"),
     output:
@@ -671,7 +650,6 @@ rule export:
             --metadata-id-columns {ID} \
             --node-data {input.branch_lengths:q} {input.nt_muts:q} {input.traits:q} \
                 {input.traits_pathway:q} \
-            --colors {input.colors:q} \
             --auspice-config {input.auspice_config:q} \
             --description {input.description:q} \
             --include-root-sequence-inline \

@@ -44,7 +44,7 @@ cd .. && pytest
 | `mask_overhangs` | `scripts/mask_overhangs.py`: a tip's terminal gaps become missing data (N) only at ends where its CDS is partial; at complete ends they stay real gaps |
 | `ancestral` | `treetime ancestral --keep-overhangs` (joint ML, GTR inferred) on that alignment |
 | `node_data` | `scripts/sequences_to_node_data.py`: makes internal-node codons whole gaps or whole bases, and computes mutations by diffing parent/child sequences |
-| `traits`, `colors` | clade reconstruction for colouring internal branches |
+| `traits` | clade reconstruction for colouring internal branches. The clade and pathway colors are fixed scales in `defaults/auspice_config.json` that match the pinion manuscript's figures |
 | `tip_metadata` | `scripts/tip_metadata.py`: the tree's tips with the current ingest metadata. It refreshes the annotation columns (`annotations.columns`), turns blank traits into `?`, and fails if any core column has drifted from ingest (a stale `select`) |
 | `traits_pathway` | `augur traits --confidence --weights defaults/pathway_weights.tsv` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM), equilibrium frequencies fixed equal |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
