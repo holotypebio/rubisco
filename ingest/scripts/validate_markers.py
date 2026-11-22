@@ -3,7 +3,7 @@
 Assert the contract that phylogenetic/ and the codon-aware nt-full chain rely on, on
 the exported results/markers/rbcL/ files, and write validate.ok only if all checks pass.
 
-The nt-full chain (odb Snakefile.fullcds) translates sequences.fasta itself with no
+The nt-full recipe this build descends from translates sequences.fasta itself with no
 codon_start handling and no translation check, then back-translates three nucleotides
 per residue. It silently pads a non-multiple-of-3 sequence and turns an internal stop
 into X. Ingest-side frame defects were what nothing downstream could rescue on this

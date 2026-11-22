@@ -12,7 +12,7 @@ reconstruction, so the floor mainly narrows the alignment. Keep it low: a high f
 deletes every insertion private to a clade smaller than the floor, which is why the
 per-group loss report exists.
 
-Adapted from odb phylogenetic/scripts/fullcds/trim_floor.py (odb commit ccde49c). Added:
+Adapted from an earlier internal pipeline's trim_floor.py. Added:
 argparse, the fractional floor, an assertion that the three columns of every codon have
 identical occupancy (true for pal2nal output, whose gaps are whole codons, so whole
 codons are always kept or dropped together), the kept-column list, and the report.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Attach the two derived annotations that Auspice needs, as a pipeline step.
 
-Copied verbatim from odb phylogenetic/scripts/annotate_auspice.py (odb commit ccde49c), so the
-ported tests in tests/test_annotate_auspice.py still apply. rbcL uses change 1 only.
+Copied verbatim from an earlier internal pipeline, so the ported tests in
+tests/test_annotate_auspice.py still apply. rbcL uses change 1 only.
 
 Run after `augur export v2` (Snakefile.export `rule export`) and before the
 dataset is published.  Both changes are strictly ADDITIVE: nothing already in

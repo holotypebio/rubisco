@@ -2,7 +2,7 @@
 """
 Translate in-frame CDS to protein, as the first step of the codon-aware alignment.
 
-Adapted from odb phylogenetic/scripts/translate_markers.py (odb commit ccde49c). Two changes:
+Adapted from an earlier internal pipeline's translate_markers.py. Two changes:
 
 - The input must already be in frame with a length that is a multiple of 3; ingest
   guarantees it. Anything else is an error rather than being padded with N, because a

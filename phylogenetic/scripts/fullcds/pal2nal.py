@@ -4,7 +4,7 @@
 Each aligned residue becomes its 3 nt from the original CDS; each gap becomes '---'. Gaps
 are therefore always whole codons, which is what keeps the codon alignment in frame.
 
-Adapted from odb phylogenetic/scripts/fullcds/pal2nal.py (odb commit ccde49c), which
+Adapted from an earlier internal pipeline's pal2nal.py, which
 padded short CDS with N, skipped IDs missing from the CDS file, and never checked that
 the protein was a translation of the CDS. Any of those would silently shift codons, so
 here each is fatal:

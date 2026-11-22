@@ -1,6 +1,6 @@
 """Tests for the derived auspice annotations added by `rule annotate`.
 
-Ported from odb phylogenetic/tests/test_annotate_auspice.py (odb commit ccde49c); the
+Ported from an earlier internal pipeline's tests; the
 prepare_selection_masks.py tests were left behind with that script, which rbcL does not use.
 
 Two things have to survive a pipeline regeneration, because both were applied

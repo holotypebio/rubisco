@@ -1,7 +1,7 @@
 # rubisco diary
 
 What happened, newest first. Invariants and traps distilled from these entries live in
-`CLAUDE.md`. bac120's diary is in `~/Documents/src/bac120/DIARY.md`.
+`CLAUDE.md`.
 
 ---
 
@@ -539,17 +539,16 @@ Frohlich 2022 (*Euploca*), Horn 2014 (*Euphorbia*), Schütze 2003 (*Suaeda*) and
 
 - `auspice/rubisco-nt-full-rbcL.json` → `auspice/rubisco-nt-full_rbcL.json`, with new config
   key `dataset`; the file was renamed in place, with no rebuild.
-- This mirrors `../substitutions/defaults`:
-  - dataset paths look like `card-nt-full/AAC-2p` and `bac120-nt-full/cyano/PF00380.20`, and
-    Nextstrain maps `_` in a file name to `/`;
-  - analysis keys are all hyphens (`card-nt-full-AAC-2p`).
+- This mirrors the S9 datasets' naming:
+  - dataset paths look like `bac120-nt-full/cyano/PF00380.20`, and Nextstrain maps `_` in a file
+    name to `/`;
+  - analysis keys are all hyphens (`bac120-nt-full-cyano-PF00380.20`).
 - So the downstream analysis key stays `rubisco-nt-full-rbcL`. Nothing downstream had used it
   yet, so no node ids are affected.
 
 ## 2026-10-09: repo cleanup, tip exclusions, rubisco environment
 
-- Removed the bac120 history. It is preserved in `~/Documents/src/bac120` and baseline commit
-  `9ab8e23`:
+- Removed the history inherited from the multi-marker workflow:
   - `DIARY.md`, `NEXT_STEPS.md`, `PURIFYING_SELECTION_WARNING.md`;
   - `phylogenetic/docs/` and `phylogenetic/qc/`.
 - Rewrote `README.md` and `CLAUDE.md` for rubisco.
@@ -579,10 +578,10 @@ Frohlich 2022 (*Euploca*), Horn 2014 (*Euphorbia*), Schütze 2003 (*Suaeda*) and
 
 ## 2026-10-09: phylogenetic nt-full build
 
-Replaced bac120's multi-marker workflow with a single-gene codon-aware build. It follows the
-odb `Snakefile.fullcds` recipe: translate → FAMSA → back-translate → floor → TreeTime.
+Replaced the inherited multi-marker workflow with a single-gene codon-aware build. It follows the
+S9 trees' nt-full recipe: translate → FAMSA → back-translate → floor → TreeTime.
 
-**Departures from bac120, by user decision:**
+**Departures from that recipe, by user decision:**
 - the tree comes from the codon alignment (VeryFastTree GTR+Γ), not from proteins: 47% of tips
   share an exact protein, 40,046 distinct proteins vs 49,643 distinct nt sequences;
 - the root sits between Chlorophyta and Streptophyta.
@@ -634,7 +633,7 @@ TreeTime runs with `--keep-overhangs`. ingest's marker export gained `five_prime
 
 ## 2026-10-08: ingest
 
-Replaced bac120's genome download and GTDB-Tk extraction with an NCBI nuccore rbcL ingest.
+Replaced the inherited genome download and GTDB-Tk extraction with an NCBI nuccore rbcL ingest.
 
 **Snapshot `2026-10-09` (UTC):**
 - 332,600 records; 332,560 archived in 1,105 validated batches (5.8 GB gzipped, read-only);

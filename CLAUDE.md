@@ -17,8 +17,8 @@ under ~150 lines: invariants, traps and measured constants only.
 | remote | `origin` = github.com/holotypebio/rubisco (private; the pinion manuscript links to it). Never push without asking |
 | published | `nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL`: the full tree was uploaded 2026-11-20; the final tree replaces it at the same path. Republish from `phylogenetic/`: `nextstrain remote upload nextstrain.org/groups/holotypebio/ auspice/rubisco-nt-full_rbcL.json` |
 
-Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes live in
-`~/Documents/src/bac120`. Its operational notes (S3, Nextstrain groups, odb) aren't rubisco state.
+Origin: started from the multi-marker workflow behind the S9 trees, whose method now lives in
+[github.com/holotypebio/s9](https://github.com/holotypebio/s9). Its operational notes aren't rubisco state.
 
 ## Running
 
@@ -144,7 +144,7 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
   Apply once per snapshot: rebuilds nudge borderline tips over 0.5 (2026-10-09: 2 at 0.50–0.52,
   reviewed and kept, to avoid threshold creep).
 
-## Measurement discipline (carried over from bac120, still binding)
+## Measurement discipline (still binding)
 
 - Quote every rate with its denominator, and say which unit is being counted (tips, records,
   codons, nodes).

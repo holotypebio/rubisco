@@ -1,7 +1,7 @@
 """
 Snakefile for the rbcL "nt-full" build: a codon-aware nucleotide phylogeny with ancestral
-reconstruction, equivalent to the bac120 nt-full datasets (odb Snakefile.fullcds +
-Snakefile.export), with the tree inferred from the codon alignment rather than proteins.
+reconstruction, equivalent to the bac120 nt-full datasets (the S9 trees,
+github.com/holotypebio/s9), with the tree inferred from the codon alignment rather than proteins.
 
 This workflow:
 1. Selects the tree input from ingest's results/markers/rbcL/ (select)

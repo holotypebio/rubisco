@@ -48,7 +48,7 @@ cd .. && pytest
 | `tip_metadata` | `scripts/tip_metadata.py`: the tree's tips with the current ingest metadata. It refreshes the annotation columns (`annotations.columns`), turns blank traits into `?`, and fails if any core column has drifted from ingest (a stale `select`) |
 | `traits_pathway` | `augur traits --confidence --weights defaults/pathway_weights.tsv` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM), equilibrium frequencies fixed equal |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
-| `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates: the full tree, `results/rbcL/auspice_full.json` |
+| `annotate` | `scripts/annotate_auspice.py`: derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates: the full tree, `results/rbcL/auspice_full.json` |
 | `validate` | `scripts/validate_auspice.py`: end-to-end checks (below) |
 | `pathway_qc` | `scripts/pathway_transitions.py`: every branch where the reconstructed pathway changes, and C4 origins against the labelled lineages (`qc/pathway_transitions.tsv`, `qc/pathway_summary.json`) |
 | `tip_cap` | `scripts/prune_tree.py --max-per-parent 4` on the validated full tree: each node keeps at most 4 leaf children, chosen by name (internal children are always kept), so large polytomies don't dominate the substitutions drawn from the tree. Writes the dataset, then `augur validate export-v2`. 61,193 → 53,934 tips (`qc/tip_cap.txt`) |
@@ -170,7 +170,7 @@ pair of clades that no split separates:
   so near-zero branches can't be told apart from one-substitution branches.
 - **A 0.1% floor instead of 2%.** At 62k tips, 2% would delete every insertion private to a
   clade smaller than 1,247 sequences.
-- **Strict back-translation.** A mismatch between protein and CDS is fatal; odb padded with N
+- **Strict back-translation.** A mismatch between protein and CDS is fatal; the earlier recipe padded with N
   and skipped missing IDs.
 - **Terminal gaps by end completeness.** bac120 ran `--keep-overhangs`, making every
   terminal gap a gap state. Here the choice only affects internal nodes; tips are handled
@@ -306,6 +306,3 @@ workflows; the tree is not rebuilt. The 2026-10-12 review examined 256 tips: 24 
 88 review, 123 keep. Six more labels were withheld by hand, and *Volkiella* (*Cyperus distichus*)
 became `variable` (its source's own records conflict); after that, 209 tips, 0 blank.
 
-The bac120 investigation history behind this recipe (`DEFECTS_ABC.md`,
-`NT_FULL_FRAME_NOTES.md`, `AUSPICE_ANNOTATION_NOTES.md`) is in the bac120 repo, under
-`phylogenetic/docs/`.
