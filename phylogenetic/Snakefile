@@ -23,7 +23,9 @@ This workflow:
 8. Exports Auspice v2 with clade and pathway traits (their color scales are fixed in
    defaults/auspice_config.json), derives amino-acid mutations, and validates the result
    end to end (traits, export, annotate, validate), then reports pathway transitions
-   (pathway_qc)
+   (pathway_qc). This is the full tree, results/rbcL/auspice_full.json
+9. Keeps at most `tip_cap.max_per_parent` (4) leaf children per node, so large polytomies don't
+   dominate the substitutions drawn from the tree: the final dataset (tip_cap)
 
 select reads ingest's metadata.tsv as ancient(): curating an annotation (ingest's pathway
 sidecar) reruns only steps 7-8, never the alignment or tree. A core ingest change still
@@ -43,7 +45,8 @@ because FAMSA spreads a few sequences over tens of thousands of sparse columns):
 - results/rbcL/iqtree/     IQ-TREE's report (model parameters, likelihood) and log
 - results/rbcL/qc/         floor_by_clade.tsv, constraints.json, start_tree.json,
                            constraint_check.json, rooting.json, misplaced_tips.tsv,
-                           validate.json, pathway_transitions.tsv, pathway_summary.json
+                           validate.json, pathway_transitions.tsv, pathway_summary.json, tip_cap.txt
+- results/rbcL/auspice_full.json   the full tree: every tip
 - auspice/{dataset}.json   the final dataset (rubisco-nt-full_rbcL.json by default)
 """
 
@@ -67,6 +70,7 @@ def resolve(path):
 MARKER = config["marker"]
 OUT = f"results/{MARKER}"
 AUSPICE = f"auspice/{config['dataset']}.json"
+AUSPICE_FULL = f"{OUT}/auspice_full.json"
 SCRIPTS = os.path.join(workflow.basedir, "scripts")
 ID = config["id_column"]
 # macOS has no GNU timeout; perl's alarm kills the exec'd command after N seconds
@@ -86,6 +90,7 @@ def subsample_args():
 
 rule all:
     input:
+        AUSPICE,
         f"{OUT}/validate.ok",
         f"{OUT}/column_map.tsv",
         f"{OUT}/qc/pathway_summary.json",
@@ -664,7 +669,7 @@ rule annotate:
     input:
         auspice = f"{OUT}/auspice_raw.json",
     output:
-        auspice = AUSPICE,
+        auspice = AUSPICE_FULL,
         stats = f"{OUT}/qc/annotate.json",
     log:
         f"logs/{MARKER}/annotate.txt"
@@ -683,7 +688,7 @@ rule annotate:
 rule validate:
     """Round-trip every node, check the downstream contract, measure the size."""
     input:
-        auspice = AUSPICE,
+        auspice = AUSPICE_FULL,
         sequences = f"{OUT}/ancestral_harmonised.fasta",
         alignment = f"{OUT}/aligned_for_asr.fasta",
         tip_metadata = f"{OUT}/tip_metadata.tsv",
@@ -712,11 +717,36 @@ rule validate:
         """
 
 
+rule tip_cap:
+    """The final dataset: the validated full tree with at most max_per_parent leaf children per
+    node (internal children always kept, so no clade is lost), checked against the Auspice schema."""
+    input:
+        ok = f"{OUT}/validate.ok",
+        auspice = AUSPICE_FULL,
+    output:
+        auspice = AUSPICE,
+        report = f"{OUT}/qc/tip_cap.txt",
+    params:
+        max_per_parent = config["tip_cap"]["max_per_parent"],
+    log:
+        f"logs/{MARKER}/tip_cap.txt"
+    shell:
+        r"""
+        exec &> >(tee {log:q})
+
+        python3 {SCRIPTS}/prune_tree.py \
+            --input {input.auspice:q} \
+            --output {output.auspice:q} \
+            --max-per-parent {params.max_per_parent} | tee {output.report:q}
+        augur validate export-v2 {output.auspice:q}
+        """
+
+
 rule pathway_qc:
     """Pathway transitions in the validated JSON, against the labelled lineages."""
     input:
         ok = f"{OUT}/validate.ok",
-        auspice = AUSPICE,
+        auspice = AUSPICE_FULL,
         tip_metadata = f"{OUT}/tip_metadata.tsv",
     output:
         transitions = f"{OUT}/qc/pathway_transitions.tsv",

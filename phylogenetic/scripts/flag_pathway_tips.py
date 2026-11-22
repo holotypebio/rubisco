@@ -38,7 +38,7 @@ but without such evidence get 'review': rbcL often cannot separate close C3 and 
 (Salsoleae, Cyperus), and their labels may well be right. Everything else is 'keep'.
 
 Usage:
-    python flag_pathway_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \\
+    python flag_pathway_tips.py --auspice results/rbcL/auspice_full.json \\
         --transitions results/rbcL/qc/pathway_transitions.tsv \\
         --tip-metadata results/rbcL/tip_metadata.tsv \\
         --alignment results/rbcL/aligned.fasta \\

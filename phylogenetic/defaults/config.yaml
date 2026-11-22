@@ -102,3 +102,9 @@ annotations:
 # bac120 nt-full: 0.46%; 2,000-tip pilot: 0.50%.
 validate:
   max_unscoreable_frac: 0.01
+
+# The final dataset (rule tip_cap): each node keeps at most max_per_parent leaf children (internal
+# children are always kept), so large polytomies don't dominate the substitutions drawn from the tree.
+# validate and pathway_qc run on the full tree (results/rbcL/auspice_full.json) before this step.
+tip_cap:
+  max_per_parent: 4

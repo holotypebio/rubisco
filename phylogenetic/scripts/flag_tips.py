@@ -18,7 +18,7 @@ with action "keep": they come from fast-evolving, sparsely sampled lineages, and
 branch there is mostly biology.
 
 Usage:
-    python flag_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \
+    python flag_tips.py --auspice results/rbcL/auspice_full.json \
         --misplaced results/rbcL/qc/misplaced_tips.tsv \
         --metadata results/rbcL/input/metadata.tsv \
         --output results/rbcL/qc/flagged_tips.tsv \

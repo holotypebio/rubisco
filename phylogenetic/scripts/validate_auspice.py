@@ -31,7 +31,7 @@ Reconstructed traits (--traits with --tip-metadata)
      carry an imputed state; they are counted, not failed.
 
 Usage:
-    python validate_auspice.py --auspice auspice/rubisco-nt-full_rbcL.json \
+    python validate_auspice.py --auspice results/rbcL/auspice_full.json \
         --ancestral results/rbcL/treetime/ancestral_sequences.fasta \
         --alignment results/rbcL/aligned_for_asr.fasta --gene rbcL \
         --traits pathway --tip-metadata results/rbcL/tip_metadata.tsv \

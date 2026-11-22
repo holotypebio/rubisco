@@ -5,6 +5,32 @@ What happened, newest first. Invariants and traps distilled from these entries l
 
 ---
 
+## 2026-11-22: the dataset becomes the final tree
+
+**Why.** The pinion manuscript's Methods put the cap of 4 leaf children per node in the rbcL phylogeny
+section, before `## Substitutions`. That step ran in pinion's substitutions stage. It now runs here, so
+pinion's stage starts from a finished tree.
+
+**What changed.**
+- `annotate` writes the full tree to `results/rbcL/auspice_full.json`.
+- `validate` and `pathway_qc` read the full tree, so their numbers are unchanged.
+- A new rule, `tip_cap` (`scripts/prune_tree.py`, copied from pinion with its tests; config `tip_cap.max_per_parent`
+  4), writes the dataset `auspice/rubisco-nt-full_rbcL.json`, schema-validated.
+- No rebuild: the 2026-11-20 export was moved to `results/rbcL/auspice_full.json` and only `tip_cap` ran.
+
+**Measured.**
+- 61,193 → 53,934 tips; 7,259 leaves capped, none cut otherwise; 91,638 nodes.
+- sha256 `f0ed154e…`, 55,599,148 bytes.
+- It equals pinion's 2026-10-13 capped intermediate (`bb130c2e…`) in version, tree and root sequence. Only display
+  `meta` differs, from the 2026-11-20 re-export.
+- **In pinion:**
+  - its stage, now without pruning, gives the byte-identical corpus (`ab0cbc39…`), branch tables and split from
+    this tree;
+  - the labeled tree differs only in `meta` and was re-pinned;
+  - the narrow MLM corpus and the uncapped scoring corpus are unchanged.
+
+**Next.** The user uploads the final tree to Nextstrain at the same path, replacing the full tree.
+
 ## 2026-10-13: label pass on the final tree
 
 **Question.** With the topology accepted as final, the remaining one-tip transitions were

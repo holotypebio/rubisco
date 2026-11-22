@@ -14,7 +14,7 @@ partly build that agreement in; origins are therefore also counted by how their 
 labelled ('direct' when any tip has an accession, species or genus label).
 
 Usage:
-    python pathway_transitions.py --auspice auspice/rubisco-nt-full_rbcL.json \
+    python pathway_transitions.py --auspice results/rbcL/auspice_full.json \
         --tip-metadata results/rbcL/tip_metadata.tsv --trait pathway \
         --transitions results/rbcL/qc/pathway_transitions.tsv \
         --summary results/rbcL/qc/pathway_summary.json

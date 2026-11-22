@@ -48,9 +48,10 @@ cd .. && pytest
 | `tip_metadata` | `scripts/tip_metadata.py`: the tree's tips with the current ingest metadata. It refreshes the annotation columns (`annotations.columns`), turns blank traits into `?`, and fails if any core column has drifted from ingest (a stale `select`) |
 | `traits_pathway` | `augur traits --confidence --weights defaults/pathway_weights.tsv` on `pathway`: ancestral photosynthetic pathway (C3 / C4 / C3-C4 / CAM), equilibrium frequencies fixed equal |
 | `export` | `augur export v2 --include-root-sequence-inline --skip-validation --minify-json` |
-| `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates |
+| `annotate` | `scripts/annotate_auspice.py` (copied from odb): derives amino-acid mutations from the nucleotide reconstruction and adds the CDS `rbcL` in nucleotide coordinates: the full tree, `results/rbcL/auspice_full.json` |
 | `validate` | `scripts/validate_auspice.py`: end-to-end checks (below) |
 | `pathway_qc` | `scripts/pathway_transitions.py`: every branch where the reconstructed pathway changes, and C4 origins against the labelled lineages (`qc/pathway_transitions.tsv`, `qc/pathway_summary.json`) |
+| `tip_cap` | `scripts/prune_tree.py --max-per-parent 4` on the validated full tree: each node keeps at most 4 leaf children, chosen by name (internal children are always kept), so large polytomies don't dominate the substitutions drawn from the tree. Writes the dataset, then `augur validate export-v2`. 61,193 → 53,934 tips (`qc/tip_cap.txt`) |
 
 ## Photosynthetic pathway
 
@@ -219,7 +220,8 @@ pair of clades that no split separates:
 
 | path | contents |
 |---|---|
-| `auspice/rubisco-nt-full_rbcL.json` | the dataset. The file name is Nextstrain-style: `_` maps to `/`, giving `…/rubisco-nt-full/rbcL`. Its analysis key in the substitutions repo is `rubisco-nt-full-rbcL`. That key namespaces node ids, so never rename it |
+| `auspice/rubisco-nt-full_rbcL.json` | the dataset: the final tree, with at most 4 leaf children per node (`tip_cap`). The file name is Nextstrain-style: `_` maps to `/`, giving `…/rubisco-nt-full/rbcL`. Its analysis key downstream (pinion) is `rubisco-nt-full-rbcL`. That key namespaces node ids, so never rename it |
+| `results/rbcL/auspice_full.json` | the full tree, every tip: what `validate`, `pathway_qc` and the tip reviews read |
 | `results/rbcL/aligned.fasta` | the floored codon alignment (tips) |
 | `results/rbcL/column_map.tsv` | codon column → spinach residue number and occupancy |
 | `results/rbcL/tree.nwk`, `branch_lengths.json` | named, rooted tree |
@@ -231,7 +233,7 @@ pair of clades that no split separates:
 `defaults/exclude.txt` is reviewed, not automatic. After a build, run:
 
 ```bash
-python3 scripts/flag_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \
+python3 scripts/flag_tips.py --auspice results/rbcL/auspice_full.json \
     --misplaced results/rbcL/qc/misplaced_tips.tsv --metadata results/rbcL/input/metadata.tsv \
     --output results/rbcL/qc/flagged_tips.tsv --write-exclude defaults/exclude.txt
 ```
@@ -273,7 +275,7 @@ Some single-tip pathway "transitions" are data artifacts, not biology: a sequenc
 genus, or a bad read end that misplaces the tip. After a build, run:
 
 ```bash
-python3 scripts/flag_pathway_tips.py --auspice auspice/rubisco-nt-full_rbcL.json \
+python3 scripts/flag_pathway_tips.py --auspice results/rbcL/auspice_full.json \
     --transitions results/rbcL/qc/pathway_transitions.tsv \
     --tip-metadata results/rbcL/tip_metadata.tsv --alignment results/rbcL/aligned.fasta \
     --taxdump ../ingest/data/taxonomy/new_taxdump.tar.gz \

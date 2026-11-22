@@ -6,15 +6,16 @@ under ~150 lines: invariants, traps and measured constants only.
 
 ## START HERE
 
-| layer | state (2026-11-20) |
+| layer | state (2026-11-22) |
 |---|---|
 | snapshot | `2026-10-09` (UTC): 332,600 records, 332,560 archived in `ingest/data/records/` (read-only); record list committed in `ingest/snapshots/2026-10-09/`, replayable with `defaults/replay.yaml` |
 | ingest outputs | `ingest/results/`; tree input `results/markers/rbcL/` = 61,415 tips |
 | pathway | `ingest/defaults/pathway/` rule tables → `results/traits/pathway.tsv`: 56,750 C3 / 1,832 C4 / 1,071 CAM / 35 C3-C4 / 1,727 blank (31 suspect) of 61,415 tips |
-| phylogeny | `phylogenetic/auspice/rubisco-nt-full_rbcL.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`). Tree from 2026-10-13; re-exported 2026-11-20 with new metadata only (tree, root sequence and pathway summary identical) |
+| phylogeny | full tree `phylogenetic/results/rbcL/auspice_full.json`, 61,193 tips (222 excluded), IQ-TREE `-g` 36 splits, 492 codons (codon 1 = spinach Met1), `validate.ok`; `pathway` on every node, 65 C4 origins vs 51 sampled Sage lineages, 7 C4→C3 one-tip reversals (`qc/pathway_summary.json`). Tree from 2026-10-13; re-exported 2026-11-20 with new metadata only (tree, root sequence and pathway summary identical) |
+| final tree | `phylogenetic/auspice/rubisco-nt-full_rbcL.json` (rule `tip_cap`, 2026-11-22): at most 4 leaf children per node, 53,934 tips, 91,638 nodes, sha256 `f0ed154e…`. pinion pins it as `tree_rbcL` and builds its corpus from it unchanged |
 | environment | conda env `rubisco` (`environment.yml`); run every workflow and test in it |
 | remote | `origin` = github.com/holotypebio/rubisco (private; the pinion manuscript links to it). Never push without asking |
-| published | `nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL`, uploaded 2026-11-20. Republish from `phylogenetic/`: `nextstrain remote upload nextstrain.org/groups/holotypebio/ auspice/rubisco-nt-full_rbcL.json` |
+| published | `nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL`: the full tree was uploaded 2026-11-20; the final tree replaces it at the same path. Republish from `phylogenetic/`: `nextstrain remote upload nextstrain.org/groups/holotypebio/ auspice/rubisco-nt-full_rbcL.json` |
 
 Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes live in
 `~/Documents/src/bac120`. Its operational notes (S3, Nextstrain groups, odb) aren't rubisco state.
@@ -119,6 +120,10 @@ Origin: a copy of bac120 (baseline `9ab8e23`); its history and nt-full notes liv
 ## Phylogenetic semantics (each measured; detail in DIARY.md)
 
 - **Tree from codons, not proteins:** 47% of tips share an exact protein with another tip.
+- **The dataset is the final tree; QC reads the full tree.** `tip_cap` caps each node at 4 leaf
+  children (`prune_tree.py --max-per-parent 4`, chosen by name; internal children always kept).
+  `validate`, `pathway_qc` and the tip reviews (`flag_tips.py`, `flag_pathway_tips.py`) read
+  `results/rbcL/auspice_full.json`. Never change the cap: pinion's corpus is byte-pinned to it.
 - **Rooting:** on the edge that best separates the NCBI phyla Chlorophyta and Streptophyta.
   Prasinodermophyta and unassigned tips are neutral. The rule fails above
   `max_misplaced_frac`; there is no silent midpoint fallback.

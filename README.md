@@ -5,8 +5,9 @@ across Viridiplantae (land plants and green algae). Ancestral nucleotide sequenc
 on the tree, so every branch carries in-frame substitutions for empirical models of protein
 evolution.
 
-The tree is on Nextstrain at
+The final tree, with each node capped at four leaf children, is on Nextstrain at
 [nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL](https://nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL).
+It is the tree the pinion analyses use.
 
 rbcL combines strong background conservation with lineage-specific adaptation. Most notably, C4
 photosynthesis evolved independently many times, and published candidate sites such as residues
@@ -23,7 +24,9 @@ NCBI Nucleotide: rbcL[Gene Name] AND txid33090[Organism:exp]
 ingest/results/markers/rbcL/{sequences.fasta, metadata.tsv}
     ↓  phylogenetic/  protein-guided codon alignment → constrained IQ-TREE → root → TreeTime → export
     ↓                 + ancestral pathway (augur traits) and C3→C4 transition report
-phylogenetic/auspice/rubisco-nt-full_rbcL.json
+phylogenetic/results/rbcL/auspice_full.json   (the full tree: every tip, validated)
+    ↓  phylogenetic/  at most 4 leaf children per node (tip_cap)
+phylogenetic/auspice/rubisco-nt-full_rbcL.json   (the final tree)
     ↓  nextstrain remote upload
 nextstrain.org/groups/holotypebio/rubisco-nt-full/rbcL
 ```
@@ -41,6 +44,7 @@ Each workflow has its own README with the full method, decisions and outputs:
 | complete (`core`) / `near_complete` / `partial` / `excluded` | 72,439 / 39,454 / 198,310 / 16,280 |
 | codons masked as reviewed read errors (frameshifts) | 1,902 in 239 candidates |
 | tree tips: core + near-complete, one per distinct sequence per species, 222 excluded after review | 61,193 |
+| final tree tips: at most 4 leaf children per node (91,638 nodes) | 53,934 |
 | codon alignment | 492 codons (1,476 nt) |
 | internal nodes the substitutions pipeline cannot score | 0.06% (23 of 37,704) |
 | tips labelled C3 / C4 / CAM / C3-C4 / blank (of 61,415) | 56,750 / 1,832 / 1,071 / 35 / 1,727 |
